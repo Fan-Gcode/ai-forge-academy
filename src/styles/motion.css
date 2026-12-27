@@ -1,0 +1,141 @@
+/* 电影级镜头景深切页与逐字入场动效 */
+
+@keyframes slideInForward {
+  0% {
+    opacity: 0;
+    transform: translate3d(38px, 0, 0) scale(0.985);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes slideInBack {
+  0% {
+    opacity: 0;
+    transform: translate3d(-38px, 0, 0) scale(0.985);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes slideDeepDive {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes charRise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1.0);
+  }
+  100% {
+    transform: scale(1.09);
+  }
+}
+
+@keyframes sealSlam {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.94) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes breatheSlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-enter-forward {
+  animation: slideInForward 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide-enter-back {
+  animation: slideInBack 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide-enter-deep {
+  animation: slideDeepDive 0.76s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-char {
+  display: inline-block;
+  animation: charRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-fade-up {
+  animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 简动效模式：极速无模糊 */
+html.reduced-motion .slide-enter-forward,
+html.reduced-motion .slide-enter-back,
+html.reduced-motion .slide-enter-deep,
+html.reduced-motion .anim-char,
+html.reduced-motion .anim-fade-up {
+  animation: none !important;
+  filter: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}

@@ -1,0 +1,219 @@
+import type { CourseDefinition, SlideData } from './types';
+
+export interface SearchEntry {
+  courseId: string;
+  courseBadge: string;
+  courseTitle: string;
+  slideIndex: number;
+  slideId: string;
+  chapterTitle: string;
+  slideTitle: string;
+  headline: string;
+  snippet: string;
+  searchBlob: string;
+  isLab: boolean;
+  hasPrompt: boolean;
+}
+
+const LAB_TEMPLATES = new Set([
+  'fps-filmstrip-lab',
+  'diffusion-noise-lab',
+  'camera-motion-lab',
+  'layered-matte-lab',
+  'visual-showcase',
+  'music-studio-lab',
+  'voice-clone-flow-lab',
+  'upscale-compare-lab',
+  'subtitle-style-lab',
+  'model-gen-compare-lab',
+  'agent-harness-lab',
+  'hardware-iot-lab',
+  'air-play-lab',
+  'mcp-pet-lab',
+  'video-package-lab',
+]);
+
+/** 提取单页内可供检索的纯文本与 Prompt 标记 */
+function extractSlideText(slide: SlideData): { text: string; hasPrompt: boolean } {
+  const parts: string[] = [
+    slide.chapterTitle,
+    slide.slideTitle,
+    slide.headline,
+    slide.subtitle || '',
+    slide.tipBar || '',
+  ];
+  let hasPrompt = false;
+
+  switch (slide.template) {
+    case 'gear-feature':
+      slide.features.forEach((f) => parts.push(f.title, f.description));
+      if (slide.promptExample) {
+        hasPrompt = true;
+        parts.push(slide.promptExample.label, slide.promptExample.content);
+      }
+      if (slide.chinaNote) parts.push(slide.chinaNote);
+      break;
+    case 'card-grid':
+      slide.cards.forEach((c) => parts.push(c.tag, c.title, c.body, c.caution || ''));
+      break;
+    case 'guided-walkthrough':
+      slide.steps.forEach((s) => {
+        parts.push(s.title, s.detail, s.tip || '');
+        if (s.copyText) {
+          hasPrompt = true;
+          parts.push(s.copyText);
+        }
+      });
+      break;
+    case 'comparison-table':
+      slide.rows.forEach((r) => parts.push(...Object.values(r.cells)));
+      if (slide.verdict) parts.push(slide.verdict);
+      break;
+    case 'bagua-gear-wheel':
+      slide.items.forEach((it) => parts.push(it.name, it.tagline, it.detail));
+      break;
+    case 'codex-showcase':
+      hasPrompt = true;
+      parts.push(slide.leftTitle, slide.rightTitle, slide.codeBlock, slide.outputHint);
+      slide.leftItems.forEach((it) => parts.push(it.label, it.detail));
+      break;
+    case 'terminal-intro':
+      hasPrompt = true;
+      parts.push(slide.command);
+      slide.lines.forEach((l) => parts.push(l.text));
+      break;
+    case 'cultivation-ranking':
+      slide.tiers.forEach((t) => parts.push(t.name, t.realm, t.strength, t.chinaAccess));
+      break;
+    case 'company-grid':
+      slide.companies.forEach((c) => parts.push(c.name, c.flagship, c.trait, c.stance));
+      break;
+    case 'horizontal-timeline':
+      slide.events.forEach((ev) => parts.push(ev.year, ev.title, ev.summary));
+      break;
+    case 'founding-team':
+      slide.members.forEach((m) => parts.push(m.name, m.role, m.tagline, m.trajectory));
+      break;
+    case 'checklist-finish':
+      slide.items.forEach((it) => parts.push(it.title, it.detail));
+      if (slide.homework) parts.push(slide.homework.title, ...slide.homework.tasks);
+      break;
+    default:
+      break;
+  }
+
+  return { text: parts.filter(Boolean).join(' '), hasPrompt };
+}
+
+/** 构建全站 236 页瞬时检索索引 */
+export function buildSearchIndex(courses: CourseDefinition[]): SearchEntry[] {
+  const list: SearchEntry[] = [];
+  courses.forEach((course) => {
+    course.slides.forEach((slide, idx) => {
+      const { text, hasPrompt } = extractSlideText(slide);
+      const snippet = (slide.subtitle || slide.tipBar || text).slice(0, 96);
+      list.push({
+        courseId: course.id,
+        courseBadge: course.stageBadge,
+        courseTitle: course.shortTitle,
+        slideIndex: idx,
+        slideId: slide.id,
+        chapterTitle: slide.chapterTitle,
+        slideTitle: slide.slideTitle,
+        headline: slide.headline,
+        snippet,
+        searchBlob: `${course.stageBadge} ${course.shortTitle} ${text}`.toLowerCase(),
+        isLab: LAB_TEMPLATES.has(slide.template),
+        hasPrompt,
+      });
+    });
+  });
+  return list;
+}
+
+/** 汇总全站 9 门课程中所有可复制 Prompt、命令与代码配方，导出为 Markdown 速查手册 */
+export function buildPromptHandbookMarkdown(courses: CourseDefinition[]): string {
+  const lines: string[] = [
+    '# AI 实战工坊 · 全站 Prompt 与实战指令速查手册',
+    '',
+    `> 自动汇总自全套 ${courses.length} 门互动课程，涵盖工作台搭建、Codex 与 MCP、Suno 写歌、MV 与 AI 视频、Remotion 剪辑自动化、直播切片运营及软硬件 Agent 开发。`,
+    '',
+  ];
+
+  let totalSnippets = 0;
+
+  courses.forEach((course) => {
+    const courseItems: string[] = [];
+    course.slides.forEach((slide, idx) => {
+      const pageTag = `P${String(idx + 1).padStart(2, '0')}`;
+      if (slide.template === 'gear-feature' && slide.promptExample) {
+        totalSnippets++;
+        courseItems.push(
+          `### ${pageTag} · ${slide.slideTitle} — ${slide.promptExample.label}`,
+          '',
+          '```text',
+          slide.promptExample.content.trim(),
+          '```',
+          '',
+        );
+      } else if (slide.template === 'guided-walkthrough') {
+        const copies = slide.steps.filter((s) => s.copyText);
+        if (copies.length > 0) {
+          courseItems.push(`### ${pageTag} · ${slide.slideTitle}`, '');
+          copies.forEach((s) => {
+            totalSnippets++;
+            courseItems.push(
+              `**${s.title}**`,
+              '',
+              '```text',
+              (s.copyText || '').trim(),
+              '```',
+              '',
+            );
+          });
+        }
+      } else if (slide.template === 'codex-showcase' && slide.codeBlock) {
+        totalSnippets++;
+        courseItems.push(
+          `### ${pageTag} · ${slide.slideTitle} — ${slide.rightTitle}`,
+          '',
+          '```text',
+          slide.codeBlock.trim(),
+          '```',
+          '',
+        );
+      } else if (slide.template === 'terminal-intro' && slide.command) {
+        totalSnippets++;
+        courseItems.push(
+          `### ${pageTag} · ${slide.slideTitle}`,
+          '',
+          '```bash',
+          slide.command.trim(),
+          '```',
+          '',
+        );
+      }
+    });
+
+    if (courseItems.length > 0) {
+      lines.push(`## ${course.stageBadge} · ${course.shortTitle}`, '', ...courseItems);
+    }
+  });
+
+  lines.splice(3, 0, `> 共收录 **${totalSnippets}** 条即拿即用的提示词、脚本与命令行配方。`, '');
+  return lines.join('\n');
+}
+
+/** 触发浏览器直接下载全站 Prompt 速查手册 (.md) */
+export function downloadPromptHandbook(courses: CourseDefinition[]) {
+  const md = buildPromptHandbookMarkdown(courses);
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'AI实战工坊-全站提示词速查手册.md';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

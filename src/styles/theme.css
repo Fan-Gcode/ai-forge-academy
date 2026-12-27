@@ -1,0 +1,169 @@
+/* 极简暗墨 / 暖宣纸设计系统变量 */
+:root {
+  --bg: #0b0b0b;
+  --bg-elev: #121210;
+  --panel: #151412;
+  --panel-2: #1c1a17;
+  --paper: #f4f1e9;
+  --paper-soft: #ded9cc;
+  --mute: #9e9b91;
+  --faint: rgba(244, 241, 233, 0.12);
+  --line: rgba(244, 241, 233, 0.11);
+  --line-strong: rgba(255, 194, 0, 0.34);
+  --gold: #ffc200;
+  --gold-soft: rgba(255, 194, 0, 0.14);
+  --zhu: #cf4a3c;
+  --zhu-soft: rgba(207, 74, 60, 0.16);
+  --jade: #38c98a;
+  --cyan: #38bdf8;
+  --shadow-stage: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --rail-w: 256px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+}
+
+html.light {
+  --bg: #f4f1e9;
+  --bg-elev: #ece7da;
+  --panel: #fbf9f3;
+  --panel-2: #f0ebe0;
+  --paper: #261e16;
+  --paper-soft: #43372b;
+  --mute: #6f6457;
+  --faint: rgba(38, 30, 22, 0.12);
+  --line: rgba(38, 30, 22, 0.12);
+  --line-strong: rgba(185, 138, 0, 0.42);
+  --gold: #b98a00;
+  --gold-soft: rgba(185, 138, 0, 0.13);
+  --zhu: #b83a2d;
+  --zhu-soft: rgba(184, 58, 45, 0.12);
+  --jade: #15803d;
+  --cyan: #0369a1;
+  --shadow-stage: 0 18px 46px rgba(45, 34, 20, 0.12);
+}
+
+/* 按课程主题气质微调点缀色板（保持暗墨 / 暖宣纸高可读性） */
+.app-shell[data-course-skin='terminal'] {
+  --gold: #fbbf24;
+  --gold-soft: rgba(251, 191, 36, 0.14);
+  --line-strong: rgba(56, 189, 248, 0.34);
+  --cyan: #22d3ee;
+}
+
+.app-shell[data-course-skin='vinyl'] {
+  --gold: #f59e0b;
+  --gold-soft: rgba(245, 158, 11, 0.15);
+  --line-strong: rgba(245, 158, 11, 0.38);
+}
+
+.app-shell[data-course-skin='cinema'] {
+  --gold: #fbbf24;
+  --gold-soft: rgba(251, 191, 36, 0.15);
+  --line-strong: rgba(251, 191, 36, 0.38);
+}
+
+.app-shell[data-course-skin='studio'] {
+  --gold: #fcd34d;
+  --gold-soft: rgba(252, 211, 77, 0.14);
+  --line-strong: rgba(56, 189, 248, 0.36);
+  --cyan: #38bdf8;
+}
+
+.app-shell[data-course-skin='hardware'] {
+  --gold: #facc15;
+  --gold-soft: rgba(52, 211, 153, 0.13);
+  --line-strong: rgba(52, 211, 153, 0.4);
+  --jade: #34d399;
+}
+
+html.light .app-shell[data-course-skin='terminal'] {
+  --gold: #b45309;
+  --gold-soft: rgba(180, 83, 9, 0.12);
+  --line-strong: rgba(3, 105, 161, 0.38);
+  --cyan: #0284c7;
+}
+
+html.light .app-shell[data-course-skin='vinyl'] {
+  --gold: #b45309;
+  --gold-soft: rgba(180, 83, 9, 0.13);
+  --line-strong: rgba(180, 83, 9, 0.42);
+}
+
+html.light .app-shell[data-course-skin='cinema'] {
+  --gold: #a16207;
+  --gold-soft: rgba(161, 98, 7, 0.13);
+  --line-strong: rgba(161, 98, 7, 0.42);
+}
+
+html.light .app-shell[data-course-skin='studio'] {
+  --gold: #b45309;
+  --gold-soft: rgba(2, 132, 199, 0.11);
+  --line-strong: rgba(2, 132, 199, 0.38);
+  --cyan: #0284c7;
+}
+
+html.light .app-shell[data-course-skin='hardware'] {
+  --gold: #a16207;
+  --gold-soft: rgba(5, 150, 105, 0.11);
+  --line-strong: rgba(5, 150, 105, 0.4);
+  --jade: #059669;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+button,
+select,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--gold);
+  color: #111;
+}
+
+/* 自定义极细滚动条 */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--line-strong);
+}

@@ -1,0 +1,2456 @@
+/* =========================================================
+   9 大交互式视觉与音频实验室统一样式（暗墨鎏金 & 暖宣纸双主题）
+   ========================================================= */
+
+.vl-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 通用工具栏与按钮 */
+.vl-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.vl-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--paper);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+}
+
+.vl-btn:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.vl-btn.is-primary {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #111;
+}
+
+.vl-btn.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.vl-btn.is-danger {
+  background: var(--zhu);
+  border-color: var(--zhu);
+  color: #fff;
+}
+
+.vl-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.18s;
+}
+
+.vl-chip-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--paper);
+}
+
+.vl-chip-btn.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.vl-mono-meta {
+  font-size: 12px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+}
+
+.vl-timecode {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--gold);
+}
+
+.vl-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   1. FpsFilmstripLab (12 / 24 / 60 FPS 对比实验室)
+   ========================================================= */
+.vl-fps-shell {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vl-fps-canvas-wrap {
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0d0d0c;
+}
+
+.vl-fps-canvas {
+  display: block;
+  width: 100%;
+  height: 250px;
+}
+
+.vl-filmstrip-panel {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-filmstrip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vl-filmstrip-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vl-lane-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--paper-soft);
+  font-size: 12px;
+  transition: all 0.18s;
+}
+
+.vl-lane-tab strong {
+  font-family: var(--font-mono);
+  color: var(--paper);
+}
+
+.vl-lane-tab.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.vl-filmstrip-hint {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.vl-filmstrip-hint strong {
+  color: var(--gold);
+  font-family: var(--font-mono);
+}
+
+.vl-filmstrip-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vl-film-frame {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #10100f;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vl-film-perf {
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(244, 241, 233, 0.25) 0 6px,
+    transparent 6px 12px
+  );
+  border-radius: 2px;
+}
+
+.vl-film-viewport {
+  position: relative;
+  height: 40px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vl-film-orb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.vl-film-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #b4b0a5;
+}
+
+/* =========================================================
+   2. DiffusionNoiseLab (扩散雪花加噪/去噪实验室)
+   ========================================================= */
+.vl-head-with-rail {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.vl-concept-rail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+  flex-shrink: 0;
+}
+
+.vl-rail-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.vl-rail-pill.is-current {
+  background: var(--gold);
+  color: #111;
+}
+
+.vl-rail-dash {
+  opacity: 0.45;
+}
+
+.vl-diff-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.vl-diff-stage {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #0d0d0c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+.vl-diff-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vl-gold-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #111;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.vl-noise-readout {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(11, 11, 11, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f4f1e9;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.vl-diff-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vl-diff-slider-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-diff-slider-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--mute);
+  gap: 8px;
+}
+
+.vl-gold-text {
+  color: var(--gold);
+  font-family: var(--font-mono);
+}
+
+.vl-range {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+  height: 6px;
+}
+
+.vl-diff-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vl-thumb-chain {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.vl-thumb-node {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.vl-thumb-node:hover {
+  border-color: var(--line-strong);
+}
+
+.vl-thumb-node.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  transform: translateY(-2px);
+}
+
+.vl-thumb-canvas {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 5px;
+  display: block;
+}
+
+.vl-thumb-lbl {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--paper-soft);
+  white-space: nowrap;
+}
+
+.vl-thumb-arrow {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.vl-diff-caption-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.vl-diff-caption {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--paper);
+}
+
+.vl-term-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  flex-wrap: wrap;
+}
+
+.vl-term-badge {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--gold-soft);
+  border: 1px solid var(--line-strong);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.vl-term-explain {
+  font-size: 12.5px;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
+/* =========================================================
+   3. CameraMotionLab (16:9 电影取景器运镜实验室)
+   ========================================================= */
+.vl-cam-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.vl-cam-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vl-cam-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #0a0a0a;
+}
+
+.vl-cam-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: transform;
+}
+
+.vl-cam-img.is-paused {
+  animation-play-state: paused !important;
+}
+
+.vl-cam-img.motion-push-in {
+  animation: vlCamPushIn 5s ease-in-out infinite alternate;
+}
+
+.vl-cam-img.motion-pull-out {
+  animation: vlCamPullOut 5s ease-in-out infinite alternate;
+}
+
+.vl-cam-img.motion-pan-left {
+  animation: vlCamPanLeft 5.2s ease-in-out infinite alternate;
+}
+
+.vl-cam-img.motion-track {
+  animation: vlCamTrack 4.5s ease-in-out infinite alternate;
+}
+
+.vl-cam-img.motion-static {
+  animation: vlCamStatic 6s ease-in-out infinite alternate;
+}
+
+.vl-cam-img.motion-aerial {
+  animation: vlCamAerial 5.4s ease-in-out infinite alternate;
+}
+
+@keyframes vlCamPushIn {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.26); }
+}
+
+@keyframes vlCamPullOut {
+  from { transform: scale(1.28); }
+  to { transform: scale(1.02); }
+}
+
+@keyframes vlCamPanLeft {
+  from { transform: scale(1.18) translateX(5%); }
+  to { transform: scale(1.18) translateX(-5%); }
+}
+
+@keyframes vlCamTrack {
+  from { transform: scale(1.2) translate(-4%, 1.5%); }
+  to { transform: scale(1.24) translate(4.5%, -1.5%); }
+}
+
+@keyframes vlCamStatic {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.03); }
+}
+
+@keyframes vlCamAerial {
+  from { transform: scale(1.24) translateY(5%); }
+  to { transform: scale(1.04) translateY(-4%); }
+}
+
+.vl-cam-hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vl-cam-hud-top,
+.vl-cam-hud-bottom {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vl-cam-hud-top {
+  top: 12px;
+}
+
+.vl-cam-hud-bottom {
+  bottom: 12px;
+}
+
+.vl-rec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 11, 11, 0.72);
+  color: #f4f1e9;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.vl-rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: vlBlink 1.3s infinite;
+}
+
+@keyframes vlBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.vl-cam-telemetry,
+.vl-cam-vector {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(11, 11, 11, 0.72);
+  color: #f4f1e9;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.vl-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 194, 0, 0.55);
+  background: rgba(11, 11, 11, 0.8);
+  color: #ffc200;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.vl-cam-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vl-cam-pill {
+  padding: 9px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.18s;
+}
+
+.vl-cam-pill strong {
+  font-size: 13px;
+  color: var(--paper);
+}
+
+.vl-cam-pill span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--mute);
+}
+
+.vl-cam-pill.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.vl-cam-pill.is-active strong {
+  color: var(--gold);
+}
+
+.vl-cam-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.vl-cam-card,
+.vl-cam-prompt-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vl-cam-card-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 14.5px;
+}
+
+.vl-cam-feeling {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--paper);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  align-self: flex-start;
+}
+
+.vl-cam-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--paper-soft);
+}
+
+.vl-cam-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.vl-prompt-block {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vl-prompt-block p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--paper-soft);
+}
+
+.vl-mono-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px !important;
+}
+
+.vl-lang-tag {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--gold);
+  color: #111;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.vl-lang-tag.is-en {
+  background: var(--cyan);
+  color: #0b1117;
+}
+
+/* =========================================================
+   4. LayeredMatteLab (CSS 3D 人后大字三明治分层实验室)
+   ========================================================= */
+.vl-matte-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.vl-matte-stage-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.vl-matte-scene {
+  flex: 1;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  padding: 20px 36px 20px 16px;
+}
+
+.vl-matte-stack {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s ease, height 0.35s ease;
+}
+
+.vl-matte-stack.is-tall {
+  width: 210px;
+  height: 340px;
+}
+
+.vl-matte-stack.is-wide {
+  width: 340px;
+  height: 205px;
+}
+
+/* 关键防裁切偏移：向左平移并适度缩放，确保右侧三层标注标签永远完整显示 */
+.vl-matte-stack.is-exploded {
+  transform: translateX(-28px) scale(0.9) rotateX(16deg) rotateY(-34deg);
+}
+
+.vl-matte-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  backface-visibility: hidden;
+}
+
+.vl-matte-layer.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vl-layer-bg {
+  overflow: hidden;
+  background: #141210;
+  transform: translateZ(0px);
+}
+
+.vl-matte-stack.is-exploded .vl-layer-bg {
+  transform: translateZ(-70px);
+  box-shadow: -16px 22px 42px rgba(0, 0, 0, 0.45);
+}
+
+.vl-layer-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.75) contrast(1.08);
+}
+
+.vl-layer-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 11, 11, 0.18), rgba(11, 11, 11, 0.55));
+}
+
+.vl-layer-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 194, 0, 0.04);
+  transform: translateZ(1px);
+}
+
+.vl-matte-stack.is-exploded .vl-layer-text {
+  transform: translateZ(20px);
+  border-color: rgba(255, 194, 0, 0.65);
+  background: rgba(255, 194, 0, 0.08);
+}
+
+.vl-giant-back-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 10px;
+  transform: translateY(-28px);
+}
+
+.vl-giant-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: #ffc200;
+  margin-bottom: 4px;
+}
+
+.vl-giant-back-title strong {
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff6d6;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.vl-matte-stack.is-wide .vl-giant-back-title strong {
+  font-size: 48px;
+}
+
+.vl-layer-fg {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: transparent;
+  transform: translateZ(2px);
+}
+
+.vl-matte-stack.is-exploded .vl-layer-fg {
+  transform: translateZ(110px);
+  border-color: rgba(56, 201, 138, 0.68);
+  background: linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.05) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.vl-subject-svg {
+  width: 82%;
+  height: 82%;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+}
+
+.vl-subject-tag {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(11, 11, 11, 0.78);
+  border: 1px solid rgba(56, 201, 138, 0.5);
+  color: #38c98a;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vl-layer-callout {
+  position: absolute;
+  left: calc(100% + 14px);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.vl-layer-callout.is-bg {
+  top: 16%;
+  background: #0ea5e9;
+  color: #fff;
+}
+
+.vl-layer-callout.is-mid {
+  top: 46%;
+  background: #ffc200;
+  color: #111;
+}
+
+.vl-layer-callout.is-fg {
+  top: 74%;
+  background: #38c98a;
+  color: #0b1912;
+}
+
+.vl-matte-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-matte-panel-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.vl-matte-layer-row {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+.vl-matte-layer-row.is-off {
+  opacity: 0.52;
+}
+
+.vl-matte-layer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vl-matte-layer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--paper);
+}
+
+.vl-layer-badge {
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #111;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.vl-matte-layer-role {
+  font-size: 11.5px;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.vl-matte-layer-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+.vl-eye-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--mute);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vl-eye-btn.is-on {
+  border-color: var(--line-strong);
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+
+/* =========================================================
+   5. VisualShowcaseSlide (演进视频 / 海报 / MV / 情绪曲线)
+   ========================================================= */
+.vl-evo-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-evo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vl-evo-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vl-evo-card.is-highlight {
+  border-color: var(--line-strong);
+}
+
+.vl-evo-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--paper);
+}
+
+.vl-evo-year {
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.vl-evo-year.is-old {
+  background: var(--zhu-soft);
+  color: var(--zhu);
+}
+
+.vl-evo-year.is-new {
+  background: var(--gold);
+  color: #111;
+}
+
+.vl-video-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #090909;
+  border: 1px solid var(--line);
+}
+
+.vl-video-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+}
+
+.vl-evo-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.vl-evo-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vl-evo-step {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vl-evo-step.is-latest {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.vl-evo-step-yr {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.vl-evo-step strong {
+  font-size: 12.5px;
+  color: var(--paper);
+}
+
+.vl-evo-step span:last-child {
+  font-size: 11.5px;
+  color: var(--mute);
+}
+
+/* 海报画廊 3×3:4 */
+.vl-poster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vl-poster-card {
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vl-poster-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 310px;
+  padding: 0;
+  border: none;
+  background: #111;
+  overflow: hidden;
+}
+
+.vl-poster-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.vl-poster-frame:hover img {
+  transform: scale(1.03);
+}
+
+.vl-zoom-pill {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(11, 11, 11, 0.76);
+  color: #f4f1e9;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.vl-poster-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vl-poster-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--paper);
+}
+
+.vl-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vl-swatch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--paper-soft);
+}
+
+.vl-swatch-chip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.vl-poster-rationale {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+/* MV 4×16:9 画廊 */
+.vl-mv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vl-mv-card {
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vl-mv-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 200px;
+  padding: 0;
+  border: none;
+  background: #111;
+  overflow: hidden;
+}
+
+.vl-mv-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.vl-mv-frame:hover img {
+  transform: scale(1.03);
+}
+
+.vl-mv-info {
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vl-mv-formula-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vl-mv-formula {
+  font-size: 12px;
+  color: var(--mute);
+  line-height: 1.45;
+}
+
+/* 情绪峰值曲线 */
+.vl-emo-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vl-emo-chart-card,
+.vl-emo-detail-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.vl-emo-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.vl-emo-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.vl-emo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vl-emo-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.vl-emo-title {
+  margin: 4px 0 0;
+  font-size: 18px;
+  color: var(--paper);
+}
+
+.vl-emo-metrics {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vl-emo-stat {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vl-emo-stat span {
+  font-size: 10.5px;
+  color: var(--mute);
+}
+
+.vl-emo-stat strong {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.vl-emo-strategy {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--paper-soft);
+}
+
+.vl-emo-hook {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--gold-soft);
+  border-left: 3px solid var(--gold);
+  font-size: 13px;
+  color: var(--paper);
+}
+
+/* 灯箱 Modal */
+.vl-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+
+.vl-lightbox-box {
+  position: relative;
+  max-width: min(920px, 92vw);
+  max-height: 90vh;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-lightbox-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(15, 15, 15, 0.8);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vl-lightbox-img {
+  max-height: 70vh;
+  width: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.vl-lightbox-meta strong {
+  font-size: 15px;
+  color: var(--gold);
+}
+
+.vl-lightbox-meta p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--paper-soft);
+}
+
+/* =========================================================
+   6. MusicStudioLab (4 时代演进 & 4 轨 Web Audio 混音台)
+   ========================================================= */
+.vl-era-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vl-era-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.vl-era-card.is-playing {
+  border-color: var(--gold);
+  box-shadow: 0 0 28px var(--gold-soft);
+  transform: translateY(-2px);
+}
+
+.vl-era-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.vl-era-year {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.vl-era-title {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  color: var(--paper);
+}
+
+.vl-era-sub {
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.vl-era-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: var(--mute);
+  flex: 1;
+}
+
+.vl-era-bars,
+.vl-voice-wave {
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+
+.vl-bar-col {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  opacity: 0.72;
+  transition: height 0.2s ease;
+}
+
+.vl-bar-col.is-anim {
+  opacity: 1;
+  animation: vlBarPulse 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes vlBarPulse {
+  from { transform: scaleY(0.35); transform-origin: bottom; }
+  to { transform: scaleY(1.08); transform-origin: bottom; }
+}
+
+.vl-era-btn,
+.vl-voice-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* 4 轨混音台 */
+.vl-mixer-shell {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.vl-stem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vl-stem-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.9fr) auto minmax(0, 1.8fr);
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+.vl-stem-row.is-silenced {
+  opacity: 0.48;
+}
+
+.vl-stem-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--paper);
+}
+
+.vl-stem-en {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.vl-stem-role {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--mute);
+}
+
+.vl-stem-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.vl-ms-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  transition: all 0.16s;
+}
+
+.vl-ms-btn.is-mute-on {
+  background: var(--zhu);
+  border-color: var(--zhu);
+  color: #fff;
+}
+
+.vl-ms-btn.is-solo-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #111;
+}
+
+.vl-stem-wave {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.vl-wave-bar {
+  flex: 1;
+  border-radius: 99px;
+  opacity: 0.72;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.vl-wave-bar.is-live {
+  animation: vlWaveDance 0.55s ease-in-out infinite alternate;
+}
+
+.vl-wave-bar.is-beat {
+  opacity: 1;
+  transform: scaleY(1.25);
+}
+
+@keyframes vlWaveDance {
+  from { transform: scaleY(0.55); }
+  to { transform: scaleY(1.05); }
+}
+
+/* =========================================================
+   7. VoiceCloneFlowLab (声纹克隆双步流 + 3 档声音对比)
+   ========================================================= */
+.vl-vc-principle {
+  width: 100%;
+  min-width: 0;
+}
+
+/* 关键防溢出：严格 minmax(0, 1fr) 保证 1280/1440 零横向滚动条 */
+.vl-vc-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.vl-vc-step-card {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.vl-vc-step-card.is-glowing {
+  border-color: var(--gold);
+  box-shadow: 0 0 32px var(--gold-soft);
+}
+
+.vl-vc-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vl-vc-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid var(--line-strong);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.vl-vc-badge.is-jade {
+  background: rgba(56, 201, 138, 0.14);
+  border-color: rgba(56, 201, 138, 0.45);
+  color: var(--jade);
+}
+
+.vl-vc-title {
+  margin: 0;
+  font-size: 17px;
+  color: var(--paper);
+}
+
+.vl-vc-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--paper-soft);
+}
+
+.vl-vc-subbox {
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.vl-vc-subbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.vl-embed-bars {
+  height: 54px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.vl-embed-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.vl-embed-fill {
+  width: 100%;
+  background: linear-gradient(180deg, var(--gold), rgba(255, 194, 0, 0.35));
+  border-radius: 4px 4px 0 0;
+}
+
+.vl-embed-nums {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+}
+
+.vl-emo-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vl-vc-output-quote {
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: var(--panel);
+  border-left: 2.5px solid var(--jade);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--paper);
+}
+
+.vl-vc-arrow-col {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vl-vc-arrow-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--jade));
+}
+
+.vl-vc-arrow-badge {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #111;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px var(--gold-soft);
+}
+
+/* 3 档音色对比 */
+.vl-voice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vl-voice-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.vl-voice-card.is-featured {
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, var(--gold-soft), var(--panel) 48%);
+}
+
+.vl-voice-card.is-playing {
+  border-color: var(--gold);
+  box-shadow: 0 0 26px var(--gold-soft);
+}
+
+.vl-voice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vl-voice-cost {
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.vl-voice-title {
+  margin: 0;
+  font-size: 16.5px;
+  color: var(--paper);
+}
+
+.vl-voice-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.vl-voice-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: var(--paper-soft);
+}
+
+.vl-voice-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vl-meter-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--mute);
+}
+
+.vl-meter-row strong {
+  text-align: right;
+  font-family: var(--font-mono);
+  color: var(--paper);
+}
+
+.vl-meter-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.vl-meter-track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.vl-voice-use {
+  font-size: 11.5px;
+  color: var(--mute);
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  margin-top: auto;
+}
+
+/* =========================================================
+   8. UpscaleCompareLab (480p vs 4K 可拖拽超分分屏)
+   ========================================================= */
+.vl-up-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-up-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 390px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #0b0b0b;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.vl-up-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.vl-up-hi {
+  filter: contrast(1.07) saturate(1.08);
+}
+
+.vl-up-lo-clip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.vl-up-lo {
+  filter: blur(3.6px) contrast(0.86) saturate(0.75) brightness(0.95);
+  transform: scale(1.02);
+}
+
+.vl-up-noise-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.22) 1px, transparent 0);
+  background-size: 6px 6px;
+  background-position: 0 0, 3px 3px;
+  opacity: 0.45;
+}
+
+.vl-up-tag {
+  position: absolute;
+  top: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.vl-up-tag.is-left {
+  left: 14px;
+  background: rgba(15, 15, 15, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e4e4e7;
+}
+
+.vl-up-tag.is-right {
+  right: 14px;
+  background: var(--gold);
+  color: #111;
+}
+
+.vl-up-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #ffc200;
+  box-shadow: 0 0 12px rgba(255, 194, 0, 0.8);
+}
+
+.vl-up-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffc200;
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.vl-up-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vl-up-metric-card {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vl-up-metric-card span {
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.vl-up-metric-card strong {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.vl-up-metric-card small {
+  font-size: 11px;
+  color: var(--paper-soft);
+}
+
+/* =========================================================
+   9. SubtitleStyleLab (4 款 9:16 短视频字幕手机框实验室)
+   ========================================================= */
+.vl-sub-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-phone-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vl-phone-card {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.vl-phone-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.vl-phone-card.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.vl-phone-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 15;
+  max-height: 270px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0d0d0d;
+  border: 2px solid #2b2926;
+}
+
+.vl-phone-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vl-phone-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.78) 100%);
+}
+
+.vl-phone-notch {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.vl-safe-right {
+  position: absolute;
+  right: 6px;
+  bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.vl-safe-right span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 194, 0, 0.75);
+  background: rgba(255, 194, 0, 0.14);
+}
+
+.vl-safe-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  border-top: 1px dashed rgba(255, 194, 0, 0.75);
+  background: rgba(255, 194, 0, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #ffe380;
+  pointer-events: none;
+}
+
+/* 4 款风格字幕渲染 */
+.vl-sub-preview {
+  position: absolute;
+  left: 10px;
+  right: 22px;
+  bottom: 48px;
+  text-align: center;
+}
+
+.vl-sub-preview p {
+  margin: 0;
+}
+
+.vl-sub-preview.is-clean p {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+.vl-sub-preview.is-serif {
+  bottom: 62px;
+}
+
+.vl-sub-preview.is-serif p {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f6f0e4;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.vl-sub-preview.is-serif span {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: rgba(246, 240, 228, 0.72);
+}
+
+.vl-sub-preview.is-warm p {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #fffdf7;
+  text-shadow: 0 2px 0 #2b1e14, 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+.vl-sub-preview.is-warm em {
+  font-style: normal;
+  font-size: 15px;
+  color: #ffc200;
+  margin-left: 2px;
+}
+
+.vl-sub-preview.is-impact {
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.vl-impact-kicker {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #111;
+  color: #ffc200;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.vl-sub-preview.is-impact strong {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #d93829;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 900;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.vl-phone-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vl-phone-caption strong {
+  font-size: 13px;
+  color: var(--paper);
+}
+
+.vl-phone-caption span {
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.vl-sub-spec-panel {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vl-sub-spec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vl-sub-spec-title {
+  margin-left: 8px;
+  font-size: 15px;
+  color: var(--paper);
+}
+
+.vl-sub-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vl-spec-cell {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vl-spec-cell span {
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.vl-spec-cell strong {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--paper);
+}
+
+.vl-sub-tip {
+  font-size: 12.5px;
+  color: var(--paper-soft);
+}
+
+.vl-sub-tip strong {
+  color: var(--gold);
+}
+
+/* =========================================================
+   浅色宣纸主题微调 (html.light)
+   ========================================================= */
+html.light .vl-film-frame {
+  background: #1d1a16;
+}
+
+html.light .vl-phone-screen {
+  border-color: #c9bfa9;
+}
+
+html.light .vl-embed-col {
+  background: rgba(38, 30, 22, 0.08);
+}
+
+html.light .vl-layer-callout.is-bg {
+  background: #0369a1;
+}
+
+html.light .vl-layer-callout.is-mid {
+  background: #b98a00;
+  color: #fff;
+}
+
+html.light .vl-layer-callout.is-fg {
+  background: #15803d;
+  color: #fff;
+}
+
+/* 响应式窄屏回退 */
+@media (max-width: 1080px) {
+  .vl-diff-grid,
+  .vl-cam-layout,
+  .vl-matte-layout,
+  .vl-evo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vl-era-grid,
+  .vl-phone-grid,
+  .vl-sub-spec-grid,
+  .vl-up-metrics,
+  .vl-evo-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vl-vc-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vl-vc-arrow-col {
+    height: 34px;
+  }
+  .vl-vc-arrow-line {
+    width: 2px;
+    height: 100%;
+    left: 50%;
+    top: 0;
+  }
+  .vl-vc-arrow-badge {
+    transform: rotate(90deg);
+  }
+  .vl-voice-grid,
+  .vl-poster-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
