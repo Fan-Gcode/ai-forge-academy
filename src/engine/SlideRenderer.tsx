@@ -10,6 +10,9 @@ import { CardGridSlide } from '../components/slides/CardGridSlide';
 import { ComparisonTableSlide } from '../components/slides/ComparisonTableSlide';
 import { GuidedWalkthroughSlide } from '../components/slides/GuidedWalkthroughSlide';
 import { ChecklistFinishSlide } from '../components/slides/ChecklistFinishSlide';
+import { StatementHeroSlide } from '../components/slides/StatementHeroSlide';
+import { RevealDeckSlide } from '../components/slides/RevealDeckSlide';
+import { FlowDiagramSlide } from '../components/slides/FlowDiagramSlide';
 import { TerminalIntroSlide } from '../components/slides/TerminalIntroSlide';
 import { CultivationRankingSlide } from '../components/slides/CultivationRankingSlide';
 import { CompanyGridSlide } from '../components/slides/CompanyGridSlide';
@@ -120,6 +123,12 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
         return (
           <ChecklistFinishSlide data={slide} onSelectCourse={onSelectCourse} />
         );
+      case 'statement-hero':
+        return <StatementHeroSlide data={slide} />;
+      case 'reveal-deck':
+        return <RevealDeckSlide data={slide} />;
+      case 'flow-diagram':
+        return <FlowDiagramSlide data={slide} />;
       case 'terminal-intro':
         return <TerminalIntroSlide data={slide} />;
       case 'cultivation-ranking':

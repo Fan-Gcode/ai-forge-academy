@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bookmark, Menu, Search } from 'lucide-react';
+import { Bookmark, Menu, Monitor, Search } from 'lucide-react';
 import { COURSES } from './data';
 import { SlideRenderer } from './engine/SlideRenderer';
 import { soundEngine } from './engine/sound';
@@ -7,7 +7,7 @@ import { AmbientOverlays } from './components/chrome/AmbientOverlays';
 import { CatalogHub } from './components/chrome/CatalogHub';
 import { ChapterSidebar } from './components/chrome/ChapterSidebar';
 import { CommandPaletteModal } from './components/chrome/CommandPaletteModal';
-import { FloatingToolbar } from './components/chrome/FloatingToolbar';
+import { FloatingToolbar, type EditionMode } from './components/chrome/FloatingToolbar';
 import { MartialProgressBar } from './components/chrome/MartialProgressBar';
 
 const PROGRESS_STORAGE_KEY = 'ai-forge-progress-v2';
@@ -18,6 +18,27 @@ type AppView = 'hub' | 'course';
 
 function isMobileViewport(): boolean {
   return typeof window !== 'undefined' && window.innerWidth <= MOBILE_BREAKPOINT;
+}
+
+/** 识别初始版本模式：URL ?mode > window.__INITIAL_EDITION__ > 屏幕宽度 */
+function detectInitialEdition(): EditionMode {
+  if (typeof window === 'undefined') return 'desktop';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const queryMode = params.get('mode');
+    if (queryMode === 'mobile' || queryMode === 'desktop') {
+      return queryMode;
+    }
+  } catch {
+    // 忽略 URL 参数解析异常
+  }
+  const injected = (
+    window as unknown as { __INITIAL_EDITION__?: EditionMode }
+  ).__INITIAL_EDITION__;
+  if (injected === 'mobile' || injected === 'desktop') {
+    return injected;
+  }
+  return isMobileViewport() ? 'mobile' : 'desktop';
 }
 
 /** 读取本地缓存的各门课程学习进度 */
@@ -99,12 +120,20 @@ export const App: React.FC = () => {
     return 0;
   });
 
+  const [edition, setEdition] = useState<EditionMode>(() => detectInitialEdition());
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
-  // 手机端默认收起抽屉目录，避免首次进入课程被侧栏遮挡正文
-  const [railCollapsed, setRailCollapsed] = useState<boolean>(() => isMobileViewport());
+  // 手机版或窄屏下默认收起抽屉目录，避免首次进入课程被侧栏遮挡正文
+  const [railCollapsed, setRailCollapsed] = useState<boolean>(
+    () => detectInitialEdition() === 'mobile' || isMobileViewport(),
+  );
   const [isLight, setIsLight] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  const isMobileMode = useCallback(
+    () => edition === 'mobile' || isMobileViewport(),
+    [edition],
+  );
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const swipeRef = useRef<{ x: number; y: number; time: number; blocked: boolean } | null>(null);
@@ -125,6 +154,11 @@ export const App: React.FC = () => {
   const isCurrentBookmarked = Boolean(
     currentBookmarkKey && bookmarks.includes(currentBookmarkKey),
   );
+
+  // 同步当前版本模式至 <html data-edition="desktop|mobile">
+  useEffect(() => {
+    document.documentElement.dataset.edition = edition;
+  }, [edition]);
 
   // 同步深浅色主题类名与浏览器状态栏 theme-color
   useEffect(() => {
@@ -191,21 +225,34 @@ export const App: React.FC = () => {
           Math.min(Math.max(0, saved), Math.max(0, targetCourse.slides.length - 1)),
         );
       }
-      if (isMobileViewport()) setRailCollapsed(true);
+      if (isMobileMode()) setRailCollapsed(true);
       setView('course');
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [progress]);
+  }, [progress, isMobileMode]);
+
+  const handleToggleEdition = useCallback(() => {
+    soundEngine.playClick();
+    setEdition((prev) => {
+      const next: EditionMode = prev === 'mobile' ? 'desktop' : 'mobile';
+      if (next === 'mobile') {
+        setRailCollapsed(true);
+      } else if (!isMobileViewport()) {
+        setRailCollapsed(false);
+      }
+      return next;
+    });
+  }, []);
 
   const handleGoHub = useCallback(() => {
     soundEngine.playClick();
-    if (isMobileViewport()) setRailCollapsed(true);
+    if (isMobileMode()) setRailCollapsed(true);
     setView('hub');
     if (window.location.hash) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
-  }, []);
+  }, [isMobileMode]);
 
   const handleSelectCourse = useCallback(
     (courseId: string) => {
@@ -221,25 +268,28 @@ export const App: React.FC = () => {
       setDirection('forward');
       setSlideIndex(clamped);
       setView('course');
-      if (isMobileViewport()) setRailCollapsed(true);
+      if (isMobileMode()) setRailCollapsed(true);
       window.history.replaceState(null, '', `#${target.id}`);
     },
-    [progress],
+    [progress, isMobileMode],
   );
 
-  const handleSearchNavigate = useCallback((courseId: string, nextIndex: number) => {
-    const target = COURSES.find((c) => c.id === courseId);
-    if (!target) return;
-    const clamped = Math.min(Math.max(0, nextIndex), Math.max(0, target.slides.length - 1));
-    soundEngine.playSlideTurn(true);
-    setActiveCourseId(target.id);
-    setDirection('forward');
-    setSlideIndex(clamped);
-    setView('course');
-    if (isMobileViewport()) setRailCollapsed(true);
-    const slideId = target.slides[clamped]?.id;
-    window.history.replaceState(null, '', slideId ? `#${target.id}/${slideId}` : `#${target.id}`);
-  }, []);
+  const handleSearchNavigate = useCallback(
+    (courseId: string, nextIndex: number) => {
+      const target = COURSES.find((c) => c.id === courseId);
+      if (!target) return;
+      const clamped = Math.min(Math.max(0, nextIndex), Math.max(0, target.slides.length - 1));
+      soundEngine.playSlideTurn(true);
+      setActiveCourseId(target.id);
+      setDirection('forward');
+      setSlideIndex(clamped);
+      setView('course');
+      if (isMobileMode()) setRailCollapsed(true);
+      const slideId = target.slides[clamped]?.id;
+      window.history.replaceState(null, '', slideId ? `#${target.id}/${slideId}` : `#${target.id}`);
+    },
+    [isMobileMode],
+  );
 
   const handleToggleBookmark = useCallback(() => {
     if (!currentBookmarkKey) return;
@@ -265,14 +315,14 @@ export const App: React.FC = () => {
         Math.max(0, nextIndex),
         Math.max(0, activeCourse.slides.length - 1),
       );
-      if (isMobileViewport()) setRailCollapsed(true);
+      if (isMobileMode()) setRailCollapsed(true);
       if (clamped === safeSlideIndex) return;
       setDirection(clamped > safeSlideIndex ? 'forward' : 'back');
       setSlideIndex(clamped);
       const targetSlide = activeCourse.slides[clamped];
       soundEngine.playSlideTurn(Boolean(targetSlide?.deepTransition));
     },
-    [activeCourse, safeSlideIndex],
+    [activeCourse, safeSlideIndex, isMobileMode],
   );
 
   const handleNext = useCallback(() => {
@@ -397,6 +447,8 @@ export const App: React.FC = () => {
       <AmbientOverlays reducedMotion={reducedMotion} />
 
       <FloatingToolbar
+        edition={edition}
+        onToggleEdition={handleToggleEdition}
         isLight={isLight}
         onToggleTheme={() => {
           soundEngine.playClick();
@@ -521,6 +573,15 @@ export const App: React.FC = () => {
                 >
                   <span className="yinyang-dot" aria-hidden="true" />
                 </button>
+                <button
+                  type="button"
+                  className="mob-icon-btn mob-edition-btn"
+                  onClick={handleToggleEdition}
+                  title="切换至电脑宽屏 16:9 版"
+                  aria-label="切换至电脑版"
+                >
+                  <Monitor size={15} />
+                </button>
               </div>
             </header>
 
@@ -556,7 +617,7 @@ export const App: React.FC = () => {
                 type="button"
                 className="nav-counter-btn"
                 onClick={() => {
-                  if (isMobileViewport()) {
+                  if (isMobileMode()) {
                     soundEngine.playClick();
                     setRailCollapsed(false);
                   }

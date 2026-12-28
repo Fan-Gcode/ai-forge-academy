@@ -25,6 +25,7 @@ export const course3b: CourseDefinition = {
       stageNum: '03B',
       sealText: '声画合鸣',
       coverImage: 'assets/visuals/mv-train.webp',
+      coverMotif: 'mv',
       bgTone: 'amber',
       highlights: [
         '一张参考图锁死全片色调，告别拼贴违和感',
@@ -295,6 +296,7 @@ export const course3b: CourseDefinition = {
       chapterTitle: '案例二：人物一致性',
       slideTitle: '解决主角「每帧换脸」的三板斧',
       template: 'card-grid',
+      variant: 'editorial-columns',
       eyebrow: '一致性工程 · 三板斧',
       headline: '让 AI 牢牢记住你的主角，只靠这三招',
       accentWord: '这三招',

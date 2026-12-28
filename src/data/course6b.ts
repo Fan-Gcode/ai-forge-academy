@@ -20,6 +20,7 @@ export const course6b: CourseDefinition = {
       stageTag: '第6关 实战 · 聚魂',
       stageNum: 'STAGE 06-B',
       sealText: '五站四检',
+      coverMotif: 'slice',
       bgTone: 'crimson',
       eyebrow: 'AI 实战工坊 · 直播增长实战课',
       headline: '直播切片五站四检',
@@ -38,6 +39,7 @@ export const course6b: CourseDefinition = {
       chapterTitle: '认知与边界',
       slideTitle: '人机协作边界',
       template: 'card-grid',
+      variant: 'editorial-columns',
       eyebrow: '先破除一个常见误区',
       headline: '为什么直播切片不能“全自动撒手不管”？',
       accentWord: '全自动',
@@ -133,23 +135,23 @@ export const course6b: CourseDefinition = {
       subtitle: '别一上来就打开剪辑软件瞎拖进度条，先用一张表把整场直播的精华锁死',
       steps: [
         {
-          title: '1. 编号与精确起止时间码',
+          title: '编号与精确起止时间码',
           detail: '记录如 `00:24:18 - 00:25:42`，前后多留 2 秒缓冲，方便粗剪时找气口，避免“一刀切在字中间”。',
           focusLabel: '时间码',
         },
         {
-          title: '2. 拟定前 3 秒钩子标题',
+          title: '拟定前 3 秒钩子标题',
           detail: '用一句话写出这条片子凭什么让人停下来，例如“为什么越努力做计划，越容易三天放弃？”。',
           focusLabel: '钩子标题',
           copyText: '【字段清单】编号 | 起止时间码 | 前3秒钩子 | 情绪/干货分(1-5) | 审片状态(待选/粗剪/盲听通过/已出片)',
         },
         {
-          title: '3. 情绪分与核心卖点标签',
+          title: '情绪分与核心卖点标签',
           detail: '按 1~5 分打标，并注明属于“反常识观点 / 踩坑避雷 / 实操步骤 / 搞笑瞬间”，优先剪 4 分以上片段。',
           focusLabel: '优先级',
         },
         {
-          title: '4. 四检打勾状态列',
+          title: '四检打勾状态列',
           detail: '设置“已选 / 已听 / 已看 / 已出”四个复选框。多人协作时，看一眼表格就知道卡在哪一站。',
           tip: '一张表就能管住一整周的切片库存，再也不用在微信群里翻聊天记录找文件。',
           focusLabel: '流转状态',

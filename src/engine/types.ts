@@ -13,6 +13,9 @@ export type SlideTemplate =
   | 'comparison-table'
   | 'guided-walkthrough'
   | 'checklist-finish'
+  | 'statement-hero'
+  | 'reveal-deck'
+  | 'flow-diagram'
   // 行业、架构与时间线模板
   | 'terminal-intro'
   | 'cultivation-ranking'
@@ -52,12 +55,24 @@ export interface BaseSlide {
   deepTransition?: boolean;
 }
 
+export type CoverMotif =
+  | 'forge'
+  | 'codex'
+  | 'vinyl'
+  | 'mv'
+  | 'cinema'
+  | 'timeline'
+  | 'slice'
+  | 'radar'
+  | 'hardware';
+
 export interface InkCoverSlideData extends BaseSlide {
   template: 'ink-cover';
   stageTag: string;
   stageNum: string;
   sealText: string;
   coverImage?: string;
+  coverMotif?: CoverMotif;
   bgTone?: 'obsidian' | 'crimson' | 'indigo' | 'emerald' | 'amber';
   highlights: string[];
   ctaText?: string;
@@ -95,12 +110,25 @@ export interface GearFeatureItem {
   brandKey?: string;
 }
 
+export interface ScreenshotAnnotation {
+  stepIndex?: number;
+  num: string;
+  label: string;
+  detail?: string;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  tone?: 'gold' | 'red' | 'cyan';
+}
+
 export interface GearFeatureSlideData extends BaseSlide {
   template: 'gear-feature';
   brandKey?: string;
   rightQuote?: string;
   screenshot?: string;
   screenshotCaption?: string;
+  annotations?: ScreenshotAnnotation[];
   features: GearFeatureItem[];
   promptExample?: {
     label: string;
@@ -121,6 +149,7 @@ export interface EditorialCardItem {
 export interface CardGridSlideData extends BaseSlide {
   template: 'card-grid';
   columns?: 2 | 3;
+  variant?: 'cards' | 'editorial-columns';
   cards: EditorialCardItem[];
 }
 
@@ -180,7 +209,46 @@ export interface GuidedWalkthroughSlideData extends BaseSlide {
   mockupCaption?: string;
   screenshot?: string;
   screenshotCaption?: string;
+  annotations?: ScreenshotAnnotation[];
   steps: WalkthroughStep[];
+}
+
+export interface StatementHeroSlideData extends BaseSlide {
+  template: 'statement-hero';
+  bigStatement: string;
+  highlightToken?: string;
+  formula?: string;
+  footnotes: { label: string; text: string }[];
+}
+
+export interface RevealCardItem {
+  num: string;
+  question: string;
+  hint?: string;
+  answerTitle: string;
+  answerDetail: string;
+  tag?: string;
+}
+
+export interface RevealDeckSlideData extends BaseSlide {
+  template: 'reveal-deck';
+  cards: RevealCardItem[];
+}
+
+export interface FlowNodeItem {
+  num: string;
+  title: string;
+  role: string;
+  detail: string;
+  protocol?: string;
+  badge?: string;
+  brandKey?: string;
+}
+
+export interface FlowDiagramSlideData extends BaseSlide {
+  template: 'flow-diagram';
+  nodes: FlowNodeItem[];
+  summaryNote?: string;
 }
 
 export interface ChecklistItem {
@@ -381,6 +449,9 @@ export type SlideData =
   | ComparisonTableSlideData
   | GuidedWalkthroughSlideData
   | ChecklistFinishSlideData
+  | StatementHeroSlideData
+  | RevealDeckSlideData
+  | FlowDiagramSlideData
   | TerminalIntroSlideData
   | CultivationRankingSlideData
   | CompanyGridSlideData

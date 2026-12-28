@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { ChecklistFinishSlideData } from '../../engine/types';
 import { soundEngine } from '../../engine/sound';
 import { AnimatedChars } from '../chrome/AnimatedChars';
+import { RichText } from '../chrome/RichText';
 
 export interface ChecklistFinishSlideProps {
   data: ChecklistFinishSlideData;
@@ -73,7 +74,11 @@ export const ChecklistFinishSlide: React.FC<ChecklistFinishSlideProps> = ({
             已完成 {doneCount} / {total}（{pct}%）
           </div>
         </div>
-        {data.subtitle && <p className="sl-subtitle">{data.subtitle}</p>}
+        {data.subtitle && (
+          <p className="sl-subtitle">
+            <RichText text={data.subtitle} />
+          </p>
+        )}
       </header>
 
       <div
@@ -158,7 +163,9 @@ export const ChecklistFinishSlide: React.FC<ChecklistFinishSlideProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="gear-row-desc">{item.detail}</div>
+                  <div className="gear-row-desc">
+                    <RichText text={item.detail} />
+                  </div>
                 </div>
               </button>
             );
@@ -192,7 +199,9 @@ export const ChecklistFinishSlide: React.FC<ChecklistFinishSlideProps> = ({
                 }}
               >
                 {data.homework.tasks.map((task, idx) => (
-                  <li key={idx}>{task}</li>
+                  <li key={idx}>
+                    <RichText text={task} />
+                  </li>
                 ))}
               </ol>
             </div>
@@ -214,7 +223,11 @@ export const ChecklistFinishSlide: React.FC<ChecklistFinishSlideProps> = ({
         </div>
       </div>
 
-      {data.tipBar && <div className="sl-tip-bar">{data.tipBar}</div>}
+      {data.tipBar && (
+        <div className="sl-tip-bar">
+          <RichText text={data.tipBar} />
+        </div>
+      )}
     </section>
   );
 };

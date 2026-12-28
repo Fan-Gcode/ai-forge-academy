@@ -1,7 +1,11 @@
 import React from 'react';
-import { Bookmark, Search } from 'lucide-react';
+import { Bookmark, Monitor, Search, Smartphone } from 'lucide-react';
+
+export type EditionMode = 'desktop' | 'mobile';
 
 export interface FloatingToolbarProps {
+  edition: EditionMode;
+  onToggleEdition: () => void;
   isLight: boolean;
   onToggleTheme: () => void;
   soundOn: boolean;
@@ -16,9 +20,11 @@ export interface FloatingToolbarProps {
 
 /**
  * 右上角精简悬浮控制条 #ctl
- * 集成全站搜索（⌘K）、当前页收藏、主题切换（深色/浅色）、音效与动效开关
+ * 集成全站搜索（⌘K）、当前页收藏、双版本切换（电脑宽屏/手机竖屏）、主题切换、音效与动效开关
  */
 export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
+  edition,
+  onToggleEdition,
   isLight,
   onToggleTheme,
   soundOn,
@@ -61,6 +67,29 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
 
       <button
         type="button"
+        className={`ctl-pill ctl-edition-pill ${edition === 'mobile' ? 'is-on' : ''}`}
+        onClick={onToggleEdition}
+        title={
+          edition === 'desktop'
+            ? '切换至手机竖屏独立版预览'
+            : '切换回电脑宽屏 16:9 完整版'
+        }
+      >
+        {edition === 'desktop' ? (
+          <>
+            <Smartphone size={12} aria-hidden="true" />
+            <span>手机版</span>
+          </>
+        ) : (
+          <>
+            <Monitor size={12} aria-hidden="true" />
+            <span>电脑版</span>
+          </>
+        )}
+      </button>
+
+      <button
+        type="button"
         className="ctl-pill"
         onClick={onToggleTheme}
         title={isLight ? '切换至暗墨深色模式' : '切换至暖宣浅色模式'}
@@ -71,7 +100,7 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
 
       <button
         type="button"
-        className={`ctl-pill ${soundOn ? 'is-on' : ''}`}
+        className={`ctl-pill ctl-hide-mobile ${soundOn ? 'is-on' : ''}`}
         onClick={onToggleSound}
         title={soundOn ? '关闭交互音效' : '开启交互音效'}
       >
@@ -80,7 +109,7 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
 
       <button
         type="button"
-        className={`ctl-pill ${reducedMotion ? 'is-on' : ''}`}
+        className={`ctl-pill ctl-hide-mobile ${reducedMotion ? 'is-on' : ''}`}
         onClick={onToggleMotion}
         title={reducedMotion ? '恢复完整电影级动效' : '切换至极简无模糊动效'}
       >

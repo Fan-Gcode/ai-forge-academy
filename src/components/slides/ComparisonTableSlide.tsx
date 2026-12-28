@@ -1,19 +1,28 @@
 import React from 'react';
 import type { ComparisonTableSlideData } from '../../engine/types';
 import { AnimatedChars } from '../chrome/AnimatedChars';
+import { RichText } from '../chrome/RichText';
 import { BrandLogo } from '../visuals/BrandLogo';
 
 export interface ComparisonTableSlideProps {
   data: ComparisonTableSlideData;
 }
 
+const SELECTABLE_COL_RE = /工具|平台|方案|模式|模型|版本|套餐|路线/;
+const NON_SELECTABLE_COL_RE = /维度|项目|质检|规格|特性|区别/;
+
 /**
  * 无边框横线对比表格页
- * 首列自动匹配品牌 Logo，高亮推荐行并在底部呈现选型结论栏
+ * 首列自动匹配品牌 Logo，高亮推荐行；仅当首列代表可选工具/方案/模型时渲染「推荐」金标
  */
 export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
   data,
 }) => {
+  const firstColLabel = data.columns[0]?.label ?? '';
+  const isSelectableFirstCol =
+    SELECTABLE_COL_RE.test(firstColLabel) &&
+    !NON_SELECTABLE_COL_RE.test(firstColLabel);
+
   return (
     <section>
       <header className="sl-head">
@@ -24,7 +33,11 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
           text={data.headline}
           accentWord={data.accentWord}
         />
-        {data.subtitle && <p className="sl-subtitle">{data.subtitle}</p>}
+        {data.subtitle && (
+          <p className="sl-subtitle">
+            <RichText text={data.subtitle} />
+          </p>
+        )}
       </header>
 
       <div className="cmp-table-wrap">
@@ -42,53 +55,61 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
             </tr>
           </thead>
           <tbody>
-            {data.rows.map((row, rowIdx) => (
-              <tr key={rowIdx} className={row.recommended ? 'is-rec' : ''}>
-                {data.columns.map((col, colIdx) => {
-                  const val = row.cells[col.key] ?? '';
-                  if (colIdx === 0) {
-                    return (
-                      <td key={col.key}>
-                        <span className="cmp-brand-cell">
-                          {row.brandKey && (
-                            <BrandLogo brand={row.brandKey} size={22} />
-                          )}
-                          <span>{val}</span>
-                          {row.recommended && (
-                            <span
-                              style={{
-                                fontSize: 10.5,
-                                fontWeight: 800,
-                                padding: '2px 7px',
-                                borderRadius: 4,
-                                background: 'var(--gold)',
-                                color: '#111',
-                                whiteSpace: 'nowrap',
-                                flexShrink: 0,
-                              }}
-                            >
-                              推荐
+            {data.rows.map((row, rowIdx) => {
+              const showRecBadge =
+                Boolean(row.recommended) &&
+                (Boolean(row.brandKey) || isSelectableFirstCol);
+
+              return (
+                <tr key={rowIdx} className={row.recommended ? 'is-rec' : ''}>
+                  {data.columns.map((col, colIdx) => {
+                    const val = row.cells[col.key] ?? '';
+                    if (colIdx === 0) {
+                      return (
+                        <td key={col.key}>
+                          <span className="cmp-brand-cell">
+                            {row.brandKey && (
+                              <BrandLogo brand={row.brandKey} size={22} />
+                            )}
+                            <span>
+                              <RichText text={val} />
                             </span>
-                          )}
-                        </span>
+                            {showRecBadge && (
+                              <span
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 800,
+                                  padding: '2px 7px',
+                                  borderRadius: 4,
+                                  background: 'var(--gold)',
+                                  color: '#111',
+                                  whiteSpace: 'nowrap',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                推荐
+                              </span>
+                            )}
+                          </span>
+                        </td>
+                      );
+                    }
+                    return (
+                      <td
+                        key={col.key}
+                        style={
+                          col.highlight
+                            ? { fontWeight: 700, color: 'var(--paper)' }
+                            : undefined
+                        }
+                      >
+                        <RichText text={val} />
                       </td>
                     );
-                  }
-                  return (
-                    <td
-                      key={col.key}
-                      style={
-                        col.highlight
-                          ? { fontWeight: 700, color: 'var(--paper)' }
-                          : undefined
-                      }
-                    >
-                      {val}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -107,11 +128,15 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
           }}
         >
           <strong style={{ color: 'var(--gold)', marginRight: 8 }}>选型结论</strong>
-          <span>{data.verdict}</span>
+          <RichText text={data.verdict} />
         </div>
       )}
 
-      {data.tipBar && <div className="sl-tip-bar">{data.tipBar}</div>}
+      {data.tipBar && (
+        <div className="sl-tip-bar">
+          <RichText text={data.tipBar} />
+        </div>
+      )}
     </section>
   );
 };

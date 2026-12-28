@@ -4,6 +4,7 @@ import { X, ZoomIn } from 'lucide-react';
 import type { GearFeatureSlideData } from '../../engine/types';
 import { soundEngine } from '../../engine/sound';
 import { AnimatedChars } from '../chrome/AnimatedChars';
+import { RichText } from '../chrome/RichText';
 import { BrandLogo } from '../visuals/BrandLogo';
 
 export interface GearFeatureSlideProps {
@@ -12,15 +13,18 @@ export interface GearFeatureSlideProps {
 
 /**
  * 装备与核心特性双栏讲解页
- * 标题旁自动呈现品牌 Logo，右侧支持官方真实界面预览（点击放大）、金句引用、一键复制提示词与实操要点
+ * 标题旁自动呈现品牌 Logo，右侧支持官方真实界面预览（含交互式视觉标注热点 + 点击放大）、
+ * 金句引用、一键复制提示词与实操要点
  */
 export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
   const [copied, setCopied] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [activeAnnIdx, setActiveAnnIdx] = useState(0);
 
   useEffect(() => {
     setCopied(false);
     setLightboxOpen(false);
+    setActiveAnnIdx(0);
   }, [data.id]);
 
   useEffect(() => {
@@ -52,6 +56,87 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
   };
 
   const shotAlt = data.screenshotCaption || data.headline;
+  const annotations = data.annotations ?? [];
+  const hasAnnotations = annotations.length > 0;
+  const safeAnnIdx = Math.min(activeAnnIdx, Math.max(0, annotations.length - 1));
+  const activeAnn = annotations[safeAnnIdx];
+
+  const selectAnnotation = (e: React.MouseEvent, idx: number) => {
+    e.stopPropagation();
+    soundEngine.playClick();
+    setActiveAnnIdx(idx);
+  };
+
+  const renderAnnotationLayer = (isLightbox = false) => {
+    if (!hasAnnotations) return null;
+    return (
+      <div className="shot-ann-layer">
+        {annotations.map((ann, idx) => {
+          const tone = ann.tone || 'gold';
+          const isBox = ann.w !== undefined && ann.h !== undefined;
+          const isActive = idx === safeAnnIdx;
+          const isDimmed = !isActive;
+          const pillBelow = ann.y < 14;
+          const pillRight = ann.x > 64;
+
+          if (isBox) {
+            return (
+              <button
+                key={`${ann.num}-${idx}`}
+                type="button"
+                className={`shot-ann-box is-tone-${tone} ${isActive ? 'is-active' : ''} ${
+                  isDimmed ? 'is-dimmed' : ''
+                } ${isLightbox ? 'is-lightbox' : ''}`}
+                style={{
+                  left: `${ann.x}%`,
+                  top: `${ann.y}%`,
+                  width: `${ann.w}%`,
+                  height: `${ann.h}%`,
+                }}
+                onClick={(e) => selectAnnotation(e, idx)}
+                aria-label={`标注 ${ann.num}：${ann.label}`}
+              >
+                <span className="shot-ann-badge">{ann.num}</span>
+                <span
+                  className={`shot-ann-pill ${pillBelow ? 'is-below' : ''} ${
+                    pillRight ? 'is-align-right' : ''
+                  }`}
+                >
+                  {ann.label}
+                </span>
+              </button>
+            );
+          }
+
+          return (
+            <button
+              key={`${ann.num}-${idx}`}
+              type="button"
+              className={`shot-ann-beacon is-tone-${tone} ${isActive ? 'is-active' : ''} ${
+                isDimmed ? 'is-dimmed' : ''
+              } ${isLightbox ? 'is-lightbox' : ''}`}
+              style={{
+                left: `${ann.x}%`,
+                top: `${ann.y}%`,
+              }}
+              onClick={(e) => selectAnnotation(e, idx)}
+              aria-label={`热点 ${ann.num}：${ann.label}`}
+            >
+              <span className="shot-ann-pulse-ring" aria-hidden="true" />
+              <span className="shot-ann-dot">{ann.num}</span>
+              <span
+                className={`shot-ann-pill is-point ${
+                  pillRight ? 'is-align-right' : ''
+                }`}
+              >
+                {ann.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <section>
@@ -66,7 +151,11 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
             accentWord={data.accentWord}
           />
         </div>
-        {data.subtitle && <p className="sl-subtitle">{data.subtitle}</p>}
+        {data.subtitle && (
+          <p className="sl-subtitle">
+            <RichText text={data.subtitle} />
+          </p>
+        )}
       </header>
 
       <div className="gear-layout">
@@ -95,7 +184,9 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
                     </span>
                   )}
                 </div>
-                <div className="gear-row-desc">{feat.description}</div>
+                <div className="gear-row-desc">
+                  <RichText text={feat.description} />
+                </div>
               </div>
             </div>
           ))}
@@ -123,7 +214,7 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
               <div
                 role="button"
                 tabIndex={0}
-                className="real-shot-media"
+                className={`real-shot-media ${hasAnnotations ? 'has-annotations' : ''}`}
                 onClick={openLightbox}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -133,28 +224,59 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
                 }}
                 aria-label="点击放大查看官方界面截图"
               >
-                <img
-                  className="real-shot-img"
-                  src={data.screenshot}
-                  alt={shotAlt}
-                />
+                <div className="shot-stage-wrap">
+                  <img
+                    className="real-shot-img"
+                    src={data.screenshot}
+                    alt={shotAlt}
+                  />
+                  {renderAnnotationLayer(false)}
+                </div>
                 <span className="real-shot-hover-hint">
                   <ZoomIn size={13} />
                   <span>点击放大查看原图</span>
                 </span>
               </div>
+
+              {/* 交互式热点解析读数条 */}
+              {hasAnnotations && activeAnn && (
+                <div className="shot-ann-readout">
+                  <div className="shot-ann-readout-tabs">
+                    {annotations.map((ann, idx) => (
+                      <button
+                        key={`${ann.num}-${idx}`}
+                        type="button"
+                        className={`shot-ann-chip is-tone-${ann.tone || 'gold'} ${
+                          idx === safeAnnIdx ? 'is-active' : ''
+                        }`}
+                        onClick={(e) => selectAnnotation(e, idx)}
+                      >
+                        <span>{ann.num}</span>
+                      </button>
+                    ))}
+                    <span className="shot-ann-readout-label">
+                      {activeAnn.label}
+                    </span>
+                  </div>
+                  {activeAnn.detail && (
+                    <div className="shot-ann-readout-detail">
+                      <RichText text={activeAnn.detail} />
+                    </div>
+                  )}
+                </div>
+              )}
+
               {data.screenshotCaption && (
-                <div className="real-shot-caption">{data.screenshotCaption}</div>
+                <div className="real-shot-caption">
+                  <RichText text={data.screenshotCaption} />
+                </div>
               )}
             </div>
           )}
 
           {data.rightQuote && (
-            <blockquote
-              className="gear-quote-box"
-              style={{ margin: 0 }}
-            >
-              “{data.rightQuote}”
+            <blockquote className="gear-quote-box" style={{ margin: 0 }}>
+              “<RichText text={data.rightQuote} />”
             </blockquote>
           )}
 
@@ -197,13 +319,19 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
               >
                 实操要点
               </div>
-              <div>{data.chinaNote}</div>
+              <div>
+                <RichText text={data.chinaNote} />
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      {data.tipBar && <div className="sl-tip-bar">{data.tipBar}</div>}
+      {data.tipBar && (
+        <div className="sl-tip-bar">
+          <RichText text={data.tipBar} />
+        </div>
+      )}
 
       {lightboxOpen &&
         data.screenshot &&
@@ -238,15 +366,31 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
                 </button>
               </div>
               <div className="real-lightbox-body">
-                <img
-                  className="real-lightbox-img"
-                  src={data.screenshot}
-                  alt={shotAlt}
-                />
+                <div className="shot-stage-wrap is-lightbox">
+                  <img
+                    className="real-lightbox-img"
+                    src={data.screenshot}
+                    alt={shotAlt}
+                  />
+                  {renderAnnotationLayer(true)}
+                </div>
               </div>
-              {data.screenshotCaption && (
+              {(activeAnn || data.screenshotCaption) && (
                 <div className="real-lightbox-caption">
-                  {data.screenshotCaption}
+                  {hasAnnotations && activeAnn ? (
+                    <div className="lightbox-step-sync">
+                      <span className="lightbox-step-pill">
+                        {activeAnn.num} · {activeAnn.label}
+                      </span>
+                      <span>
+                        <RichText
+                          text={activeAnn.detail || data.screenshotCaption || ''}
+                        />
+                      </span>
+                    </div>
+                  ) : (
+                    <RichText text={data.screenshotCaption || ''} />
+                  )}
                 </div>
               )}
             </div>

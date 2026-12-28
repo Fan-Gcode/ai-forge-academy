@@ -25,6 +25,7 @@ export const course4: CourseDefinition = {
       stageNum: '04',
       sealText: '点铁成影',
       coverImage: 'assets/visuals/camera-scene.webp',
+      coverMotif: 'cinema',
       bgTone: 'crimson',
       highlights: [
         '亲手拨动 12 / 24 / 60 FPS 胶片实验，秒懂视频本质',
@@ -193,6 +194,7 @@ export const course4: CourseDefinition = {
       chapterTitle: '02 视频三要素',
       slideTitle: '主体、一致性与镜头语言全景',
       template: 'card-grid',
+      variant: 'editorial-columns',
       eyebrow: '导演体检清单',
       headline: '把这 6 张卡片装进脑子，挑片废片率直降一半',
       accentWord: '废片率直降',
@@ -336,6 +338,33 @@ export const course4: CourseDefinition = {
         '真正的电影也很少一镜拍 60 秒——用剪辑拼长片才是正道',
       ],
       deepTransition: true,
+    },
+    {
+      id: 'c4-14b',
+      chapterId: 'ch04',
+      chapterTitle: '04 时长与算力',
+      slideTitle: '核心直觉：为什么 AI 视频大多只有 5 秒、10 秒',
+      template: 'statement-hero',
+      eyebrow: '算力与画质的第一性原理',
+      headline: '一眼算清视频模型的幕后工作量',
+      accentWord: '5 秒、10 秒',
+      bigStatement: '为什么 AI 视频大多只能选 5 秒、10 秒？',
+      highlightToken: '5 秒、10 秒',
+      formula: '10 秒 × 24 帧 = 240 张高清画作实时连贯推理',
+      footnotes: [
+        {
+          label: '平方级开销',
+          text: 'DiT 时空注意力需要让每一帧与前后所有帧两两比对，时长翻倍，显存与算力直奔 4 倍暴涨。',
+        },
+        {
+          label: '误差累积线',
+          text: '超过 5–10 秒后，人物五官与背景物理细节更容易在后半段漂移，废片率陡增。',
+        },
+        {
+          label: '电影工业解',
+          text: '好莱坞动作片平均每 3.5 秒就会切一次镜头——5 秒单镜拼剪，本身就是最专业的拍法。',
+        },
+      ],
     },
     {
       id: 'c4-15',

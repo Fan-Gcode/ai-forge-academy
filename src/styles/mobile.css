@@ -1,9 +1,11 @@
 /* =====================================================================
-   移动端丝滑体验专层（<= 860px 平板/手机 & <= 480px 小屏手机）
-   确保零横向溢出、安全区留白、拇指单手翻页、16大实验室触控友好
+   双版本独立移动端架构（html[data-edition="mobile"] & <= 860px 真机）
+   1. 桌面宽屏预览 mobile.html / 切换「手机版」：暗墨摄影棚背景 + 420×860 真实手机框
+   2. 真机手机/平板（<= 860px）：100vw × 100dvh 全屏无边框 + 安全区 + 抽屉导航 + 拇指底栏
+   3. 全量覆盖 9 门课程与 16 大视觉/音频交互实验室，零横向溢出
    ===================================================================== */
 
-/* 默认桌面端隐藏手机专属顶栏与抽屉遮罩 */
+/* 默认桌面宽屏模式隐藏手机专属顶栏、抽屉遮罩与底栏文字 */
 .mobile-topbar,
 .rail-scrim,
 .nav-mob-label {
@@ -30,6 +32,754 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* =====================================================================
+   A. 手机竖屏独立版共享布局（同时服务于桌面端 mobile.html 预览与真机）
+   ===================================================================== */
+html[data-edition='mobile'] .app-shell.is-course-view .floating-ctl {
+  display: none;
+}
+
+html[data-edition='mobile'] .app-shell.is-hub-view .floating-ctl {
+  top: calc(10px + env(safe-area-inset-top));
+  right: 12px;
+  gap: 3px;
+  padding: 3px;
+}
+
+html[data-edition='mobile'] .app-shell.is-hub-view .floating-ctl .ctl-kbd,
+html[data-edition='mobile'] .app-shell.is-hub-view .floating-ctl .ctl-hide-mobile {
+  display: none;
+}
+
+html[data-edition='mobile'] .rail-scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+html[data-edition='mobile'] .rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 60;
+  width: min(82vw, 310px);
+  min-width: min(82vw, 310px);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 16px 0 42px rgba(0, 0, 0, 0.65);
+}
+
+html[data-edition='mobile'] .rail-mini-edge {
+  display: none;
+}
+
+/* 手机版顶部精简导航条 */
+html[data-edition='mobile'] .mobile-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  z-index: 35;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background: rgba(18, 18, 16, 0.9);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+
+html.light[data-edition='mobile'] .mobile-topbar {
+  background: rgba(251, 249, 243, 0.94);
+}
+
+html[data-edition='mobile'] .mob-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--paper);
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+html[data-edition='mobile'] .mob-top-title {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0 2px;
+  line-height: 1.2;
+}
+
+html[data-edition='mobile'] .mob-top-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+html[data-edition='mobile'] .mob-top-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+html[data-edition='mobile'] .mob-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+html[data-edition='mobile'] .mob-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+html[data-edition='mobile'] .mob-icon-btn.is-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #111;
+}
+
+html[data-edition='mobile'] .mob-edition-btn {
+  border-color: var(--line-strong);
+  color: var(--gold);
+}
+
+html[data-edition='mobile'] .mob-edition-btn:hover {
+  background: var(--gold-soft);
+}
+
+/* 主画布区域与底部安全区 */
+html[data-edition='mobile'] .slides-viewport {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+html[data-edition='mobile'] .slide-canvas {
+  min-height: auto;
+  justify-content: flex-start;
+  padding: 20px 16px calc(92px + env(safe-area-inset-bottom));
+  overflow-x: clip;
+}
+
+html[data-edition='mobile'] .slide-canvas.is-fullbleed {
+  padding: 0 0 calc(66px + env(safe-area-inset-bottom));
+}
+
+/* 全宽拇指底栏翻页器 */
+html[data-edition='mobile'] .slide-nav-dock {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(18, 18, 16, 0.94);
+  gap: 10px;
+}
+
+html.light[data-edition='mobile'] .slide-nav-dock {
+  background: rgba(251, 249, 243, 0.96);
+}
+
+html[data-edition='mobile'] .nav-circle-btn {
+  width: auto;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--panel-2);
+}
+
+html[data-edition='mobile'] .nav-mob-label {
+  display: inline;
+}
+
+html[data-edition='mobile'] .nav-counter-btn {
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid var(--line-strong);
+}
+
+html[data-edition='mobile'] .nav-counter {
+  min-width: 56px;
+  font-size: 12.5px;
+  color: var(--gold);
+}
+
+/* 底部山脊进度条贴在底栏正上方 */
+html[data-edition='mobile'] .martial-progress {
+  left: 0 !important;
+  bottom: calc(58px + env(safe-area-inset-bottom));
+  height: 12px;
+}
+
+html[data-edition='mobile'] .martial-runner {
+  width: 14px;
+  height: 14px;
+}
+
+/* 9 门课目录页移动端排版 */
+html[data-edition='mobile'] .catalog-hub {
+  padding: calc(54px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+}
+
+html[data-edition='mobile'] .catalog-hero {
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  gap: 14px;
+}
+
+html[data-edition='mobile'] .catalog-title {
+  font-size: 28px;
+}
+
+html[data-edition='mobile'] .catalog-subtitle {
+  font-size: 13.5px;
+  margin-top: 8px;
+}
+
+html[data-edition='mobile'] .hub-quick-actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+html[data-edition='mobile'] .hub-action-btn {
+  justify-content: center;
+  padding: 11px 14px;
+  font-size: 13px;
+}
+
+html[data-edition='mobile'] .catalog-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-edition='mobile'] .catalog-stat-pill {
+  padding: 10px 8px;
+  align-items: center;
+  text-align: center;
+}
+
+html[data-edition='mobile'] .catalog-stat-num {
+  font-size: 17px;
+}
+
+html[data-edition='mobile'] .catalog-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+html[data-edition='mobile'] .catalog-card {
+  padding: 16px;
+  gap: 10px;
+}
+
+html[data-edition='mobile'] .catalog-card-title {
+  font-size: 17px;
+}
+
+/* 通用标题与基础模板移动端优化 */
+html[data-edition='mobile'] .sl-head {
+  margin-bottom: 16px;
+}
+
+html[data-edition='mobile'] .sl-eyebrow {
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+html[data-edition='mobile'] .sl-headline {
+  font-size: 24px;
+  line-height: 1.24;
+}
+
+html[data-edition='mobile'] .sl-subtitle {
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
+html[data-edition='mobile'] .sl-tip-bar {
+  margin-top: 14px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+
+/* 全出血水墨封面移动端适配 */
+html[data-edition='mobile'] .cover-stage {
+  min-height: calc(100% - 2px);
+  padding: 28px 18px 36px;
+  align-items: flex-start;
+}
+
+html[data-edition='mobile'] .cover-stage-row {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+html[data-edition='mobile'] .cover-h1 {
+  font-size: 32px;
+}
+
+html[data-edition='mobile'] .cover-lead {
+  font-size: 14.5px;
+  margin: 14px 0 20px;
+}
+
+html[data-edition='mobile'] .cover-highlights {
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+html[data-edition='mobile'] .cover-chip {
+  font-size: 12px;
+  padding: 6px 11px;
+}
+
+html[data-edition='mobile'] .cover-cta {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 20px;
+}
+
+/* 章节过场页 */
+html[data-edition='mobile'] .divider-stage {
+  min-height: 460px;
+  padding: 16px 0;
+}
+
+html[data-edition='mobile'] .divider-halo {
+  width: 210px;
+  height: 210px;
+  margin-top: -105px;
+  right: -32px;
+  opacity: 0.35;
+}
+
+html[data-edition='mobile'] .divider-big-num {
+  font-size: 56px;
+}
+
+/* 七星八卦轮盘在手机版精准缩放 */
+html[data-edition='mobile'] .wheel-layout {
+  gap: 18px;
+}
+
+html[data-edition='mobile'] .wheel-detail-card {
+  padding: 16px;
+}
+
+html[data-edition='mobile'] .wheel-arena {
+  width: min(312px, 100%);
+  height: min(312px, 86vw);
+  max-height: 312px;
+}
+
+html[data-edition='mobile'] .wheel-ring {
+  inset: 22px;
+}
+
+html[data-edition='mobile'] .wheel-ring-inner {
+  inset: 78px;
+}
+
+html[data-edition='mobile'] .wheel-center {
+  width: 78px;
+  height: 78px;
+}
+
+html[data-edition='mobile'] .wheel-node {
+  width: 58px;
+  height: 56px;
+  margin-left: -29px;
+  margin-top: -28px;
+  border-radius: 13px;
+}
+
+html[data-edition='mobile'] .wheel-node-label {
+  font-size: 9px;
+  max-width: 52px;
+}
+
+/* 对比表与代码终端横向滑动保护 */
+html[data-edition='mobile'] .cmp-table {
+  font-size: 12.5px;
+  min-width: 540px;
+}
+
+html[data-edition='mobile'] .cmp-table th,
+html[data-edition='mobile'] .cmp-table td {
+  padding: 10px;
+}
+
+html[data-edition='mobile'] .terminal-body {
+  padding: 12px;
+  font-size: 11.5px;
+  overflow-x: auto;
+}
+
+/* 团队肖像两列整齐排布 */
+html[data-edition='mobile'] .team-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+html[data-edition='mobile'] .team-card {
+  padding: 11px;
+  gap: 7px;
+}
+
+/* 基础滑块/卡片/分步带练统一单列（覆盖 slides.css 在宽屏下未触发的断点） */
+html[data-edition='mobile'] .card-grid-wrap,
+html[data-edition='mobile'] .card-grid-wrap.cols-3,
+html[data-edition='mobile'] .card-grid-wrap.cols-2,
+html[data-edition='mobile'] .walk-layout,
+html[data-edition='mobile'] .gear-layout,
+html[data-edition='mobile'] .wheel-layout,
+html[data-edition='mobile'] .ranking-list {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html[data-edition='mobile'] .walk-steps,
+html[data-edition='mobile'] .walk-step-card,
+html[data-edition='mobile'] .walk-mockup-stage,
+html[data-edition='mobile'] .real-shot-frame {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+html[data-edition='mobile'] .walk-step-body {
+  overflow-wrap: anywhere;
+}
+
+html[data-edition='mobile'] .walk-mockup-stage {
+  padding: 12px;
+  min-height: 240px;
+}
+
+html[data-edition='mobile'] .real-shot-tabs {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-edition='mobile'] .real-shot-img {
+  max-height: 240px;
+}
+
+html[data-edition='mobile'] .ed-card {
+  padding: 15px 16px;
+}
+
+html[data-edition='mobile'] .gear-row {
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+/* Cmd+K 快捷搜索弹窗移动端全宽贴顶 */
+html[data-edition='mobile'] .cmdk-backdrop {
+  padding: calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom));
+}
+
+html[data-edition='mobile'] .cmdk-dialog {
+  max-height: 86%;
+  border-radius: 14px;
+}
+
+html[data-edition='mobile'] .cmdk-input {
+  font-size: 16px;
+}
+
+html[data-edition='mobile'] .cmdk-filter-bar {
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+html[data-edition='mobile'] .cmdk-export-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 7px 12px;
+}
+
+html[data-edition='mobile'] .cmdk-foot {
+  font-size: 10.5px;
+}
+
+/* ================= 16 大交互实验室手机版专项精修（桌面预览与真机一致） ================= */
+html[data-edition='mobile'] .vl-toolbar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+html[data-edition='mobile'] .vl-toolbar-group {
+  flex-wrap: wrap;
+}
+
+html[data-edition='mobile'] .vl-diff-grid,
+html[data-edition='mobile'] .vl-cam-layout,
+html[data-edition='mobile'] .vl-matte-layout,
+html[data-edition='mobile'] .vl-evo-grid,
+html[data-edition='mobile'] .vl-vc-flow,
+html[data-edition='mobile'] .vl-voice-grid,
+html[data-edition='mobile'] .vl-poster-grid,
+html[data-edition='mobile'] .vl-mv-grid,
+html[data-edition='mobile'] .vl-stem-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-edition='mobile'] .vl-vc-arrow-col {
+  height: 34px;
+}
+
+html[data-edition='mobile'] .vl-vc-arrow-line {
+  width: 2px;
+  height: 100%;
+  left: 50%;
+  top: 0;
+}
+
+html[data-edition='mobile'] .vl-vc-arrow-badge {
+  transform: rotate(90deg);
+}
+
+html[data-edition='mobile'] .vl-cam-btn-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+html[data-edition='mobile'] .vl-era-grid,
+html[data-edition='mobile'] .vl-phone-grid,
+html[data-edition='mobile'] .vl-sub-spec-grid,
+html[data-edition='mobile'] .vl-up-metrics,
+html[data-edition='mobile'] .vl-evo-timeline {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-edition='mobile'] .vl-diff-thumbs {
+  gap: 4px;
+}
+
+html[data-edition='mobile'] .vl-diff-arrow {
+  font-size: 11px;
+}
+
+/* 3D 分层人后大字在窄屏自动居中微缩防右侧标注裁切 */
+html[data-edition='mobile'] .vl-matte-stage,
+html[data-edition='mobile'] .vl-matte-scene {
+  min-height: 300px;
+  overflow: hidden;
+  padding: 12px;
+}
+
+html[data-edition='mobile'] .vl-matte-stack.is-exploded {
+  transform: translateX(-18px) scale(0.72) rotateX(16deg) rotateY(-22deg) !important;
+}
+
+html[data-edition='mobile'] .vl-matte-stack.is-wide.is-exploded,
+html[data-edition='mobile'] .vl-matte-stack.aspect-16-9.is-exploded {
+  transform: translateX(-34px) scale(0.6) rotateX(16deg) rotateY(-20deg) !important;
+}
+
+html[data-edition='mobile'] .vl-layer-callout {
+  font-size: 10px !important;
+  padding: 3px 6px !important;
+  white-space: nowrap;
+}
+
+/* 技术实验室与扩展实验室单列/双列折叠 */
+html[data-edition='mobile'] .vlt-harness-main,
+html[data-edition='mobile'] .vlt-piano-layout,
+html[data-edition='mobile'] .vlt-gen-grid,
+html[data-edition='mobile'] .vlt-vram-selectors,
+html[data-edition='mobile'] .vlt-kpi-grid,
+html[data-edition='mobile'] .vlt-iot-workbench,
+html[data-edition='mobile'] .vle-steps-grid,
+html[data-edition='mobile'] .vle-mcp-grid,
+html[data-edition='mobile'] .vle-pet-grid,
+html[data-edition='mobile'] .vle-clip-grid,
+html[data-edition='mobile'] .vle-tier-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-edition='mobile'] .vlt-wire-slot {
+  display: none;
+}
+
+html[data-edition='mobile'] .vlt-payload-bar {
+  flex-direction: column;
+  gap: 6px;
+}
+
+html[data-edition='mobile'] .vle-harp-stage {
+  min-height: 250px;
+}
+
+html[data-edition='mobile'] .vle-string-label {
+  font-size: 9.5px;
+}
+
+html[data-edition='mobile'] .vle-storyboard-bar,
+html[data-edition='mobile'] .vle-fsm-nodes,
+html[data-edition='mobile'] .vlt-module-grid,
+html[data-edition='mobile'] .vlt-iot-cmd-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-edition='mobile'] .vlt-phone-frame {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+html[data-edition='mobile'] .vlt-piano-bed {
+  height: 152px;
+}
+
+html[data-edition='mobile'] .vlt-cmd-btn {
+  justify-content: flex-start;
+  font-size: 11.5px;
+  padding: 7px 8px;
+}
+
+/* =====================================================================
+   B. 宽屏桌面端预览「手机竖屏独立版」（html[data-edition="mobile"] @ >= 861px）
+      暗墨摄影棚舞台背景 + 居中 420px × min(860px, 94vh) 真实手机边框
+      所有 fixed 层自动降级为 absolute 严格限定在手机屏幕内
+   ===================================================================== */
+@media (min-width: 861px) {
+  html[data-edition='mobile'],
+  html[data-edition='mobile'] body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(255, 194, 0, 0.1), transparent 44%),
+      radial-gradient(circle at 80% 84%, rgba(217, 56, 41, 0.08), transparent 46%),
+      linear-gradient(155deg, #070707 0%, #131210 52%, #080807 100%);
+  }
+
+  html.light[data-edition='mobile'],
+  html.light[data-edition='mobile'] body {
+    background:
+      radial-gradient(circle at 22% 18%, rgba(185, 138, 0, 0.12), transparent 44%),
+      radial-gradient(circle at 80% 84%, rgba(185, 56, 41, 0.08), transparent 46%),
+      linear-gradient(155deg, #e5dfd1 0%, #dcd4c2 52%, #cec5b0 100%);
+  }
+
+  html[data-edition='mobile'] #root {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  html[data-edition='mobile'] .app-shell {
+    position: relative;
+    width: 420px;
+    max-width: 100%;
+    height: min(860px, 94vh);
+    margin: auto;
+    border-radius: 28px;
+    border: 1.5px solid rgba(255, 194, 0, 0.34);
+    box-shadow:
+      0 32px 90px rgba(0, 0, 0, 0.72),
+      0 0 0 6px rgba(18, 17, 15, 0.88),
+      0 0 0 7px rgba(255, 194, 0, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  html.light[data-edition='mobile'] .app-shell {
+    border-color: rgba(168, 122, 0, 0.38);
+    box-shadow:
+      0 28px 80px rgba(32, 24, 14, 0.28),
+      0 0 0 6px rgba(42, 36, 28, 0.85),
+      0 0 0 7px rgba(168, 122, 0, 0.2);
+  }
+
+  /* 将所有固定层限定在 420×860 手机画框内部，不贴桌面显示器边缘 */
+  html[data-edition='mobile'] .ambient-dust,
+  html[data-edition='mobile'] .ambient-grain,
+  html[data-edition='mobile'] .rail,
+  html[data-edition='mobile'] .rail-scrim,
+  html[data-edition='mobile'] .slide-nav-dock,
+  html[data-edition='mobile'] .martial-progress,
+  html[data-edition='mobile'] .floating-ctl,
+  html[data-edition='mobile'] .cmdk-backdrop,
+  html[data-edition='mobile'] .vl-lightbox {
+    position: absolute;
+  }
+
+  html[data-edition='mobile'] .rail {
+    width: 310px;
+    min-width: 310px;
+    top: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  html[data-edition='mobile'] .martial-progress {
+    left: 0 !important;
+    right: 0;
+    bottom: 58px;
+  }
+
+  html[data-edition='mobile'] .vl-lightbox {
+    padding: 14px;
+  }
+}
+
+/* =====================================================================
+   C. 真机手机/平板全屏无边框适配（<= 860px & <= 480px）
+      无论当前 data-edition 状态，在真实窄屏设备上始终贴边 100vw × 100dvh
+   ===================================================================== */
 @media (max-width: 860px) {
   html,
   body,
@@ -39,6 +789,13 @@
     width: 100%;
     max-width: 100vw;
     overflow: hidden;
+  }
+
+  .app-shell {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
   }
 
   /* 课程视图下用紧凑移动顶栏替代悬浮右上角长条 */
@@ -55,8 +812,7 @@
   }
 
   .app-shell.is-hub-view .floating-ctl .ctl-kbd,
-  .app-shell.is-hub-view .floating-ctl button:nth-last-child(1),
-  .app-shell.is-hub-view .floating-ctl button:nth-last-child(2) {
+  .app-shell.is-hub-view .floating-ctl .ctl-hide-mobile {
     display: none;
   }
 
@@ -156,14 +912,14 @@
   .mob-top-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
   }
 
   .mob-icon-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--panel-2);
     color: var(--paper);
@@ -177,6 +933,11 @@
     background: var(--gold);
     border-color: var(--gold);
     color: #111;
+  }
+
+  .mob-edition-btn {
+    border-color: var(--line-strong);
+    color: var(--gold);
   }
 
   /* 主画布区域与底部安全区 */
@@ -532,7 +1293,7 @@
     font-size: 10.5px;
   }
 
-  /* ================= 16 大交互实验室手机端专项精修 ================= */
+  /* ================= 16 大交互实验室真机手机端专项精修 ================= */
   .vl-toolbar {
     flex-direction: column;
     align-items: stretch;
@@ -543,7 +1304,6 @@
     flex-wrap: wrap;
   }
 
-  /* Diffusion 橘猫 5 步微缩略图链适配 375px */
   .vl-diff-thumbs {
     gap: 4px;
   }
@@ -552,7 +1312,6 @@
     font-size: 11px;
   }
 
-  /* 3D 分层人后大字在窄屏自动居中微缩防右侧标注裁切（同时覆盖 9:16 与 16:9 宽屏态） */
   .vl-matte-stage {
     min-height: 310px;
     overflow: hidden;
@@ -573,8 +1332,13 @@
     white-space: nowrap;
   }
 
-  .vl-mv-grid {
+  .vl-mv-grid,
+  .vl-stem-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vl-cam-btn-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .vl-era-grid,
@@ -584,7 +1348,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* 隔空弹奏 8 根激光琴弦在手机端加高触控区便于横滑扫弦 */
   .vle-harp-stage {
     min-height: 250px;
   }
@@ -597,7 +1360,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* 手机迷你钢琴外框完美适配真机宽度 */
   .vlt-phone-frame {
     width: 100%;
     max-width: 360px;
@@ -608,7 +1370,6 @@
     height: 152px;
   }
 
-  /* Agent 驾驶舱 6 引擎卡双列紧凑布局 */
   .vlt-module-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;

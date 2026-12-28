@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Layers, Monitor, X, ZoomIn } from 'lucide-react';
-import type { GuidedWalkthroughSlideData, MockupKind } from '../../engine/types';
+import type {
+  GuidedWalkthroughSlideData,
+  MockupKind,
+  ScreenshotAnnotation,
+} from '../../engine/types';
 import { soundEngine } from '../../engine/sound';
 import { AnimatedChars } from '../chrome/AnimatedChars';
+import { RichText } from '../chrome/RichText';
 import { BrandLogo } from '../visuals/BrandLogo';
 
 export interface GuidedWalkthroughSlideProps {
@@ -274,6 +279,98 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
   const hasScreenshot = Boolean(data.screenshot);
   const showRealShot = hasScreenshot && viewMode === 'real';
   const shotAlt = data.screenshotCaption || data.headline;
+  const annotations = data.annotations ?? [];
+  const hasAnnotations = annotations.length > 0;
+  const hasActiveAnnMatch = annotations.some(
+    (ann) => ann.stepIndex !== undefined && ann.stepIndex === safeStep,
+  );
+
+  const handleAnnotationSelect = (
+    e: React.MouseEvent,
+    ann: ScreenshotAnnotation,
+  ) => {
+    e.stopPropagation();
+    soundEngine.playClick();
+    if (
+      ann.stepIndex !== undefined &&
+      ann.stepIndex >= 0 &&
+      ann.stepIndex < data.steps.length
+    ) {
+      setActiveStep(ann.stepIndex);
+    }
+  };
+
+  const renderAnnotationLayer = (isLightbox = false) => {
+    if (!hasAnnotations) return null;
+    return (
+      <div className="shot-ann-layer">
+        {annotations.map((ann, idx) => {
+          const tone = ann.tone || 'gold';
+          const isBox = ann.w !== undefined && ann.h !== undefined;
+          const isActive =
+            ann.stepIndex !== undefined ? ann.stepIndex === safeStep : false;
+          const isDimmed = hasActiveAnnMatch && !isActive;
+          const pillBelow = ann.y < 14;
+          const pillRight = ann.x > 64;
+
+          if (isBox) {
+            return (
+              <button
+                key={`${ann.num}-${idx}`}
+                type="button"
+                className={`shot-ann-box is-tone-${tone} ${isActive ? 'is-active' : ''} ${
+                  isDimmed ? 'is-dimmed' : ''
+                } ${isLightbox ? 'is-lightbox' : ''}`}
+                style={{
+                  left: `${ann.x}%`,
+                  top: `${ann.y}%`,
+                  width: `${ann.w}%`,
+                  height: `${ann.h}%`,
+                }}
+                onClick={(e) => handleAnnotationSelect(e, ann)}
+                aria-label={`标注 ${ann.num}：${ann.label}`}
+              >
+                <span className="shot-ann-badge">{ann.num}</span>
+                <span
+                  className={`shot-ann-pill ${pillBelow ? 'is-below' : ''} ${
+                    pillRight ? 'is-align-right' : ''
+                  }`}
+                >
+                  {ann.label}
+                </span>
+              </button>
+            );
+          }
+
+          return (
+            <button
+              key={`${ann.num}-${idx}`}
+              type="button"
+              className={`shot-ann-beacon is-tone-${tone} ${isActive ? 'is-active' : ''} ${
+                isDimmed ? 'is-dimmed' : ''
+              } ${isLightbox ? 'is-lightbox' : ''}`}
+              style={{
+                left: `${ann.x}%`,
+                top: `${ann.y}%`,
+              }}
+              onClick={(e) => handleAnnotationSelect(e, ann)}
+              aria-label={`热点 ${ann.num}：${ann.label}`}
+            >
+              <span className="shot-ann-pulse-ring" aria-hidden="true" />
+              <span className="shot-ann-dot">{ann.num}</span>
+              <span
+                className={`shot-ann-pill is-point ${
+                  pillRight ? 'is-align-right' : ''
+                }`}
+              >
+                {ann.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
 
   const openLightbox = () => {
     if (!data.screenshot) return;
@@ -304,7 +401,11 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
             accentWord={data.accentWord}
           />
         </div>
-        {data.subtitle && <p className="sl-subtitle">{data.subtitle}</p>}
+        {data.subtitle && (
+          <p className="sl-subtitle">
+            <RichText text={data.subtitle} />
+          </p>
+        )}
       </header>
 
       <div className="walk-layout">
@@ -340,7 +441,9 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
 
                 {isActive && (
                   <div className="walk-step-body">
-                    <div>{step.detail}</div>
+                    <div>
+                      <RichText text={step.detail} />
+                    </div>
                     {step.tip && (
                       <div
                         style={{
@@ -350,7 +453,8 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
                           fontWeight: 600,
                         }}
                       >
-                        提示：{step.tip}
+                        提示：
+                        <RichText text={step.tip} />
                       </div>
                     )}
                     {step.copyText && (
@@ -471,7 +575,7 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
               <div
                 role="button"
                 tabIndex={0}
-                className="real-shot-media"
+                className={`real-shot-media ${hasAnnotations ? 'has-annotations' : ''}`}
                 style={{ flex: 1 }}
                 onClick={openLightbox}
                 onKeyDown={(e) => {
@@ -482,11 +586,14 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
                 }}
                 aria-label="点击放大查看真实界面实拍图"
               >
-                <img
-                  className="real-shot-img"
-                  src={data.screenshot}
-                  alt={shotAlt}
-                />
+                <div className="shot-stage-wrap">
+                  <img
+                    className="real-shot-img"
+                    src={data.screenshot}
+                    alt={shotAlt}
+                  />
+                  {renderAnnotationLayer(false)}
+                </div>
                 <span className="real-shot-hover-hint">
                   <ZoomIn size={13} />
                   <span>点击放大查看原图</span>
@@ -495,7 +602,9 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
 
               {(data.screenshotCaption || data.mockupCaption) && (
                 <div className="real-shot-caption">
-                  {data.screenshotCaption || data.mockupCaption}
+                  <RichText
+                    text={data.screenshotCaption || data.mockupCaption || ''}
+                  />
                 </div>
               )}
             </div>
@@ -653,7 +762,7 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
                     paddingTop: 8,
                   }}
                 >
-                  {data.mockupCaption}
+                  <RichText text={data.mockupCaption} />
                 </div>
               )}
             </>
@@ -661,7 +770,11 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
         </div>
       </div>
 
-      {data.tipBar && <div className="sl-tip-bar">{data.tipBar}</div>}
+      {data.tipBar && (
+        <div className="sl-tip-bar">
+          <RichText text={data.tipBar} />
+        </div>
+      )}
 
       {lightboxOpen &&
         data.screenshot &&
@@ -696,15 +809,31 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
                 </button>
               </div>
               <div className="real-lightbox-body">
-                <img
-                  className="real-lightbox-img"
-                  src={data.screenshot}
-                  alt={shotAlt}
-                />
+                <div className="shot-stage-wrap is-lightbox">
+                  <img
+                    className="real-lightbox-img"
+                    src={data.screenshot}
+                    alt={shotAlt}
+                  />
+                  {renderAnnotationLayer(true)}
+                </div>
               </div>
-              {(data.screenshotCaption || data.mockupCaption) && (
+              {(currentStep || data.screenshotCaption || data.mockupCaption) && (
                 <div className="real-lightbox-caption">
-                  {data.screenshotCaption || data.mockupCaption}
+                  {hasAnnotations && currentStep ? (
+                    <div className="lightbox-step-sync">
+                      <span className="lightbox-step-pill">
+                        STEP {safeStep + 1} · {currentStep.title}
+                      </span>
+                      <span>
+                        <RichText text={currentStep.detail} />
+                      </span>
+                    </div>
+                  ) : (
+                    <RichText
+                      text={data.screenshotCaption || data.mockupCaption || ''}
+                    />
+                  )}
                 </div>
               )}
             </div>
