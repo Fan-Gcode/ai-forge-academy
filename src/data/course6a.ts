@@ -60,7 +60,7 @@ export const course6a: CourseDefinition = {
           title: 'Fish Audio 克隆配音 + 打轴',
           role: '省 60 分钟 · 文本驱动语音',
           detail: '口误不必重新架麦：调用 Fish Audio API 批量合成专属干声，并自动回传毫秒级 SRT 字幕时间轴。',
-          protocol: 'WAV + SRT 时间轴',
+          protocol: 'WAV + SRT',
           badge: '声音分身',
           brandKey: 'fishaudio',
         },

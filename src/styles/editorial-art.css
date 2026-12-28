@@ -1111,12 +1111,15 @@ html.light .stmt-formula-pill {
   text-align: left;
   perspective: 1200px;
   width: 100%;
-  display: block;
+  height: 100%;
+  display: flex;
 }
 
 .reveal-card-inner {
   display: grid;
+  flex: 1;
   width: 100%;
+  height: 100%;
   min-height: 280px;
   transform-style: preserve-3d;
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1377,7 +1380,7 @@ html.light .flow-node-card.is-active {
 /* 发光 SVG 箭头连线 */
 .flow-connector {
   flex: 0 0 auto;
-  width: clamp(46px, 6vw, 76px);
+  width: clamp(64px, 7.2vw, 94px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1393,12 +1396,11 @@ html.light .flow-node-card.is-active {
   color: var(--gold);
   background: var(--panel-2);
   border: 1px solid var(--line-strong);
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   white-space: nowrap;
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  line-height: 1.3;
 }
 
 .flow-arrow-h {
@@ -1782,10 +1784,19 @@ html.light .flow-node-card.is-active {
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 14px var(--ann-glow);
 }
 
+/* 点位热点默认隐藏图上浮动气泡（防密集 PCB 引脚互遮），悬停时轻量浮现，完整说明展示在图下方交互读数条 */
 .shot-ann-pill.is-point {
   top: 50%;
   left: calc(100% + 7px);
   transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.shot-ann-beacon:hover .shot-ann-pill.is-point {
+  opacity: 1;
+  visibility: visible;
 }
 
 .shot-ann-pill.is-point.is-align-right {

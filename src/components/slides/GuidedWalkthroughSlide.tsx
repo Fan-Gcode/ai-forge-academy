@@ -249,12 +249,14 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
   data,
 }) => {
   const [activeStep, setActiveStep] = useState(0);
+  const [selectedHotspotIdx, setSelectedHotspotIdx] = useState(0);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'real' | 'schematic'>('real');
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     setActiveStep(0);
+    setSelectedHotspotIdx(0);
     setCopiedIdx(null);
     setViewMode('real');
     setLightboxOpen(false);
@@ -281,6 +283,9 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
   const shotAlt = data.screenshotCaption || data.headline;
   const annotations = data.annotations ?? [];
   const hasAnnotations = annotations.length > 0;
+  const hasPointBeacons = annotations.some(
+    (ann) => ann.w === undefined || ann.h === undefined,
+  );
   const hasActiveAnnMatch = annotations.some(
     (ann) => ann.stepIndex !== undefined && ann.stepIndex === safeStep,
   );
@@ -288,9 +293,11 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
   const handleAnnotationSelect = (
     e: React.MouseEvent,
     ann: ScreenshotAnnotation,
+    idx: number,
   ) => {
     e.stopPropagation();
     soundEngine.playClick();
+    setSelectedHotspotIdx(idx);
     if (
       ann.stepIndex !== undefined &&
       ann.stepIndex >= 0 &&
@@ -300,6 +307,19 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (!hasPointBeacons) return;
+    const matchIdx = annotations.findIndex((a) => a.stepIndex === safeStep);
+    if (matchIdx >= 0) {
+      setSelectedHotspotIdx(matchIdx);
+    }
+  }, [safeStep, hasPointBeacons, annotations]);
+
+  const activePointAnn =
+    hasPointBeacons && annotations.length > 0
+      ? annotations[Math.min(selectedHotspotIdx, annotations.length - 1)]
+      : null;
+
   const renderAnnotationLayer = (isLightbox = false) => {
     if (!hasAnnotations) return null;
     return (
@@ -307,9 +327,14 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
         {annotations.map((ann, idx) => {
           const tone = ann.tone || 'gold';
           const isBox = ann.w !== undefined && ann.h !== undefined;
-          const isActive =
-            ann.stepIndex !== undefined ? ann.stepIndex === safeStep : false;
-          const isDimmed = hasActiveAnnMatch && !isActive;
+          const isActive = isBox
+            ? ann.stepIndex !== undefined
+              ? ann.stepIndex === safeStep
+              : false
+            : idx === selectedHotspotIdx;
+          const isDimmed = isBox
+            ? hasActiveAnnMatch && !isActive
+            : idx !== selectedHotspotIdx;
           const pillBelow = ann.y < 14;
           const pillRight = ann.x > 64;
 
@@ -327,7 +352,7 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
                   width: `${ann.w}%`,
                   height: `${ann.h}%`,
                 }}
-                onClick={(e) => handleAnnotationSelect(e, ann)}
+                onClick={(e) => handleAnnotationSelect(e, ann, idx)}
                 aria-label={`标注 ${ann.num}：${ann.label}`}
               >
                 <span className="shot-ann-badge">{ann.num}</span>
@@ -353,7 +378,7 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
                 left: `${ann.x}%`,
                 top: `${ann.y}%`,
               }}
-              onClick={(e) => handleAnnotationSelect(e, ann)}
+              onClick={(e) => handleAnnotationSelect(e, ann, idx)}
               aria-label={`热点 ${ann.num}：${ann.label}`}
             >
               <span className="shot-ann-pulse-ring" aria-hidden="true" />
@@ -599,6 +624,33 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
                   <span>点击放大查看原图</span>
                 </span>
               </div>
+
+              {activePointAnn && (
+                <div className="shot-ann-readout">
+                  <div className="shot-ann-readout-tabs">
+                    {annotations.map((ann, idx) => (
+                      <button
+                        key={`chip-${ann.num}-${idx}`}
+                        type="button"
+                        className={`shot-ann-chip ${
+                          idx === selectedHotspotIdx ? 'is-active' : ''
+                        }`}
+                        onClick={(e) => handleAnnotationSelect(e, ann, idx)}
+                      >
+                        {ann.num}
+                      </button>
+                    ))}
+                    <span className="shot-ann-readout-title">
+                      {activePointAnn.label}
+                    </span>
+                  </div>
+                  {activePointAnn.detail && (
+                    <div className="shot-ann-readout-detail">
+                      <RichText text={activePointAnn.detail} />
+                    </div>
+                  )}
+                </div>
+              )}
 
               {(data.screenshotCaption || data.mockupCaption) && (
                 <div className="real-shot-caption">

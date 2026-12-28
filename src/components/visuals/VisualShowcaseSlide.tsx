@@ -273,6 +273,7 @@ export const VisualShowcaseSlide: React.FC<Props> = ({ data }) => {
                 <video
                   ref={v1Ref}
                   src="assets/visuals/will-smith-2023.webm#t=0.5"
+                  poster="assets/visuals/will-smith-2023-poster.webp"
                   muted={vidMuted}
                   loop
                   playsInline
@@ -294,6 +295,7 @@ export const VisualShowcaseSlide: React.FC<Props> = ({ data }) => {
                 <video
                   ref={v2Ref}
                   src="assets/visuals/will-smith-veo3.webm#t=0.5"
+                  poster="assets/visuals/will-smith-veo3-poster.webp"
                   muted={vidMuted}
                   loop
                   playsInline
