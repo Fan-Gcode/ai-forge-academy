@@ -1,13 +1,13 @@
 import type { CourseDefinition } from '../engine/types';
 
 /**
- * 第 2 关 · 塑形：Codex 实战、AI 生图与 MCP（30 页原创交互课件）
+ * 第 2 关 · 进阶：Codex 实战、AI 生图与 MCP（30 页原创交互课件）
  */
 export const course2: CourseDefinition = {
   id: 'c2',
-  stageBadge: '第2关 · 塑形',
+  stageBadge: '02 · 编程与连接',
   shortTitle: 'Codex 实战、生图与 MCP',
-  fullTitle: '第2关 · 摸清四大 AI 格局、驾驭 Codex、GPT Image 生图与 MCP',
+  fullTitle: '02 · 编程与连接：Codex 实战、生图与 MCP',
   summary:
     '一课打通全局视野与硬核实操：看懂 OpenAI / Anthropic / Google / xAI 四大格局并上手 OpenAI Codex，亲手对比 GPT Image 自回归与扩散生图原理、迭代商业海报并自建生图 Skill，再用 MCP 把 AI 接到滴滴打车与本地工具链里。',
   tags: ['OpenAI Codex', '四大AI实验室', 'GPT Image生图', '自建生图Skill', 'MCP与提示词10法'],
@@ -21,9 +21,9 @@ export const course2: CourseDefinition = {
       chapterTitle: '大模型格局与 Codex 上手',
       slideTitle: '第2关：Codex 实战、生图与 MCP',
       template: 'ink-cover',
-      stageTag: 'AI 实战工坊 · 第2关',
+      stageTag: '展帆启航AI搭子 · 第 02 阶',
       stageNum: '02',
-      sealText: '塑形',
+      sealText: '进阶',
       coverImage: 'assets/cover-day2.webp',
       coverMotif: 'codex',
       bgTone: 'crimson',
@@ -36,7 +36,7 @@ export const course2: CourseDefinition = {
         '视觉实战：交互对比 GPT Image 自回归与扩散生图，拆解 3 版海报并自建生图 Skill',
         '能力放大：用 MCP（如滴滴打车/本地文件）给 AI 接上外部工具，并掌握提示词 10 条规则',
       ],
-      ctaText: '进入第 2 关塑形',
+      ctaText: '进入第 2 关进阶',
     },
 
     // 02 终端开场
@@ -1083,7 +1083,7 @@ export const course2: CourseDefinition = {
       chapterTitle: 'MCP 万物互联与提示词心法',
       slideTitle: '第2关通关清单与实战作业',
       template: 'checklist-finish',
-      eyebrow: '第2关 · 塑形验收',
+      eyebrow: '第2关 · 进阶验收',
       headline: 'Codex、生图 Skill 与 MCP 全线贯通！',
       accentWord: '全线贯通',
       subtitle: '你已经不再是只会跟 AI 闲聊的路人，而是懂得看格局、切档位、建 Skill 并接上 MCP 的实战玩家。',
@@ -1118,7 +1118,7 @@ export const course2: CourseDefinition = {
         ],
       },
       nextCourseId: 'c3a',
-      nextCourseLabel: '进入第3关 上：Suno 音乐创作全流程',
+      nextCourseLabel: '进入第 03 阶 · AI 音乐工坊 →',
     },
   ],
 };

@@ -1,13 +1,13 @@
 import type { CourseDefinition } from '../engine/types';
 
 /**
- * 第 1 关 · 开炉：搭建 AI 工作台（29 页原创交互课件）
+ * 第 1 关 · 起步：搭建 AI 工作台（29 页原创交互课件）
  */
 export const course1: CourseDefinition = {
   id: 'c1',
-  stageBadge: '第1关 · 开炉',
-  shortTitle: '搭建 AI 工作台',
-  fullTitle: '第1关 · 搭建顺手的 AI 工作台与首个定时早报 Bot',
+  stageBadge: '01 · 效率底座',
+  shortTitle: '搭建你的 AI 工作台',
+  fullTitle: '01 · 效率底座：搭建你的 AI 工作台',
   summary:
     '零基础先搭底座：配齐 Chrome、Gmail、沉浸式翻译、微信输入法、PixPin、通义听悟与 Grok 7 大核心装备，并亲手在 Grok 里跑通一个每天自动推送的 AI 定时资讯 Bot。',
   tags: ['零基础起步', '7大效率装备', 'Grok定时Bot', '模板市场实战'],
@@ -21,9 +21,9 @@ export const course1: CourseDefinition = {
       chapterTitle: '开场与总览',
       slideTitle: '第1关：搭建 AI 工作台',
       template: 'ink-cover',
-      stageTag: 'AI 实战工坊 · 第1关',
+      stageTag: '展帆启航AI搭子 · 第 01 阶',
       stageNum: '01',
-      sealText: '开炉',
+      sealText: '起步',
       coverImage: 'assets/cover-day1.webp',
       coverMotif: 'forge',
       bgTone: 'obsidian',
@@ -67,7 +67,7 @@ export const course1: CourseDefinition = {
       slideTitle: '7大核心装备总览轮盘',
       template: 'bagua-gear-wheel',
       eyebrow: '交互装备盘 · 点击任意节点可直达详解',
-      headline: 'AI 实战工坊 · 7 大核心装备图谱',
+      headline: '展帆启航AI搭子 · 7 大核心装备图谱',
       accentWord: '7 大核心装备',
       subtitle: '从左到右覆盖“上网入口 → 账号登录 → 双语阅读 → 极速输入 → 视觉喂图 → 音视频吸收 → 自动值班”。',
       centerLabel: 'AI 效率底座',
@@ -265,7 +265,7 @@ export const course1: CourseDefinition = {
         },
       ],
       eyebrow: '动手实操 · 2 分钟搞定',
-      headline: '3 步建好你的“AI 实战工坊”专属窗口',
+      headline: '3 步建好你的“展帆启航AI搭子”专属窗口',
       accentWord: '专属窗口',
       brandKey: 'chrome',
       mockupKind: 'browser-profile',
@@ -1307,8 +1307,8 @@ export const course1: CourseDefinition = {
       chapterTitle: '实战篇：Grok 定时资讯 Bot',
       slideTitle: '第1关通关清单与微作业',
       template: 'checklist-finish',
-      eyebrow: '第1关 · 开炉验收',
-      headline: '恭喜完成开炉！你的 AI 工作台已经正式通电',
+      eyebrow: '第1关 · 起步验收',
+      headline: '恭喜完成起步！你的 AI 工作台已经正式通电',
       accentWord: '正式通电',
       subtitle: '先打勾验收今天落地的成果，明天早上 8 点记得查收 Grok 发来的第一份自动早报。',
       items: [
@@ -1342,7 +1342,7 @@ export const course1: CourseDefinition = {
         ],
       },
       nextCourseId: 'c2',
-      nextCourseLabel: '进入第2关：Codex 实战、生图与 MCP',
+      nextCourseLabel: '进入第 02 阶 · 编程与连接 →',
     },
   ],
 };

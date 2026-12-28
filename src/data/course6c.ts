@@ -2,9 +2,9 @@ import type { CourseDefinition } from '../engine/types';
 
 export const course6c: CourseDefinition = {
   id: 'c6c',
-  stageBadge: '第6关 下 · 聚魂',
-  shortTitle: '运营 AI 自动化',
-  fullTitle: '运营 AI 自动化闭环：自动录制、热点雷达、情绪包装与多平台分发',
+  stageBadge: '08 · 运营自动化',
+  shortTitle: '热点雷达、情绪密码与发布',
+  fullTitle: '08 · 运营自动化：热点与发布闭环',
   summary:
     '把单点切片能力升级为 24 小时自运转的内容增长机器：打通直播自动录制触发、每日热点选题雷达、情绪曲线与竖屏爆款字幕包装，以及多平台标准化自动发布闭环。',
   tags: ['运营自动化', '直播采集', '热点雷达', '情绪曲线', '多平台分发'],
@@ -17,12 +17,12 @@ export const course6c: CourseDefinition = {
       chapterTitle: '直播采集与剪辑闭环',
       slideTitle: '封面',
       template: 'ink-cover',
-      stageTag: '第6关 下 · 聚魂',
-      stageNum: 'STAGE 06-C',
-      sealText: '自动闭环',
+      stageTag: '展帆启航AI搭子 · 第 08 阶',
+      stageNum: '08',
+      sealText: '增长',
       coverMotif: 'radar',
       bgTone: 'emerald',
-      eyebrow: 'AI 实战工坊 · 增长流水线实战',
+      eyebrow: '展帆启航AI搭子 · 增长流水线实战',
       headline: '运营 AI 自动化',
       accentWord: '自动化',
       subtitle: '告别“今天发什么、录完忘剪、逐个平台手动传”的苦差事，搭出你的数字内容产线',
@@ -629,7 +629,7 @@ pipeline:
         ],
       },
       nextCourseId: 'c7',
-      nextCourseLabel: '进入第7关 · 软硬件开发与自造 Agent →',
+      nextCourseLabel: '进入第 09 阶 · 软硬件与 Agent →',
     },
   ],
 };

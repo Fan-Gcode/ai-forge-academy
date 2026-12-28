@@ -2,9 +2,9 @@ import type { CourseDefinition } from '../engine/types';
 
 export const course6a: CourseDefinition = {
   id: 'c6a',
-  stageBadge: '第6关 上 · 聚魂',
-  shortTitle: 'AI 剪辑自动化与代码视频',
-  fullTitle: 'AI 剪辑自动化与代码视频：声音克隆、数字人与 Remotion 实战',
+  stageBadge: '06 · 剪辑自动化',
+  shortTitle: '克隆音、数字人与 Remotion',
+  fullTitle: '06 · 剪辑自动化：克隆音与代码视频',
   summary:
     '把 Fish Audio 声音克隆、飞影数字人（HiFly）、专业直播录制与 Remotion 代码视频串成自动化流水线，告别逐帧熬夜拉时间轴，4 小时苦力活缩成 15 分钟。',
   tags: ['Fish Audio', '飞影数字人', '直播录制', 'Remotion 代码视频'],
@@ -17,13 +17,13 @@ export const course6a: CourseDefinition = {
       chapterTitle: '开篇导入',
       slideTitle: '封面',
       template: 'ink-cover',
-      eyebrow: 'AI 实战工坊 · 第6关 上',
+      eyebrow: '展帆启航AI搭子 · 第6关 上',
       headline: 'AI 剪辑自动化与代码视频',
       accentWord: '剪辑自动化',
       subtitle: '告别熬夜在剪辑软件里逐帧对齐字幕和贴片——用声音分身、数字人与代码模板，把 4 小时重复劳动压成 15 分钟。',
-      stageTag: '第6关 上 · 聚魂',
-      stageNum: 'STAGE 06-A',
-      sealText: '聚魂成流',
+      stageTag: '展帆启航AI搭子 · 第 06 阶',
+      stageNum: '06',
+      sealText: '提效',
       coverImage: 'assets/cover-day2.webp',
       coverMotif: 'timeline',
       bgTone: 'indigo',
@@ -337,7 +337,7 @@ for idx, text in enumerate(lines, 1):
       subtitle: '不需要每次手忙脚乱复制粘贴文案。把规范写成一份 `voice-dubbing.md` Skill，让 AI 助手自动帮你干完脏活累活。',
       brandKey: 'fishaudio',
       mockupKind: 'skill-file',
-      mockupCaption: 'AI 实战工坊 · 可复用配音自动化 Skill 配置文件示意',
+      mockupCaption: '展帆启航AI搭子 · 可复用配音自动化 Skill 配置文件示意',
       steps: [
         {
           title: '第 1 步：定义触发条件与 Fish Audio 音色 ID',
@@ -1133,7 +1133,7 @@ Then initialize a blank project and create a 1080x1920 30fps vertical video usin
         ],
       },
       nextCourseId: 'c6b',
-      nextCourseLabel: '进入第6关 实战 · 直播切片 →',
+      nextCourseLabel: '进入第 07 阶 · 直播切片 SOP →',
     },
   ],
 };

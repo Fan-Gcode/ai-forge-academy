@@ -2,9 +2,9 @@ import type { CourseDefinition } from '../engine/types';
 
 export const course3b: CourseDefinition = {
   id: 'c3b',
-  stageBadge: '第3关 下 · 搭台',
-  shortTitle: '音乐 MV 制作工坊',
-  fullTitle: 'AI 音乐 MV 制作工坊：从单图定调到 4K 成片',
+  stageBadge: '04 · 音乐 MV 制片',
+  shortTitle: '分镜、角色一致性与成片',
+  fullTitle: '04 · 音乐 MV 制片：分镜与视听成片',
   summary:
     '围绕原创歌曲《晚风邮局》，手把手带你跑通单图定调、人物一致性锁定、对口型卡点与 4K 超分精修全流程，零基础也能剪出电影级 MV。',
   tags: ['即梦 / 可灵', '分镜一致性', '对口型卡点', '4K 超分精修'],
@@ -17,13 +17,13 @@ export const course3b: CourseDefinition = {
       chapterTitle: '开篇与准备',
       slideTitle: '封面',
       template: 'ink-cover',
-      eyebrow: 'AI 实战工坊 · 第3关 下',
+      eyebrow: '展帆启航AI搭子 · 第3关 下',
       headline: '音乐 MV 制作工坊',
       accentWord: 'MV',
       subtitle: '不用租摄影棚，也不用请剧组——用原创歌曲《晚风邮局》跑通一条电影感 AI MV 全链路。',
-      stageTag: '第3关 下 · 搭台',
-      stageNum: '03B',
-      sealText: '声画合鸣',
+      stageTag: '展帆启航AI搭子 · 第 04 阶',
+      stageNum: '04',
+      sealText: '视听',
       coverImage: 'assets/visuals/mv-train.webp',
       coverMotif: 'mv',
       bgTone: 'amber',
@@ -33,7 +33,7 @@ export const course3b: CourseDefinition = {
         '自动踩点 + 演唱对口型，音画严丝合缝',
         '480p 变 4K 超分精修，告别 AI 塑料涂抹感',
       ],
-      ctaText: '开始搭台拍片',
+      ctaText: '开始创作拍片',
     },
     {
       id: 'c3b-02',
@@ -705,7 +705,7 @@ export const course3b: CourseDefinition = {
       subtitle: '下次你拿到任何一首新歌，照着这 5 个阶段按顺序推进，不再东一榔头西一棒子。',
       brandKey: 'suno',
       mockupKind: 'mv-storyboard',
-      mockupCaption: 'AI 实战工坊 · 45 分钟音乐 MV 标准交付流水线',
+      mockupCaption: '展帆启航AI搭子 · 45 分钟音乐 MV 标准交付流水线',
       steps: [
         {
           title: '0~10 分钟：定歌拆段 + 画母图定调',
@@ -775,7 +775,7 @@ export const course3b: CourseDefinition = {
         ],
       },
       nextCourseId: 'c4',
-      nextCourseLabel: '进入第4关：AI 视频生成与制片',
+      nextCourseLabel: '进入第 05 阶 · AI 视频生成 →',
     },
   ],
 };

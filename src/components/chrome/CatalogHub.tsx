@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, Search } from 'lucide-react';
 import type { CourseDefinition } from '../../engine/types';
 import { downloadPromptHandbook } from '../../engine/promptExporter';
+import { DouyinFollowBanner } from './DouyinFollowBanner';
 
 export interface CatalogHubProps {
   courses: CourseDefinition[];
@@ -12,8 +13,8 @@ export interface CatalogHubProps {
 }
 
 /**
- * 9 门课程暗金总览目录中心
- * 展示全套课程总览、统计指标、快捷搜索/手册导出与每门课的本地学习进度
+ * 展帆启航AI搭子 · 9 阶互动学习总览中心
+ * 展示个人 IP 品牌、抖音关注引流条、全套 9 阶进度卡片与开源素材合规致谢页脚
  */
 export const CatalogHub: React.FC<CatalogHubProps> = ({
   courses,
@@ -36,40 +37,57 @@ export const CatalogHub: React.FC<CatalogHubProps> = ({
       <div className="catalog-inner">
         <header className="catalog-hero">
           <div>
-            <div className="catalog-eyebrow">AI FORGE ACADEMY · 九阶全链路原创交互课件</div>
-            <h1 className="catalog-title">AI 实战工坊</h1>
+            <div className="catalog-eyebrow">
+              抖音 · 展帆启航AI搭子 · 免费原创交互指南
+            </div>
+            <h1 className="catalog-title">展帆启航AI搭子</h1>
             <p className="catalog-subtitle">
-              从零号数字装备、前沿大模型版图，到多模态音视频工坊、自媒体自动化矩阵与智能体硬件开发，九门循序渐进的交互式实战课件带你打通 AI 全链路。
+              零基础也能听懂、直接上手玩的 9 阶 AI 全链路实战互动课件——从效率工作台、编程与 MCP、音乐与 MV、AI 视频、剪辑切片自动化，一路打通到自造 Agent 与智能硬件。
             </p>
             <div className="hub-quick-actions">
-              <button type="button" className="hub-action-btn is-gold" onClick={onOpenSearch}>
+              <button
+                type="button"
+                className="hub-action-btn is-gold"
+                onClick={onOpenSearch}
+              >
                 <Search size={14} />
                 <span>
-                  全站快搜 {totalPages} 页{bookmarkCount > 0 ? ` · ${bookmarkCount} 收藏` : ''}（⌘K）
+                  全站快搜 {totalPages} 页
+                  {bookmarkCount > 0 ? ` · ${bookmarkCount} 收藏` : ''}（⌘K）
                 </span>
               </button>
-              <button type="button" className="hub-action-btn" onClick={handleExport}>
+              <button
+                type="button"
+                className="hub-action-btn"
+                onClick={handleExport}
+              >
                 <Download size={14} />
-                <span>{exported ? '已下载全站 Prompt 手册 (.md)' : '导出全站 Prompt 速查手册 (.md)'}</span>
+                <span>
+                  {exported
+                    ? '已下载全站 Prompt 手册 (.md)'
+                    : '免费导出全站 Prompt 速查手册 (.md)'}
+                </span>
               </button>
             </div>
           </div>
 
           <div className="catalog-stats">
             <div className="catalog-stat-pill">
-              <span className="catalog-stat-num">{courses.length} 门课</span>
-              <span className="catalog-stat-label">完整九阶路线</span>
+              <span className="catalog-stat-num">{courses.length} 阶</span>
+              <span className="catalog-stat-label">零基础进阶路线</span>
             </div>
             <div className="catalog-stat-pill">
               <span className="catalog-stat-num">{totalPages} 页</span>
-              <span className="catalog-stat-label">交互演示课件</span>
+              <span className="catalog-stat-label">互动演示课件</span>
             </div>
             <div className="catalog-stat-pill">
               <span className="catalog-stat-num">16 个</span>
-              <span className="catalog-stat-label">交互实验室</span>
+              <span className="catalog-stat-label">可玩实验室</span>
             </div>
           </div>
         </header>
+
+        <DouyinFollowBanner />
 
         <section className="catalog-grid" aria-label="课程列表">
           {courses.map((course) => {
@@ -108,13 +126,22 @@ export const CatalogHub: React.FC<CatalogHubProps> = ({
                       : `尚未开始 · 0 / ${total} 页`}
                   </span>
                   <span className="catalog-enter">
-                    {hasStarted && viewedPages > 1 ? '继续学习 →' : '进入课程 →'}
+                    {hasStarted && viewedPages > 1 ? '继续学习 →' : '开始学习 →'}
                   </span>
                 </div>
               </button>
             );
           })}
         </section>
+
+        <footer className="catalog-legal-footer" aria-label="开源素材致谢与使用声明">
+          <div className="catalog-legal-lead">
+            <strong>展帆启航AI搭子</strong> 原创制作 · 仅供零基础学习交流与免费科普分享，非商业售卖课程。学习进度与收藏仅保存在本地浏览器。
+          </div>
+          <div className="catalog-legal-credits">
+            开源素材致谢：行业人物公开照、ESP32 芯片实拍图及 AI 视频演进 / Sora 演示片段源自 Wikimedia Commons；《晚风邮局》示例吉他音频源自 Openverse（CC-BY 许可）；课件中用于教学展示的各软件官方界面截图与商标归各自官方所有。
+          </div>
+        </footer>
       </div>
     </div>
   );

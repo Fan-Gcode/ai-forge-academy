@@ -1,13 +1,13 @@
 import type { CourseDefinition } from '../engine/types';
 
 /**
- * 第 3 关 上 · 搭台：Suno 音乐创作全流程（25 页原创交互课件）
+ * 第 3 关 上 · 创作：Suno 音乐创作全流程（25 页原创交互课件）
  */
 export const course3a: CourseDefinition = {
   id: 'c3a',
-  stageBadge: '第3关 上 · 搭台',
+  stageBadge: '03 · AI 音乐工坊',
   shortTitle: 'Suno 音乐创作全流程',
-  fullTitle: '第3关 上 · 零乐理玩转 Suno 写歌、音色克隆与分轨精修',
+  fullTitle: '03 · AI 音乐工坊：Suno 音乐创作全流程',
   summary:
     '不懂五线谱、不会弹吉他也能玩转 Suno！从音乐制作四时代试听实验室起步，系统掌握 Suno 简单模式、高级模式结构标签与曲风配方、音色 Persona 克隆、编辑器局部改词、五大进阶招式与 4 轨分轨混音，挑出你的黄金 30 秒高潮段直通下午 MV 拍摄。',
   tags: ['Suno全流程', '简单与高级模式', '音色Persona克隆', '编辑器与分轨', '语音音效视觉延展'],
@@ -19,11 +19,11 @@ export const course3a: CourseDefinition = {
       id: 'c3a-01',
       chapterId: 'c3a-basics',
       chapterTitle: '听懂 AI 音乐与 Suno 入门',
-      slideTitle: '第3关 上：Suno 音乐创作全流程',
+      slideTitle: '第 03 阶：Suno 音乐创作全流程',
       template: 'ink-cover',
-      stageTag: 'AI 实战工坊 · 第3关 上',
-      stageNum: '03A',
-      sealText: '搭台',
+      stageTag: '展帆启航AI搭子 · 第 03 阶',
+      stageNum: '03',
+      sealText: '乐章',
       coverMotif: 'vinyl',
       bgTone: 'indigo',
       eyebrow: '音画双绝上半场 · 先用 Suno 把好歌唱响',
@@ -920,7 +920,7 @@ export const course3a: CourseDefinition = {
       chapterTitle: '编辑器精修、分轨与延展',
       slideTitle: '第3关（上）通关清单与作业',
       template: 'checklist-finish',
-      eyebrow: '第3关 上 · 搭台验收',
+      eyebrow: '第3关 上 · 创作验收',
       headline: '你的第一首 Suno 原创单曲已经杀青！',
       accentWord: '原创单曲杀青',
       subtitle: '把挑好的黄金 30 秒高潮音频和封面放进项目文件夹，下一节我们就用 AI 把它拍成电影感 MV。',
@@ -955,7 +955,7 @@ export const course3a: CourseDefinition = {
         ],
       },
       nextCourseId: 'c3b',
-      nextCourseLabel: '进入第3关 下：把你的原创歌拍成电影感 MV',
+      nextCourseLabel: '进入第 04 阶 · 音乐 MV 制片 →',
     },
   ],
 };

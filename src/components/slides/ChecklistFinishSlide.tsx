@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { ChecklistFinishSlideData } from '../../engine/types';
 import { soundEngine } from '../../engine/sound';
 import { AnimatedChars } from '../chrome/AnimatedChars';
+import { DouyinFollowBanner } from '../chrome/DouyinFollowBanner';
 import { RichText } from '../chrome/RichText';
 
 export interface ChecklistFinishSlideProps {
@@ -228,6 +229,10 @@ export const ChecklistFinishSlide: React.FC<ChecklistFinishSlideProps> = ({
           <RichText text={data.tipBar} />
         </div>
       )}
+
+      <div style={{ marginTop: 18 }}>
+        <DouyinFollowBanner compact />
+      </div>
     </section>
   );
 };

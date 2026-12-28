@@ -92,14 +92,14 @@ export const ChapterSidebar: React.FC<ChapterSidebarProps> = ({
               type="button"
               className="rail-brand-btn"
               onClick={onGoHub}
-              title="返回 AI 实战工坊 9 门课总览"
+              title="返回 展帆启航AI搭子 9 阶总览"
             >
               <span className="rail-seal-dot" aria-hidden="true">
-                工
+                帆
               </span>
               <span className="rail-brand-text">
-                <span className="rail-brand-title">AI 实战工坊</span>
-                <span className="rail-brand-sub">九阶原创交互课件</span>
+                <span className="rail-brand-title">展帆启航AI搭子</span>
+                <span className="rail-brand-sub">抖音免费 AI 交互指南</span>
               </span>
             </button>
 
