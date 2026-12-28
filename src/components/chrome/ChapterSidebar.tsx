@@ -73,6 +73,14 @@ export const ChapterSidebar: React.FC<ChapterSidebarProps> = ({
 
   return (
     <>
+      {!collapsed && (
+        <div
+          className="rail-scrim"
+          onClick={onToggleCollapse}
+          aria-hidden="true"
+        />
+      )}
+
       <aside
         id="rail"
         className={`rail ${collapsed ? 'is-collapsed' : ''}`}

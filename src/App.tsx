@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Bookmark, Menu, Search } from 'lucide-react';
 import { COURSES } from './data';
 import { SlideRenderer } from './engine/SlideRenderer';
 import { soundEngine } from './engine/sound';
@@ -11,8 +12,13 @@ import { MartialProgressBar } from './components/chrome/MartialProgressBar';
 
 const PROGRESS_STORAGE_KEY = 'ai-forge-progress-v2';
 const BOOKMARKS_STORAGE_KEY = 'ai-forge-bookmarks-v1';
+const MOBILE_BREAKPOINT = 860;
 
 type AppView = 'hub' | 'course';
+
+function isMobileViewport(): boolean {
+  return typeof window !== 'undefined' && window.innerWidth <= MOBILE_BREAKPOINT;
+}
 
 /** 读取本地缓存的各门课程学习进度 */
 function loadSavedProgress(): Record<string, number> {
@@ -62,7 +68,7 @@ function parseCourseFromHash(): { courseId?: string; slideId?: string } {
 
 /**
  * AI 实战工坊主应用容器
- * 管理 9 门课程目录中心（hub）、沉浸式双栏课件播放（course）、Cmd+K 全站搜索与重点收藏
+ * 完整支持桌面端沉浸双栏与移动端抽屉目录、拇指底栏及左右滑动切页手势
  */
 export const App: React.FC = () => {
   const initialHash = useMemo(() => parseCourseFromHash(), []);
@@ -94,12 +100,14 @@ export const App: React.FC = () => {
   });
 
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
-  const [railCollapsed, setRailCollapsed] = useState(false);
+  // 手机端默认收起抽屉目录，避免首次进入课程被侧栏遮挡正文
+  const [railCollapsed, setRailCollapsed] = useState<boolean>(() => isMobileViewport());
   const [isLight, setIsLight] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const swipeRef = useRef<{ x: number; y: number; time: number; blocked: boolean } | null>(null);
 
   const activeCourse = useMemo(
     () => COURSES.find((c) => c.id === activeCourseId) ?? COURSES[0],
@@ -118,9 +126,13 @@ export const App: React.FC = () => {
     currentBookmarkKey && bookmarks.includes(currentBookmarkKey),
   );
 
-  // 同步深浅色主题类名至 <html>
+  // 同步深浅色主题类名与浏览器状态栏 theme-color
   useEffect(() => {
     document.documentElement.classList.toggle('light', isLight);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isLight ? '#f4f1e9' : '#0b0b0b');
+    }
   }, [isLight]);
 
   // 同步简动效模式类名至 <html>
@@ -179,6 +191,7 @@ export const App: React.FC = () => {
           Math.min(Math.max(0, saved), Math.max(0, targetCourse.slides.length - 1)),
         );
       }
+      if (isMobileViewport()) setRailCollapsed(true);
       setView('course');
     };
     window.addEventListener('hashchange', onHashChange);
@@ -187,6 +200,7 @@ export const App: React.FC = () => {
 
   const handleGoHub = useCallback(() => {
     soundEngine.playClick();
+    if (isMobileViewport()) setRailCollapsed(true);
     setView('hub');
     if (window.location.hash) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -207,6 +221,7 @@ export const App: React.FC = () => {
       setDirection('forward');
       setSlideIndex(clamped);
       setView('course');
+      if (isMobileViewport()) setRailCollapsed(true);
       window.history.replaceState(null, '', `#${target.id}`);
     },
     [progress],
@@ -221,6 +236,7 @@ export const App: React.FC = () => {
     setDirection('forward');
     setSlideIndex(clamped);
     setView('course');
+    if (isMobileViewport()) setRailCollapsed(true);
     const slideId = target.slides[clamped]?.id;
     window.history.replaceState(null, '', slideId ? `#${target.id}/${slideId}` : `#${target.id}`);
   }, []);
@@ -249,6 +265,7 @@ export const App: React.FC = () => {
         Math.max(0, nextIndex),
         Math.max(0, activeCourse.slides.length - 1),
       );
+      if (isMobileViewport()) setRailCollapsed(true);
       if (clamped === safeSlideIndex) return;
       setDirection(clamped > safeSlideIndex ? 'forward' : 'back');
       setSlideIndex(clamped);
@@ -281,6 +298,42 @@ export const App: React.FC = () => {
     [activeCourse, handleSelectSlide],
   );
 
+  // 手机端左右轻滑翻页手势（自动避开滑块、480p↔4K 拖拽、激光琴弦、钢琴键、横向滚动表格）
+  const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) {
+      swipeRef.current = null;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    const blocked = Boolean(
+      target?.closest(
+        'input[type="range"], .vl-up-stage, .vle-harp-stage, .vlt-piano-bed, .cmp-table-wrap, canvas, video, audio, [role="dialog"]',
+      ),
+    );
+    const t = e.touches[0];
+    swipeRef.current = { x: t.clientX, y: t.clientY, time: Date.now(), blocked };
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      const start = swipeRef.current;
+      swipeRef.current = null;
+      if (!start || start.blocked || e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      const dt = Date.now() - start.time;
+      if (dt < 550 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+        if (dx < 0) {
+          handleNext();
+        } else {
+          handlePrev();
+        }
+      }
+    },
+    [handleNext, handlePrev],
+  );
+
   // 全局键盘快捷键：Cmd/Ctrl+K 搜索，←/→/PageUp/PageDown 翻页，Space 仅在非控件焦点时翻页
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -302,7 +355,6 @@ export const App: React.FC = () => {
 
       if (isEditable) return;
 
-      // 如果当前处于任意弹窗（如大图灯箱）中，不触发翻页或返回目录
       if (document.querySelector('[role="dialog"]')) return;
 
       if (e.key === 'Escape') {
@@ -311,7 +363,6 @@ export const App: React.FC = () => {
         return;
       }
 
-      // 方向键与翻页键在任何非输入态都可顺滑翻页（排除 range 滑块本身的方向键调节）
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         e.preventDefault();
         handleNext();
@@ -323,7 +374,6 @@ export const App: React.FC = () => {
         return;
       }
 
-      // 空格键仅在焦点未停留在按钮/链接/交互控件上时翻页，彻底避免双击按钮冲突
       if (e.key === ' ') {
         const interactiveAncestor = target?.closest(
           'button, a, summary, [role="button"], [tabindex]:not([tabindex="-1"]), video, audio',
@@ -341,7 +391,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className="app-shell"
+      className={`app-shell ${view === 'course' ? 'is-course-view' : 'is-hub-view'}`}
       data-course-skin={view === 'course' ? activeCourse?.themeSkin || 'ink' : 'ink'}
     >
       <AmbientOverlays reducedMotion={reducedMotion} />
@@ -409,7 +459,77 @@ export const App: React.FC = () => {
           />
 
           <main className="stage">
-            <div ref={viewportRef} className="slides-viewport">
+            {/* 手机端专属精简顶栏（桌面端通过 CSS 隐藏） */}
+            <header className="mobile-topbar" aria-label="移动端课程导航栏">
+              <button
+                type="button"
+                className="mob-top-btn"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setRailCollapsed((v) => !v);
+                }}
+                aria-label="打开章节目录"
+              >
+                <Menu size={16} />
+                <span>目录</span>
+              </button>
+
+              <button
+                type="button"
+                className="mob-top-title"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setRailCollapsed(false);
+                }}
+                title="点击切换课程或章节"
+              >
+                <span className="mob-top-badge">{activeCourse.stageBadge}</span>
+                <span className="mob-top-name">{activeCourse.shortTitle}</span>
+              </button>
+
+              <div className="mob-top-actions">
+                <button
+                  type="button"
+                  className="mob-icon-btn"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSearchOpen(true);
+                  }}
+                  aria-label="搜索全站课件"
+                >
+                  <Search size={15} />
+                </button>
+                <button
+                  type="button"
+                  className={`mob-icon-btn ${isCurrentBookmarked ? 'is-on' : ''}`}
+                  onClick={handleToggleBookmark}
+                  aria-label={isCurrentBookmarked ? '取消收藏' : '收藏本页'}
+                >
+                  <Bookmark
+                    size={15}
+                    fill={isCurrentBookmarked ? 'currentColor' : 'none'}
+                  />
+                </button>
+                <button
+                  type="button"
+                  className="mob-icon-btn"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setIsLight((v) => !v);
+                  }}
+                  aria-label="切换深浅色主题"
+                >
+                  <span className="yinyang-dot" aria-hidden="true" />
+                </button>
+              </div>
+            </header>
+
+            <div
+              ref={viewportRef}
+              className="slides-viewport"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
               <SlideRenderer
                 slide={currentSlide}
                 direction={direction}
@@ -428,22 +548,36 @@ export const App: React.FC = () => {
                 title="上一页（← / PageUp）"
                 aria-label="上一页"
               >
-                ←
+                <span aria-hidden="true">←</span>
+                <span className="nav-mob-label">上一页</span>
               </button>
 
-              <div className="nav-counter">
-                {safeSlideIndex + 1} <span>/ {totalSlides}</span>
-              </div>
+              <button
+                type="button"
+                className="nav-counter-btn"
+                onClick={() => {
+                  if (isMobileViewport()) {
+                    soundEngine.playClick();
+                    setRailCollapsed(false);
+                  }
+                }}
+                aria-label={`当前第 ${safeSlideIndex + 1} 页，共 ${totalSlides} 页`}
+              >
+                <span className="nav-counter">
+                  {safeSlideIndex + 1} <span>/ {totalSlides}</span>
+                </span>
+              </button>
 
               <button
                 type="button"
                 className="nav-circle-btn"
                 onClick={handleNext}
                 disabled={safeSlideIndex >= totalSlides - 1}
-                title="下一页（→ / PageDown）"
+                title="下一页（→ / PageDown / Space）"
                 aria-label="下一页"
               >
-                →
+                <span className="nav-mob-label">下一页</span>
+                <span aria-hidden="true">→</span>
               </button>
             </div>
 
