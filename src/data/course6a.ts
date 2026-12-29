@@ -17,11 +17,11 @@ export const course6a: CourseDefinition = {
       chapterTitle: '开篇导入',
       slideTitle: '封面',
       template: 'ink-cover',
-      eyebrow: '展帆启航AI搭子 · 第6关 上',
+      eyebrow: 'AI搭子展帆 · 第6关 上',
       headline: 'AI 剪辑自动化与代码视频',
       accentWord: '剪辑自动化',
       subtitle: '告别熬夜在剪辑软件里逐帧对齐字幕和贴片——用声音分身、数字人与代码模板，把 4 小时重复劳动压成 15 分钟。',
-      stageTag: '展帆启航AI搭子 · 第 06 阶',
+      stageTag: 'AI搭子展帆 · 第 06 阶',
       stageNum: '06',
       sealText: '提效',
       coverImage: 'assets/cover-day2.webp',
@@ -337,7 +337,7 @@ for idx, text in enumerate(lines, 1):
       subtitle: '不需要每次手忙脚乱复制粘贴文案。把规范写成一份 `voice-dubbing.md` Skill，让 AI 助手自动帮你干完脏活累活。',
       brandKey: 'fishaudio',
       mockupKind: 'skill-file',
-      mockupCaption: '展帆启航AI搭子 · 可复用配音自动化 Skill 配置文件示意',
+      mockupCaption: 'AI搭子展帆 · 可复用配音自动化 Skill 配置文件示意',
       steps: [
         {
           title: '第 1 步：定义触发条件与 Fish Audio 音色 ID',

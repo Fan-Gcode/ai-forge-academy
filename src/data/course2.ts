@@ -21,7 +21,7 @@ export const course2: CourseDefinition = {
       chapterTitle: '大模型格局与 Codex 上手',
       slideTitle: '第2关：Codex 实战、生图与 MCP',
       template: 'ink-cover',
-      stageTag: '展帆启航AI搭子 · 第 02 阶',
+      stageTag: 'AI搭子展帆 · 第 02 阶',
       stageNum: '02',
       sealText: '进阶',
       coverImage: 'assets/cover-day2.webp',

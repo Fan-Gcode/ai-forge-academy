@@ -13,7 +13,7 @@ export interface CatalogHubProps {
 }
 
 /**
- * 展帆启航AI搭子 · 9 阶互动学习总览中心
+ * AI搭子展帆 · 9 阶互动学习总览中心
  * 展示个人 IP 品牌、抖音关注引流条、全套 9 阶进度卡片与开源素材合规致谢页脚
  */
 export const CatalogHub: React.FC<CatalogHubProps> = ({
@@ -38,9 +38,9 @@ export const CatalogHub: React.FC<CatalogHubProps> = ({
         <header className="catalog-hero">
           <div>
             <div className="catalog-eyebrow">
-              抖音 · 展帆启航AI搭子 · 免费原创交互指南
+              抖音 · AI搭子展帆 · 免费原创交互指南
             </div>
-            <h1 className="catalog-title">展帆启航AI搭子</h1>
+            <h1 className="catalog-title">AI搭子展帆</h1>
             <p className="catalog-subtitle">
               零基础也能听懂、直接上手玩的 9 阶 AI 全链路实战互动课件——从效率工作台、编程与 MCP、音乐与 MV、AI 视频、剪辑切片自动化，一路打通到自造 Agent 与智能硬件。
             </p>
@@ -136,7 +136,7 @@ export const CatalogHub: React.FC<CatalogHubProps> = ({
 
         <footer className="catalog-legal-footer" aria-label="开源素材致谢与使用声明">
           <div className="catalog-legal-lead">
-            <strong>展帆启航AI搭子</strong> 原创制作 · 仅供零基础学习交流与免费科普分享，非商业售卖课程。学习进度与收藏仅保存在本地浏览器。
+            <strong>AI搭子展帆</strong> 原创制作 · 仅供零基础学习交流与免费科普分享，非商业售卖课程。学习进度与收藏仅保存在本地浏览器。
           </div>
           <div className="catalog-legal-credits">
             开源素材致谢：行业人物公开照、ESP32 芯片实拍图及 AI 视频演进 / Sora 演示片段源自 Wikimedia Commons；《晚风邮局》示例吉他音频源自 Openverse（CC-BY 许可）；课件中用于教学展示的各软件官方界面截图与商标归各自官方所有。

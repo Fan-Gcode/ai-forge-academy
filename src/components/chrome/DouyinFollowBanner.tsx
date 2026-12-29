@@ -1,67 +1,77 @@
 import React, { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, Users } from 'lucide-react';
 import { soundEngine } from '../../engine/sound';
 
 export interface DouyinFollowBannerProps {
   compact?: boolean;
 }
 
-const DOUYIN_HANDLE = '展帆启航AI搭子';
+const DOUYIN_NAME = 'AI搭子展帆';
+const DOUYIN_ID = '91746587348';
 
 /**
- * 抖音个人 IP「展帆启航AI搭子」专属引流关注条
- * 支持手机/电脑一键复制抖音号名，风格与暗墨/暖宣纸高度融合
+ * 抖音个人 IP「AI搭子展帆」（抖音号：91746587348）专属引流关注条
+ * 展示真实头像、昵称、精确数字抖音号与主页粉丝群提示，支持一键复制数字抖音号（新号搜索 100% 精准直达）
  */
 export const DouyinFollowBanner: React.FC<DouyinFollowBannerProps> = ({
   compact = false,
 }) => {
-  const [copied, setCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'id' | 'name' | null>(null);
 
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(DOUYIN_HANDLE).catch(() => {});
+  const handleCopy = (key: 'id' | 'name', val: string) => {
+    navigator.clipboard?.writeText(val).catch(() => {});
     soundEngine.playClick();
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2200);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey(null), 2200);
   };
 
   return (
     <div className={`dy-follow-card ${compact ? 'is-compact' : ''}`}>
       <div className="dy-follow-left">
-        <span className="dy-music-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-            <path
-              d="M15.4 3v9.7a3.9 3.9 0 1 1-3.1-3.82v2.45a1.55 1.55 0 1 0 1.05 1.47V3h2.05c.25 1.75 1.56 3.22 3.3 3.65v2.2a5.8 5.8 0 0 1-3.3-1.15Z"
-              fill="#25F4EE"
-              transform="translate(-0.7,-0.5)"
-            />
-            <path
-              d="M15.4 3v9.7a3.9 3.9 0 1 1-3.1-3.82v2.45a1.55 1.55 0 1 0 1.05 1.47V3h2.05c.25 1.75 1.56 3.22 3.3 3.65v2.2a5.8 5.8 0 0 1-3.3-1.15Z"
-              fill="#FE2C55"
-              transform="translate(0.7,0.5)"
-            />
-            <path
-              d="M15.4 3v9.7a3.9 3.9 0 1 1-3.1-3.82v2.45a1.55 1.55 0 1 0 1.05 1.47V3h2.05c.25 1.75 1.56 3.22 3.3 3.65v2.2a5.8 5.8 0 0 1-3.3-1.15Z"
-              fill="#ffffff"
-            />
-          </svg>
-        </span>
+        <img
+          src="assets/avatar-zhanfan.webp"
+          alt="AI搭子展帆"
+          className="dy-avatar-img"
+        />
         <div className="dy-follow-meta">
           <div className="dy-follow-title-row">
-            <span className="dy-platform-pill">抖音搜索关注</span>
-            <strong className="dy-handle-name">{DOUYIN_HANDLE}</strong>
+            <span className="dy-platform-pill">抖音关注</span>
+            <strong className="dy-handle-name">{DOUYIN_NAME}</strong>
+            <span className="dy-id-chip">抖音号：{DOUYIN_ID}</span>
           </div>
           <p className="dy-follow-desc">
             {compact
-              ? '本节学完啦！抖音搜「展帆启航AI搭子」，获取后续新工具测评与实操更新。'
-              : '全套 9 阶互动课件免费开放给粉丝学习，抖音搜索关注获取新工具拆解、最新 Prompt 与实操更新。'}
+              ? '本节通关！抖音搜号码 91746587348 关注「AI搭子展帆」，主页可直接进 AI 行业交流粉丝群。'
+              : '全套 9 阶互动课件免费开放！抖音搜「AI搭子展帆」或精准搜抖音号 91746587348，主页可进粉丝群领更新与交流。'}
           </p>
         </div>
       </div>
 
-      <button type="button" className="dy-copy-btn" onClick={handleCopy}>
-        {copied ? <Check size={14} /> : <Copy size={14} />}
-        <span>{copied ? '已复制抖音号，去抖音粘贴搜索' : '一键复制抖音号'}</span>
-      </button>
+      <div className="dy-btn-group">
+        <button
+          type="button"
+          className="dy-copy-btn"
+          onClick={() => handleCopy('id', DOUYIN_ID)}
+        >
+          {copiedKey === 'id' ? <Check size={14} /> : <Copy size={14} />}
+          <span>
+            {copiedKey === 'id'
+              ? '已复制 91746587348，去抖音搜索'
+              : '复制抖音号（精准直达）'}
+          </span>
+        </button>
+
+        {!compact && (
+          <button
+            type="button"
+            className="dy-copy-btn is-ghost"
+            onClick={() => handleCopy('name', DOUYIN_NAME)}
+          >
+            {copiedKey === 'name' ? <Check size={14} /> : <Users size={14} />}
+            <span>{copiedKey === 'name' ? '已复制昵称' : '复制昵称进群'}</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 };

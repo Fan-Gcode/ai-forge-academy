@@ -17,11 +17,11 @@ export const course3b: CourseDefinition = {
       chapterTitle: '开篇与准备',
       slideTitle: '封面',
       template: 'ink-cover',
-      eyebrow: '展帆启航AI搭子 · 第3关 下',
+      eyebrow: 'AI搭子展帆 · 第3关 下',
       headline: '音乐 MV 制作工坊',
       accentWord: 'MV',
       subtitle: '不用租摄影棚，也不用请剧组——用原创歌曲《晚风邮局》跑通一条电影感 AI MV 全链路。',
-      stageTag: '展帆启航AI搭子 · 第 04 阶',
+      stageTag: 'AI搭子展帆 · 第 04 阶',
       stageNum: '04',
       sealText: '视听',
       coverImage: 'assets/visuals/mv-train.webp',
@@ -705,7 +705,7 @@ export const course3b: CourseDefinition = {
       subtitle: '下次你拿到任何一首新歌，照着这 5 个阶段按顺序推进，不再东一榔头西一棒子。',
       brandKey: 'suno',
       mockupKind: 'mv-storyboard',
-      mockupCaption: '展帆启航AI搭子 · 45 分钟音乐 MV 标准交付流水线',
+      mockupCaption: 'AI搭子展帆 · 45 分钟音乐 MV 标准交付流水线',
       steps: [
         {
           title: '0~10 分钟：定歌拆段 + 画母图定调',

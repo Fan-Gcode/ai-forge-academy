@@ -134,9 +134,9 @@ export function buildSearchIndex(courses: CourseDefinition[]): SearchEntry[] {
 /** 汇总全站 9 门课程中所有可复制 Prompt、命令与代码配方，导出为 Markdown 速查手册 */
 export function buildPromptHandbookMarkdown(courses: CourseDefinition[]): string {
   const lines: string[] = [
-    '# 展帆启航AI搭子 · 全站 Prompt 与实战指令速查手册',
+    '# AI搭子展帆 · 全站 Prompt 与实战指令速查手册',
     '',
-    `> 抖音搜索关注「**展帆启航AI搭子**」获取更多零基础 AI 实战更新｜自动汇总自全套 ${courses.length} 阶互动学习指南。`,
+    `> 抖音搜索「**AI搭子展帆**」（抖音号：**91746587348**）获取更多零基础 AI 实战更新｜自动汇总自全套 ${courses.length} 阶互动学习指南。`,
     '',
   ];
 
@@ -204,7 +204,7 @@ export function buildPromptHandbookMarkdown(courses: CourseDefinition[]): string
   lines.push(
     '---',
     '',
-    '> 整理出品：抖音搜索关注「**展帆启航AI搭子**」｜免费科普学习资料，欢迎分享给一起学 AI 的朋友。',
+    '> 整理出品：抖音搜索「**AI搭子展帆**」（抖音号：**91746587348**）｜免费科普学习资料，欢迎分享给一起学 AI 的朋友。',
     '',
   );
   return lines.join('\n');
@@ -217,7 +217,7 @@ export function downloadPromptHandbook(courses: CourseDefinition[]) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = '展帆启航AI搭子-全站提示词速查手册.md';
+  a.download = 'AI搭子展帆-全站提示词速查手册.md';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

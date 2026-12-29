@@ -21,7 +21,7 @@ export const course3a: CourseDefinition = {
       chapterTitle: '听懂 AI 音乐与 Suno 入门',
       slideTitle: '第 03 阶：Suno 音乐创作全流程',
       template: 'ink-cover',
-      stageTag: '展帆启航AI搭子 · 第 03 阶',
+      stageTag: 'AI搭子展帆 · 第 03 阶',
       stageNum: '03',
       sealText: '乐章',
       coverMotif: 'vinyl',
