@@ -166,6 +166,7 @@ export const ChapterSidebar: React.FC<ChapterSidebarProps> = ({
                           key={slide.id}
                           type="button"
                           className={`rail-slide-btn ${isCurrent ? 'is-current' : ''}`}
+                          aria-current={isCurrent ? 'page' : undefined}
                           onClick={() => onSelectSlide(index)}
                         >
                           <span className="rail-slide-idx">

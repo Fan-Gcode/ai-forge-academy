@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Menu, Monitor, Search } from 'lucide-react';
 import { COURSES } from './data';
+import { PRACTICES } from './data/practice';
 import { SlideRenderer } from './engine/SlideRenderer';
 import { soundEngine } from './engine/sound';
 import { showToast, subscribeToast, type ToastPayload } from './engine/toast';
@@ -129,7 +130,10 @@ export const App: React.FC = () => {
   );
   const [isLight, setIsLight] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const [stepSelection, setStepSelection] = useState({ slideId: '', index: 0 });
   const [toast, setToast] = useState<ToastPayload | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -164,6 +168,19 @@ export const App: React.FC = () => {
     Math.max(0, totalSlides - 1),
   );
   const currentSlide = activeCourse?.slides[safeSlideIndex];
+  const practice = currentSlide ? PRACTICES[currentSlide.id] : undefined;
+  const stepCount = practice?.steps.length ??
+    (currentSlide?.template === 'guided-walkthrough' ? currentSlide.steps.length : 0);
+  const stepIndex = stepSelection.slideId === currentSlide?.id ? stepSelection.index : 0;
+  const hasNextStep = stepIndex + 1 < stepCount;
+  const moveToStep = useCallback((index: number) => {
+    if (currentSlide) {
+      setStepSelection({ slideId: currentSlide.id, index });
+      if (viewportRef.current && viewportRef.current.scrollTop > 0) {
+        viewportRef.current.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    }
+  }, [currentSlide]);
   const currentBookmarkKey =
     activeCourse && currentSlide ? `${activeCourse.id}:${currentSlide.id}` : '';
   const isCurrentBookmarked = Boolean(
@@ -189,6 +206,13 @@ export const App: React.FC = () => {
     document.documentElement.classList.toggle('reduced-motion', reducedMotion);
   }, [reducedMotion]);
 
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
   // 同步全局音效开关
   useEffect(() => {
     soundEngine.enabled = soundOn;
@@ -209,43 +233,34 @@ export const App: React.FC = () => {
     });
   }, [view, activeCourse, safeSlideIndex]);
 
-  // 切换页面后自动将右侧视口滚动回顶部，并释放残留按钮焦点防止误触 Space
   useEffect(() => {
-    if (viewportRef.current) {
-      viewportRef.current.scrollTo({ top: 0, behavior: 'auto' });
-    }
-    const active = document.activeElement as HTMLElement | null;
-    if (active && active.tagName === 'BUTTON') {
-      active.blur();
-    }
+    viewportRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+    setStepSelection({ slideId: '', index: 0 });
   }, [activeCourseId, safeSlideIndex, view]);
 
-  // 监听浏览器地址栏 Hash 变化
+  // 同时响应直接修改地址与浏览器前进、后退。
   useEffect(() => {
-    const onHashChange = () => {
+    const onLocationChange = () => {
       const parsed = parseCourseFromHash();
-      if (!parsed.courseId) {
+      const targetCourse = COURSES.find((course) => course.id === parsed.courseId);
+      if (!targetCourse) {
         setView('hub');
         return;
       }
-      const targetCourse = COURSES.find((c) => c.id === parsed.courseId);
-      if (!targetCourse) return;
+      const fromLink = targetCourse.slides.findIndex((slide) => slide.id === parsed.slideId);
+      const target = fromLink >= 0 ? fromLink : (loadSavedProgress()[targetCourse.id] ?? 0);
       setActiveCourseId(targetCourse.id);
-      if (parsed.slideId) {
-        const idx = targetCourse.slides.findIndex((s) => s.id === parsed.slideId);
-        if (idx >= 0) setSlideIndex(idx);
-      } else {
-        const saved = progress[targetCourse.id] ?? 0;
-        setSlideIndex(
-          Math.min(Math.max(0, saved), Math.max(0, targetCourse.slides.length - 1)),
-        );
-      }
+      setSlideIndex(Math.min(target, targetCourse.slides.length - 1));
       if (isMobileMode()) setRailCollapsed(true);
       setView('course');
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [progress, isMobileMode]);
+    window.addEventListener('hashchange', onLocationChange);
+    window.addEventListener('popstate', onLocationChange);
+    return () => {
+      window.removeEventListener('hashchange', onLocationChange);
+      window.removeEventListener('popstate', onLocationChange);
+    };
+  }, [isMobileMode]);
 
   const handleToggleEdition = useCallback(() => {
     soundEngine.playClick();
@@ -265,7 +280,7 @@ export const App: React.FC = () => {
     if (isMobileMode()) setRailCollapsed(true);
     setView('hub');
     if (window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
   }, [isMobileMode]);
 
@@ -284,7 +299,7 @@ export const App: React.FC = () => {
       setSlideIndex(clamped);
       setView('course');
       if (isMobileMode()) setRailCollapsed(true);
-      window.history.replaceState(null, '', `#${target.id}`);
+      window.history.pushState(null, '', `#${target.id}/${target.slides[clamped].id}`);
     },
     [progress, isMobileMode],
   );
@@ -301,7 +316,7 @@ export const App: React.FC = () => {
       setView('course');
       if (isMobileMode()) setRailCollapsed(true);
       const slideId = target.slides[clamped]?.id;
-      window.history.replaceState(null, '', slideId ? `#${target.id}/${slideId}` : `#${target.id}`);
+      window.history.pushState(null, '', slideId ? `#${target.id}/${slideId}` : `#${target.id}`);
     },
     [isMobileMode],
   );
@@ -339,22 +354,27 @@ export const App: React.FC = () => {
       setDirection(clamped > safeSlideIndex ? 'forward' : 'back');
       setSlideIndex(clamped);
       const targetSlide = activeCourse.slides[clamped];
-      soundEngine.playSlideTurn(Boolean(targetSlide?.deepTransition));
+      window.history.pushState(null, '', `#${activeCourse.id}/${targetSlide.id}`);
+      soundEngine.playSlideTurn(Boolean(targetSlide.deepTransition));
     },
     [activeCourse, safeSlideIndex, isMobileMode],
   );
 
   const handleNext = useCallback(() => {
-    if (safeSlideIndex < totalSlides - 1) {
+    if (hasNextStep) {
+      moveToStep(stepIndex + 1);
+    } else if (safeSlideIndex < totalSlides - 1) {
       handleSelectSlide(safeSlideIndex + 1);
     }
-  }, [safeSlideIndex, totalSlides, handleSelectSlide]);
+  }, [hasNextStep, moveToStep, stepIndex, safeSlideIndex, totalSlides, handleSelectSlide]);
 
   const handlePrev = useCallback(() => {
-    if (safeSlideIndex > 0) {
+    if (stepIndex > 0) {
+      moveToStep(stepIndex - 1);
+    } else if (safeSlideIndex > 0) {
       handleSelectSlide(safeSlideIndex - 1);
     }
-  }, [safeSlideIndex, handleSelectSlide]);
+  }, [stepIndex, moveToStep, safeSlideIndex, handleSelectSlide]);
 
   const handleJumpToSlide = useCallback(
     (slideId: string) => {
@@ -376,17 +396,35 @@ export const App: React.FC = () => {
     const target = e.target as HTMLElement | null;
     const blocked = Boolean(
       target?.closest(
-        'input[type="range"], .vl-up-stage, .vle-harp-stage, .vlt-piano-bed, .cmp-table-wrap, canvas, video, audio, [role="dialog"]',
+        'input, textarea, button, a, summary, pre, .practice-steps, .vl-up-stage, .vle-harp-stage, .vlt-piano-bed, .cmp-table-wrap, canvas, video, audio, [role="dialog"]',
       ),
     );
     const t = e.touches[0];
-    swipeRef.current = { x: t.clientX, y: t.clientY, time: Date.now(), blocked };
+    swipeRef.current = { x: t.clientX, y: t.clientY, time: Date.now(), blocked: blocked || t.clientX < 22 };
   }, []);
+
+  const clearSwipe = useCallback(() => {
+    swipeRef.current = null;
+    viewportRef.current?.style.removeProperty('--page-drag');
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const start = swipeRef.current;
+    if (!start || start.blocked || e.touches.length !== 1 || reducedMotion) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+      clearSwipe();
+    } else if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+      viewportRef.current?.style.setProperty('--page-drag', `${Math.max(-26, Math.min(26, dx * 0.22))}px`);
+    }
+  }, [clearSwipe, reducedMotion]);
 
   const handleTouchEnd = useCallback(
     (e: React.TouchEvent<HTMLDivElement>) => {
       const start = swipeRef.current;
-      swipeRef.current = null;
+      clearSwipe();
       if (!start || start.blocked || e.changedTouches.length !== 1) return;
       const t = e.changedTouches[0];
       const dx = t.clientX - start.x;
@@ -400,7 +438,7 @@ export const App: React.FC = () => {
         }
       }
     },
-    [handleNext, handlePrev],
+    [clearSwipe, handleNext, handlePrev],
   );
 
   // 全局键盘快捷键：Cmd/Ctrl+K 搜索，←/→/PageUp/PageDown 翻页，Space 仅在非控件焦点时翻页
@@ -424,7 +462,7 @@ export const App: React.FC = () => {
 
       if (isEditable) return;
 
-      if (document.querySelector('[role="dialog"]')) return;
+      if (document.querySelector('dialog[open], [role="dialog"]')) return;
 
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -608,10 +646,15 @@ export const App: React.FC = () => {
               ref={viewportRef}
               className="slides-viewport"
               onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
+              onTouchCancel={clearSwipe}
             >
               <SlideRenderer
                 slide={currentSlide}
+                practice={practice}
+                stepIndex={stepIndex}
+                onSelectStep={moveToStep}
                 direction={direction}
                 onNext={handleNext}
                 onJumpToSlide={handleJumpToSlide}
@@ -619,17 +662,17 @@ export const App: React.FC = () => {
               />
             </div>
 
-            <div id="nav" className="slide-nav-dock" aria-label="翻页控制">
+            <div id="nav" className={`slide-nav-dock ${currentSlide.template === 'ink-cover' ? 'is-cover-nav' : ''}`} aria-label="翻页控制">
               <button
                 type="button"
                 className="nav-circle-btn"
                 onClick={handlePrev}
-                disabled={safeSlideIndex <= 0}
-                title="上一页（← / PageUp）"
-                aria-label="上一页"
+                disabled={safeSlideIndex <= 0 && stepIndex === 0}
+                title={stepIndex > 0 ? '上一步（← / PageUp）' : '上一页（← / PageUp）'}
+                aria-label={stepIndex > 0 ? '上一步' : '上一页'}
               >
                 <span aria-hidden="true">←</span>
-                <span className="nav-mob-label">上一页</span>
+                <span className="nav-mob-label">{stepIndex > 0 ? '上一步' : '上一页'}</span>
               </button>
 
               <button
@@ -645,6 +688,7 @@ export const App: React.FC = () => {
               >
                 <span className="nav-counter">
                   {safeSlideIndex + 1} <span>/ {totalSlides}</span>
+                  {stepCount > 0 && <small className="nav-step-progress">步骤 {stepIndex + 1}/{stepCount}</small>}
                 </span>
               </button>
 
@@ -652,12 +696,12 @@ export const App: React.FC = () => {
                 type="button"
                 className="nav-circle-btn nav-next-btn"
                 onClick={handleNext}
-                disabled={safeSlideIndex >= totalSlides - 1}
-                title="下一页（→ / PageDown / Space）"
-                aria-label="下一页"
+                disabled={safeSlideIndex >= totalSlides - 1 && !hasNextStep}
+                title={hasNextStep ? '下一步（→ / PageDown / Space）' : '下一页（→ / PageDown / Space）'}
+                aria-label={hasNextStep ? '下一步' : '下一页'}
               >
-                <span className="nav-desktop-next-label">下一页</span>
-                <span className="nav-mob-label">下一页</span>
+                <span className="nav-desktop-next-label">{hasNextStep ? '下一步' : '下一页'}</span>
+                <span className="nav-mob-label">{hasNextStep ? '下一步' : '下一页'}</span>
                 <span aria-hidden="true">→</span>
               </button>
             </div>

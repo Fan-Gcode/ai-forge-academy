@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习计数器</title>
+<style>
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #101d24; color: #f7ecdb; font: 16px system-ui; }
+main { padding: 24px; text-align: center; }
+output { display: block; font-size: clamp(60px, 20vw, 120px); font-variant-numeric: tabular-nums; }
+button { min-width: 62px; min-height: 44px; font: inherit; border: 0; border-radius: 7px; margin: 3px; background: #f3ca81; color: #15222b; }
+</style>
+<main>
+<h1>学习计数器</h1>
+<output id="count" aria-live="polite">0</output>
+<button type="button" data-delta="-1">减一</button>
+<button type="button" data-delta="1">加一</button>
+<button type="button" data-reset>清零</button>
+</main>
+<script>
+const count = document.querySelector('#count');
+for (const button of document.querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+    count.value = button.hasAttribute('data-reset')
+      ? 0
+      : Math.max(0, Number(count.value) + Number(button.dataset.delta));
+  });
+}
+</script>
+</html>

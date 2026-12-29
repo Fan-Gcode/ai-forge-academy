@@ -1,5 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import type { SlideData } from './types';
+import type { Practice } from '../data/practice';
+import { PracticeSlide } from '../components/slides/PracticeSlide';
 
 // 基础与叙事、行业架构类幻灯片组件（首屏常驻，毫秒级切页）
 import { InkCoverSlide } from '../components/slides/InkCoverSlide';
@@ -70,6 +72,9 @@ const VideoPackageLab = lazy(() =>
 
 export interface SlideRendererProps {
   slide: SlideData;
+  practice?: Practice;
+  stepIndex: number;
+  onSelectStep: (index: number) => void;
   direction?: 'forward' | 'back';
   onNext?: () => void;
   onJumpToSlide?: (slideId: string) => void;
@@ -89,6 +94,9 @@ const LabLoadingFallback: React.FC = () => (
  */
 export const SlideRenderer: React.FC<SlideRendererProps> = ({
   slide,
+  practice,
+  stepIndex,
+  onSelectStep,
   direction = 'forward',
   onNext,
   onJumpToSlide,
@@ -118,7 +126,7 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
       case 'comparison-table':
         return <ComparisonTableSlide data={slide} />;
       case 'guided-walkthrough':
-        return <GuidedWalkthroughSlide data={slide} />;
+        return <GuidedWalkthroughSlide data={slide} activeStep={stepIndex} setActiveStep={onSelectStep} />;
       case 'checklist-finish':
         return (
           <ChecklistFinishSlide data={slide} onSelectCourse={onSelectCourse} />
@@ -185,7 +193,18 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
       key={slide.id}
       className={`slide-canvas ${isFullbleed ? 'is-fullbleed' : ''} ${animClass}`}
     >
-      <Suspense fallback={<LabLoadingFallback />}>{renderContent()}</Suspense>
+      <Suspense fallback={<LabLoadingFallback />}>
+        {practice ? (
+          <PracticeSlide key={slide.id} slide={slide} practice={practice} stepIndex={stepIndex} onSelectStep={onSelectStep}>
+            {practice.keepLesson && (
+              <details className="practice-original">
+                <summary>{practice.keepLesson === 'lab' ? '打开交互实验' : '展开课程详解'}</summary>
+                {renderContent()}
+              </details>
+            )}
+          </PracticeSlide>
+        ) : renderContent()}
+      </Suspense>
     </div>
   );
 };

@@ -14,6 +14,8 @@ import { BrandLogo } from '../visuals/BrandLogo';
 
 export interface GuidedWalkthroughSlideProps {
   data: GuidedWalkthroughSlideData;
+  activeStep: number;
+  setActiveStep: (index: number) => void;
 }
 
 interface MockupZone {
@@ -246,15 +248,15 @@ const MOCKUP_PRESETS: Record<MockupKind, MockupPreset> = {
  */
 export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
   data,
+  activeStep,
+  setActiveStep,
 }) => {
-  const [activeStep, setActiveStep] = useState(0);
   const [selectedHotspotIdx, setSelectedHotspotIdx] = useState(0);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'real' | 'schematic'>('real');
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
-    setActiveStep(0);
     setSelectedHotspotIdx(0);
     setCopiedIdx(null);
     setViewMode('real');
