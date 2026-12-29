@@ -28,3 +28,29 @@ void loop() {
 预期串口示例为 READY，然后 LED ON 与 LED OFF 轮流输出，约每秒状态改变一次。用实际设备测得的记录为准。
 
 官方硬件参考：https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide.html
+
+## 加入按钮输入
+
+继续使用 ESP32-S3-DevKitC-1 v1.1。先断开 USB。按钮的两个触点分别接 GPIO5 和 GND。若使用四脚按键，选按下才导通的两端。LED 保持 GPIO4 → 330 Ω → LED 阳极，LED 阴极 → GND。按钮与 LED 共同连接同一块板的 GND。
+
+将下面的代码作为另一份练习运行。输入使用内部上拉，松开读取 HIGH，按下读取 LOW。重新插入 USB 之前请核对按钮两个触点及 LED 极性。
+
+```cpp
+constexpr int ledPin = 4;
+constexpr int buttonPin = 5;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(ledPin, OUTPUT);
+  pinMode(buttonPin, INPUT_PULLUP);
+}
+
+void loop() {
+  const bool pressed = digitalRead(buttonPin) == LOW;
+  digitalWrite(ledPin, pressed ? HIGH : LOW);
+  Serial.println(pressed ? "BUTTON PRESSED / LED ON" : "BUTTON RELEASED / LED OFF");
+  delay(150);
+}
+```
+
+板型与引脚资料：https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
