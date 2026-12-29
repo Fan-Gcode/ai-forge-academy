@@ -156,3 +156,97 @@ html[data-edition='mobile'] :is(.slide-enter-forward,.slide-enter-back,.slide-en
 .practice-zoom img { display: block; max-width: 100%; max-height: 72dvh; object-fit: contain; }
 .practice-close { border: 1px solid var(--line); background: var(--panel); color: var(--paper); padding: 8px 14px; border-radius: 6px; margin-bottom: 8px; }
 .practice-audio { width: min(100%, 430px); }
+
+.practice-route,
+.practice-zoom-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.practice-route button,
+.practice-zoom-tools button,
+.practice-transcript button,
+.practice-clip-list button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--paper);
+  border-radius: 7px;
+  min-height: 42px;
+  padding: 6px 10px;
+}
+.practice-route button[aria-pressed='true'],
+.practice-clip-list button[aria-pressed='true'] { border-color: var(--gold); background: var(--gold-soft); }
+.practice-zoom-tools { margin-bottom: 9px; }
+.practice-zoom-tools output { font-variant-numeric: tabular-nums; font-size: 13px; }
+.practice-zoom-tools button:disabled { opacity: .45; }
+.practice-zoom { box-sizing: border-box; width: min(94vw, 1200px); }
+.practice-zoom-viewport {
+  width: 100%;
+  max-height: 64dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  background: var(--panel);
+}
+.practice-zoom-image { position: relative; display: block; }
+.practice-zoom .practice-zoom-image img { width: 100%; max-width: none; max-height: none; height: auto; border-radius: 0; }
+.practice-zoom .practice-image-mark { border-width: 3px; }
+.practice-visual { margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.practice-visual-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  background: var(--bg);
+  padding: 7px 10px;
+  color: var(--paper);
+  font-size: 13px;
+}
+.practice-visual-heading small { color: var(--mute); }
+.practice-visual dl { margin: 0; }
+.practice-visual dl div { display: grid; grid-template-columns: minmax(60px, 1fr) minmax(0, 2.6fr); gap: 7px; padding: 5px 9px; border-top: 1px solid var(--line); }
+.practice-visual dl div[data-focus] { background: var(--gold-soft); }
+.practice-visual dt { color: var(--mute); font-size: 12px; }
+.practice-visual dd { margin: 0; font-size: 13px; color: var(--paper); overflow-wrap: anywhere; }
+.practice-visual div[data-focus] dd { color: var(--gold); font-weight: 650; }
+.practice-audio-workbench { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: clamp(10px, 2vw, 16px); }
+.practice-audio-workbench h3 { margin: 0 0 8px; }
+.practice-clip-list, .practice-transcript { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
+.practice-clip-list button { width: 100%; display: flex; text-align: left; flex-wrap: wrap; gap: 2px 8px; align-items: center; }
+.practice-clip-list button span { color: var(--paper-soft); font-size: 13px; }
+.practice-clip-list button[data-suggested],
+.practice-transcript button[data-suggested] { border-color: var(--gold); }
+.practice-transcript { max-height: 230px; overflow-y: auto; padding-block-end: 3px; }
+.practice-transcript li { display: flex; align-items: center; gap: 9px; font-size: 14px; border-radius: 7px; }
+.practice-transcript li[aria-current] { background: var(--gold-soft); color: var(--gold); }
+.practice-transcript button { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-weight: 650; }
+.practice-wave { padding: 5px 9px; }
+.practice-wave-scale {
+  display: flex;
+  justify-content: space-between;
+  padding-inline-start: 38px;
+  font-size: 11px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.practice-wave-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 4px; }
+.practice-wave-row small { color: var(--paper-soft); font-size: 11px; }
+.practice-wave-track {
+  position: relative;
+  display: flex;
+  height: 28px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+}
+.practice-wave-track::before {
+  content: '';
+  position: absolute;
+  inset: 0 21%;
+  border-inline: 1px solid var(--gold);
+  background: var(--gold-soft);
+}
+.practice-wave-track i {
+  z-index: 1;
+  flex: 1;
+  height: var(--wave-height);
+  border-radius: 2px;
+  background: var(--mute);
+}
+.practice-wave-track i.is-selected { background: var(--gold); }

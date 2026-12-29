@@ -79,14 +79,16 @@ function loadSavedBookmarks(): string[] {
   return [];
 }
 
-/** 解析当前 URL Hash（支持 #c1 或 #c1/slide-id） */
-function parseCourseFromHash(): { courseId?: string; slideId?: string } {
+/** 兼容课件旧链接，并允许链接指向页内步骤。 */
+function parseCourseFromHash(): { courseId?: string; slideId?: string; stepIndex?: number } {
   const clean = window.location.hash.replace(/^#/, '').trim();
   if (!clean) return {};
-  const [courseId, slideId] = clean.split('/');
+  const [courseId, slideId, stepId] = clean.split('/');
+  const stepNumber = /^step-([1-9]\d*)$/.exec(stepId ?? '');
   const matched = COURSES.find((c) => c.id === courseId);
   if (!matched) return {};
-  return { courseId: matched.id, slideId };
+  const stepIndex = stepNumber ? Number(stepNumber[1]) - 1 : undefined;
+  return { courseId: matched.id, slideId, stepIndex };
 }
 
 /**
@@ -133,7 +135,9 @@ export const App: React.FC = () => {
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
-  const [stepSelection, setStepSelection] = useState({ slideId: '', index: 0 });
+  const [stepSelection, setStepSelection] = useState(() => ({
+    slideId: initialHash.slideId, index: initialHash.stepIndex ?? 0,
+  }));
   const [toast, setToast] = useState<ToastPayload | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -171,16 +175,20 @@ export const App: React.FC = () => {
   const practice = currentSlide ? PRACTICES[currentSlide.id] : undefined;
   const stepCount = practice?.steps.length ??
     (currentSlide?.template === 'guided-walkthrough' ? currentSlide.steps.length : 0);
-  const stepIndex = stepSelection.slideId === currentSlide?.id ? stepSelection.index : 0;
+  const stepIndex = stepSelection.slideId === currentSlide?.id
+    ? Math.min(stepSelection.index, Math.max(0, stepCount - 1))
+    : 0;
   const hasNextStep = stepIndex + 1 < stepCount;
   const moveToStep = useCallback((index: number) => {
-    if (currentSlide) {
+    if (activeCourse && currentSlide && index >= 0 && index < stepCount) {
+      const hash = `#${activeCourse.id}/${currentSlide.id}${index > 0 ? `/step-${index + 1}` : ''}`;
+      if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
       setStepSelection({ slideId: currentSlide.id, index });
       if (viewportRef.current && viewportRef.current.scrollTop > 0) {
         viewportRef.current.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
-  }, [currentSlide]);
+  }, [activeCourse, currentSlide, stepCount]);
   const currentBookmarkKey =
     activeCourse && currentSlide ? `${activeCourse.id}:${currentSlide.id}` : '';
   const isCurrentBookmarked = Boolean(
@@ -235,7 +243,6 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     viewportRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-    setStepSelection({ slideId: '', index: 0 });
   }, [activeCourseId, safeSlideIndex, view]);
 
   // 同时响应直接修改地址与浏览器前进、后退。
@@ -251,6 +258,7 @@ export const App: React.FC = () => {
       const target = fromLink >= 0 ? fromLink : (loadSavedProgress()[targetCourse.id] ?? 0);
       setActiveCourseId(targetCourse.id);
       setSlideIndex(Math.min(target, targetCourse.slides.length - 1));
+      setStepSelection({ slideId: fromLink >= 0 ? parsed.slideId : undefined, index: parsed.stepIndex ?? 0 });
       if (isMobileMode()) setRailCollapsed(true);
       setView('course');
     };
@@ -279,6 +287,7 @@ export const App: React.FC = () => {
     soundEngine.playClick();
     if (isMobileMode()) setRailCollapsed(true);
     setView('hub');
+    setStepSelection({ slideId: undefined, index: 0 });
     if (window.location.hash) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -297,6 +306,7 @@ export const App: React.FC = () => {
       );
       setDirection('forward');
       setSlideIndex(clamped);
+      setStepSelection({ slideId: undefined, index: 0 });
       setView('course');
       if (isMobileMode()) setRailCollapsed(true);
       window.history.pushState(null, '', `#${target.id}/${target.slides[clamped].id}`);
@@ -313,6 +323,7 @@ export const App: React.FC = () => {
       setActiveCourseId(target.id);
       setDirection('forward');
       setSlideIndex(clamped);
+      setStepSelection({ slideId: undefined, index: 0 });
       setView('course');
       if (isMobileMode()) setRailCollapsed(true);
       const slideId = target.slides[clamped]?.id;
@@ -353,6 +364,7 @@ export const App: React.FC = () => {
       if (clamped === safeSlideIndex) return;
       setDirection(clamped > safeSlideIndex ? 'forward' : 'back');
       setSlideIndex(clamped);
+      setStepSelection({ slideId: undefined, index: 0 });
       const targetSlide = activeCourse.slides[clamped];
       window.history.pushState(null, '', `#${activeCourse.id}/${targetSlide.id}`);
       soundEngine.playSlideTurn(Boolean(targetSlide.deepTransition));

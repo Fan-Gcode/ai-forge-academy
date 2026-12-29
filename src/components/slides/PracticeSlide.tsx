@@ -1,8 +1,31 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import type { Practice } from '../../data/practice';
 import type { SlideData } from '../../engine/types';
 import { showToast } from '../../engine/toast';
 import { RichText } from '../chrome/RichText';
+import { PracticeAudio } from './PracticeAudio';
+import { PracticeImage } from './PracticeImage';
+
+const waveform = [22, 46, 28, 54, 38, 66, 47, 50, 72, 39, 60, 44, 24, 54, 35, 66, 54, 75, 44, 60, 38, 58, 31, 20];
+
+function PracticeWave({ compare }: { compare: boolean }) {
+  return (
+    <div className="practice-wave" aria-label={compare ? '原版与候选波形对照示意' : '从 00:12 到 00:17 的波形选区示意'}>
+      <div className="practice-wave-scale"><span>00:10</span><span>00:12</span><span>00:17</span><span>00:19</span></div>
+      {(compare ? ['原版', '候选'] : ['选区']).map((label, row) => (
+        <div key={label} className="practice-wave-row">
+          <small>{label}</small>
+          <div className="practice-wave-track" aria-hidden="true">
+            {waveform.map((height, i) => (
+              <i key={i} className={i >= 5 && i < 19 ? 'is-selected' : undefined}
+                style={{ '--wave-height': `${row && i >= 5 && i < 19 ? height * 0.77 + i % 4 * 9 : height}%` } as React.CSSProperties} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface PracticeSlideProps {
   slide: SlideData;
@@ -13,18 +36,30 @@ interface PracticeSlideProps {
 }
 
 export function PracticeSlide({ slide, practice, stepIndex, onSelectStep, children }: PracticeSlideProps) {
-  const step = practice.steps[stepIndex] ?? practice.steps[0];
+  const routeKey = `ai-forge-route:${slide.id}`;
+  const [routeIndex, setRouteIndex] = useState(() => {
+    try {
+      const saved = Number(window.sessionStorage.getItem(routeKey));
+      return Number.isInteger(saved) && saved >= 0 && saved < (practice.routes?.length ?? 0) ? saved : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const route = practice.routes?.[routeIndex];
+  const step = (stepIndex === 0 ? route?.firstStep : undefined) ?? practice.steps[stepIndex] ?? practice.steps[0];
+  const source = route?.source ?? practice.source;
   const copyText = step.copy;
-  const mark = step.image?.mark;
-  const zoomDialog = useRef<HTMLDialogElement>(null);
-  const renderImage = () => step.image && (
-    <span className="practice-image-frame">
-      <img src={step.image.src} alt={step.image.alt} />
-      {mark && <span className="practice-image-mark" aria-hidden="true"
-        style={{ left: `${mark[0]}%`, top: `${mark[1]}%`, width: `${mark[2]}%`, height: `${mark[3]}%` }} />}
-    </span>
-  );
   const landmarks = step.path.split(' → ');
+
+  function selectRoute(index: number) {
+    setRouteIndex(index);
+    onSelectStep(0);
+    try {
+      window.sessionStorage.setItem(routeKey, String(index));
+    } catch {
+      // 切换仍可在当前页面正常使用。
+    }
+  }
 
   async function copyExample() {
     if (!copyText) return;
@@ -42,6 +77,15 @@ export function PracticeSlide({ slide, practice, stepIndex, onSelectStep, childr
         <h2 id="practice-title">{practice.title ?? slide.slideTitle}</h2>
         <p>{practice.scenario}</p>
       </header>
+
+      {practice.routes && (
+        <div className="practice-route" role="group" aria-label="选择跟练客户端">
+          {practice.routes.map((option, index) => (
+            <button key={option.label} type="button" aria-pressed={index === routeIndex}
+              onClick={() => selectRoute(index)}>{option.label}</button>
+          ))}
+        </div>
+      )}
 
       <div className="practice-steps" role="group" aria-label="跟做步骤">
         {practice.steps.map(({ label }, index) => (
@@ -77,35 +121,35 @@ export function PracticeSlide({ slide, practice, stepIndex, onSelectStep, childr
               <li key={index} data-target={index === landmarks.length - 1 || undefined}>{landmark}</li>
             ))}
           </ol>
-          {step.image && (
-            <figure className="practice-image">
-              <button type="button" className="practice-zoom-trigger"
-                aria-label="放大查看操作截图" onClick={() => zoomDialog.current?.showModal()}>
-                {renderImage()}
-              </button>
-              <figcaption>{step.image.alt}</figcaption>
-            </figure>
+          {step.image && <PracticeImage key={step.image.src} image={step.image} />}
+          {step.visual && (
+            <div className="practice-visual" aria-label={step.visual.kind}>
+              <div className="practice-visual-heading"><strong>{step.visual.title}</strong><small>{step.visual.kind}</small></div>
+              {step.visual.wave && <PracticeWave compare={step.visual.wave === 'comparison'} />}
+              <dl>
+                {step.visual.rows.map((row) => (
+                  <div key={row.label} data-focus={row.focus || undefined}>
+                    <dt>{row.label}</dt>
+                    <dd>{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           )}
           <p className="practice-result"><strong>完成时应看到</strong> <RichText text={step.result} /></p>
         </div>
       </div>
 
-      {(practice.files || practice.source) && (
+      {(practice.files || source) && (
         <div className="practice-resources">
           {practice.files?.map((file) => <a key={file.path} href={file.path} download>{file.label}</a>)}
-          {practice.source && <a href={practice.source} target="_blank" rel="noreferrer">查看官方操作说明 ↗</a>}
+          {source && <a href={source} target="_blank" rel="noreferrer">{practice.sourceLabel ?? '查看官方操作说明'} ↗</a>}
         </div>
       )}
-      {practice.audio && <audio className="practice-audio" controls preload="none" src={practice.audio} aria-label="练习原音" />}
+      {practice.audio && (slide.id === 'c6b-04' || slide.id === 'c6b-09'
+        ? <PracticeAudio src={practice.audio} suggested={step.clip} cue={step.cue} />
+        : <audio className="practice-audio" controls preload="none" src={practice.audio} aria-label="练习原音" />)}
       {children}
-      {step.image && (
-        <dialog ref={zoomDialog} className="practice-zoom" aria-label="操作截图"
-          onKeyDown={(event) => event.stopPropagation()}>
-          <button type="button" className="practice-close" onClick={() => zoomDialog.current?.close()}>关闭截图</button>
-          {renderImage()}
-          <p>{step.image.alt}</p>
-        </dialog>
-      )}
     </section>
   );
 }

@@ -1,3 +1,6 @@
+import type { PracticeImageData } from '../components/slides/PracticeImage';
+import type { ClipChoice } from '../components/slides/PracticeAudio';
+
 interface PracticeStep {
   label: string;
   path: string;
@@ -5,14 +8,19 @@ interface PracticeStep {
   result: string;
   recover?: string;
   copy?: string;
-  image?: { src: string; alt: string; mark?: [number, number, number, number] };
+  image?: PracticeImageData;
+  visual?: { title: string; rows: { label: string; value: string; focus?: boolean }[]; kind: '操作示意' | '结果样例' | '实际请求记录'; wave?: 'selection' | 'comparison' };
+  clip?: ClipChoice;
+  cue?: number;
 }
 
 export interface Practice {
   title?: string;
   scenario: string;
   steps: PracticeStep[];
+  routes?: { label: string; firstStep: PracticeStep; source: string }[];
   source?: string;
+  sourceLabel?: string;
   audio?: string;
   files?: { label: string; path: string }[];
   keepLesson?: 'notes' | 'lab';
@@ -20,6 +28,10 @@ export interface Practice {
 
 const step = (label: string, path: string, action: string, result: string, recover?: string, copy?: string): PracticeStep =>
   ({ label, path, action, result, recover, copy });
+
+const visual = (kind: NonNullable<PracticeStep['visual']>['kind'], title: string,
+  rows: [label: string, value: string, focus?: boolean][], wave?: 'selection' | 'comparison'): PracticeStep['visual'] =>
+  ({ kind, title, wave, rows: rows.map(([label, value, focus]) => ({ label, value, focus })) });
 
 const file = (label: string, name: string) => ({ label, path: `practice/${name}` });
 
@@ -31,6 +43,10 @@ const sunoEdit = 'https://help.suno.com/en/articles/3271873';
 const fish = 'https://docs.fish.audio/features/text-to-speech';
 const remotion = 'https://www.remotion.dev/docs/render';
 const esp = 'https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/get-started/';
+const espBoard = 'https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html';
+const sunoSimple = 'https://help.suno.com/en/articles/3726657';
+const immersiveInput = 'https://immersivetranslate.com/docs/input/';
+const antigravityDocs = 'https://antigravity.google/docs';
 
 const brief = file('下载练习项目说明', '海报练习.md');
 const storyboard = file('下载六镜分镜表', '六镜分镜.csv');
@@ -46,7 +62,8 @@ const profile: Practice = {
   scenario: '电脑上操作。准备一个名字「AI 练习」，以及一页想保存的课程。',
   source: chrome,
   steps: [
-    step('添加配置', 'Chrome 窗口 → 右上角头像 → 添加 Chrome 配置', '在已打开的 Chrome 窗口点地址栏旁的头像，选「添加 Chrome 配置」。', '弹出新配置的设置流程。', '头像菜单属于浏览器工具栏。用手机学习的同学可先查看步骤，回电脑完成。'),
+    { ...step('添加配置', 'Chrome 窗口 → 右上角头像 → 添加 Chrome 配置', '在电脑 Chrome 窗口点地址栏右边的头像，打开个人资料菜单，选「添加 Chrome 配置」。如果你已到个人资料选择窗口，点图中的「添加」。', '出现新配置的设置流程，接着命名及选择配色。', '边学习边操作时，头像在浏览器自己的工具栏。手机可以先看图，回到电脑完成。'),
+      image: { src: 'practice/chrome-add-profile.webp', alt: 'Chrome 个人资料窗口实拍，框内是「添加」卡片', mark: [50.5, 45.6, 13, 25] } },
     { ...step('命名及换色', '新配置设置 → 名称 → 配色', '把配置命名为「AI 练习」，选一个一眼可区分的色系。是否登录同步由你决定。', '新窗口显示你的配色，头像菜单显示「AI 练习」。'),
       image: { src: 'practice/chrome-profile.webp', alt: 'Chrome 实拍：名称及主题配色', mark: [29, 17.7, 50, 60] } },
     { ...step('新建书签文件夹', 'Chrome 菜单 → 书签和清单 → 书签管理器 → 整理 → 添加新文件夹', '新建「AI 资料」，添加本课程或一个练习材料链接。', '在「AI 练习」配置里能找到文件夹及书签。', '先看右上角配置名，确认没在原来的窗口里操作。'),
@@ -56,12 +73,26 @@ const profile: Practice = {
 
 const bot: Practice = {
   title: '设置一条 Grok 早报任务并验收',
-  scenario: '使用你自己的 Grok 账号。先手动试跑，再配置每天早上 08:00 的计划。',
+  scenario: '先试跑，再设为每天 08:00。下面的练习卡用于对照自己的 Grok 页面与任务回执。',
+  source: 'https://grok.com/',
+  sourceLabel: '打开 Grok',
   steps: [
-    step('打开任务列表', 'Grok 应用 → Tasks 或定时任务 → 新建任务', '登录后，在应用中找到定时任务入口。', '打开能填写任务内容及重复方式的界面。', '如果当前客户端或账号没有 Tasks 入口，可做手动试跑，并把实际状态记为「尚未启用计划」。'),
-    step('生成一次预览', 'Grok 对话 → 输入框 → 发送', '把示例粘贴到普通对话，手动生成一次早报并核对来源。', '练习回执示例：标题「AI 三条早报」，每条含标题、日期和链接。', '抽查一个来源链接和日期。结果不准时先调任务描述。', '给我最近 24 小时的 3 条 AI 工具更新。列出标题、来源链接、发布日期，以及一句对零基础学习者的用法。缺少可靠来源就注明。'),
-    step('保存重复规则', '任务编辑 → 重复 → 每天 08:00 → 保存', '用同一条描述创建任务，选择每天 08:00，确认时区，再保存。', '任务列表出现已启用的任务及下一次计划时间。', '如果只在聊天窗口收到输出，请回任务列表确认是否有对应的已启用条目。'),
-    step('检查下一次执行', '任务列表 → 任务详情 → 运行记录与通知', '查看是否支持立即运行；可用就点一次。再核对通知设置并记下下次执行时间。', '示例验收记录：状态「已启用」，下次「明日 08:00（本地时区）」，手动预览「已查看」，定时执行等首条运行记录。', '若没找到通知开关，以任务运行记录为准。'),
+    { ...step('打开任务列表', 'Grok 应用 → Tasks 或定时任务 → 新建任务', '登录后找到任务入口，进入可填写任务内容和重复方式的编辑页。', '可以填写任务名称、内容和执行频率。', '当前客户端找不到 Tasks 时，先做第 2 步并记录「可预览，定时未启用」。'),
+      visual: visual('操作示意', '从任务列表新建', [
+        ['所在区域', 'Tasks / 定时任务'], ['要点击', '新建任务', true], ['打开后核对', '任务名称、任务内容、执行频率'],
+      ]) },
+    { ...step('生成一次预览', 'Grok 对话 → 输入框 → 发送', '复制示例到普通对话，生成一次早报。打开实际的来源链接，核对日期和重复项。', '返回可阅读的条目，有标题、日期、链接和用法。手动预览完成后，继续保存定时规则。', '来源打不开或日期不符时，修正提示词后再试。', '给我最近 24 小时的 3 条 AI 工具更新。列出标题、来源链接、发布日期，以及一句对零基础学习者的用法。缺少可靠来源就注明。'),
+      visual: visual('结果样例', '第一次试跑的日报结构', [
+        ['标题', 'AI 工具早报'], ['一条正文', '工具更新标题 · 发布日期 · 原始来源链接', true], ['上手提示', '这一更新可以用来练习什么'],
+      ]) },
+    { ...step('保存重复规则', '任务编辑 → 每天 → 08:00 → 保存', '用同一份描述新建任务，设为每天早上八点，确认本地时区后保存。', '任务列表有一条启用记录，并能看到下一次执行时间。', '在对话窗口收到日报后，另打开任务列表验收重复规则。'),
+      visual: visual('结果样例', '计划已保存时', [
+        ['任务', 'AI 工具早报'], ['状态', '已启用 · 每天 08:00', true], ['下一次执行', '明日 08:00（你选定的时区）'],
+      ]) },
+    { ...step('检查下一次执行', '任务列表 → 任务详情 → 运行记录', '有立即运行入口时点一次，随后打开该条运行记录。否则等待计划时间，再核对第一条自动执行。', '能从运行记录点开实际日报；目前只有预览时，记录「已启用，等待首条定时执行」。'),
+      visual: visual('结果样例', '核对两种回执', [
+        ['手动试跑', '已有标题、日期与可点开的来源链接'], ['定时运行', '查看运行时间、结果状态和对应日报', true], ['运行记录为空', '等待首条定时执行'],
+      ]) },
   ],
 };
 
@@ -71,8 +102,16 @@ const remotionPractice: Practice = {
   source: remotion,
   files: [project, subtitles, file('下载 8 秒竖屏示例', 'remotion-sample.mp4')],
   steps: [
-    step('打开练习项目', '文件管理器 → 解压目录 → package.json', '进入解压后的目录，确认同时看到 package.json、src 和 public。用终端在这个目录运行安装命令。', '依赖安装完成且当前位置可读到 package.json。', '若提示 npm 找不到，先安装 Node.js，再重开终端。', 'npm install'),
-    step('核对素材', 'public → subtitles.srt → src 中的场景', '打开 public/subtitles.srt，确认四句字幕及时间。编辑示例时同步修改场景里的字幕数组。', '字幕第一句从 0 秒开始，最后一句结束于 8 秒。'),
+    { ...step('打开练习项目', '文件管理器 → 解压目录 → package.json', '进入解压后的目录，确认同时看到 package.json、src 和 public。用终端在这个目录运行安装命令。', '依赖安装完成且当前位置可读到 package.json。', '若提示 npm 找不到，先安装 Node.js，再重开终端。', 'npm install'),
+      image: { src: 'practice/remotion-folder.webp', alt: '本课程工程解压后的真实文件列表', mark: [3.8, 44.4, 14.5, 29] },
+      visual: visual('操作示意', '解压后的练习目录', [
+        ['打开目录', 'remotion-practice/'], ['应看到', 'package.json · public/ · src/', true], ['在此运行', 'npm install'],
+      ]) },
+    { ...step('核对素材', 'public → subtitles.srt → src 中的场景', '打开 public/subtitles.srt，确认四句字幕及时间。编辑示例时同步修改场景里的字幕数组。', '字幕第一句从 0 秒开始，最后一句结束于 8 秒。'),
+      image: { src: 'practice/remotion-public.webp', alt: '工程 public 目录中实际存在的字幕文件', mark: [3.8, 36.5, 11.2, 9.6] },
+      visual: visual('操作示意', '字幕文件的实际位置', [
+        ['输入', 'public/subtitles.srt', true], ['使用字幕的场景', 'src/index.tsx'], ['核对时间', '00:00:00 → 00:00:08'],
+      ]) },
     { ...step('在 Studio 预览', 'npm start → Studio → Main', '启动项目后打开 Studio，选择 Main，拖到 0、2、4、6 秒核对字幕。', '预览显示 9:16，四个时间点各显示对应的一句。', '如果 Main 不在列表，确认你是在示例目录启动。', 'npm start'),
       image: { src: 'practice/remotion-studio.webp', alt: '示例工程实拍：框内是 Studio 的 0 至 8 秒时间线', mark: [20.9, 76, 77.5, 8.7] } },
     { ...step('导出并检查', 'Studio 的 Render 或终端 → out/sample.mp4 → 播放器', '用导出命令生成文件，打开并检查尺寸、时长和字幕有没有切掉。', '得到 1080×1920、8 秒的 MP4，最后一帧也有内容。', '第一次渲染可能安装浏览器组件。报错时先回 Studio 确认预览。', 'npm run render'),
@@ -92,11 +131,23 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     ],
   },
   'c1-08': {
-    scenario: '同一篇英文网页用来验收网页翻译，再用一段测试文字检验输入框功能。',
-    source: 'https://immersivetranslate.com/docs/',
+    scenario: '先在普通网页打开双语阅读，再用一个不会发送消息的文本框练习快翻。',
+    source: immersiveInput,
     steps: [
-      step('打开双语', '扩展图标 → 翻译当前页面', '在英文网页点击翻译，检查段落对照。', '原文和译文保留在同一页面。'),
-      step('查看输入框设置', '扩展设置 → 输入框翻译 → 触发方式', '读取当前版本显示的触发方式，再到任一允许编辑的网页文本框用测试句练习。', '编辑框内容出现预期译文。', '不要在要发送的消息里测试。没有此功能时先检查版本与站点权限。'),
+      { ...step('固定浏览器扩展', 'Chrome 地址栏右侧 → 扩展程序拼图 → 沉浸式翻译 → 图钉', '安装后打开浏览器的扩展程序列表，在「沉浸式翻译」这一行点图钉。', '关闭列表后，浏览器右上角仍显示沉浸式翻译图标。'),
+        visual: visual('操作示意', '浏览器工具栏与扩展列表', [
+          ['地址栏右侧', '扩展程序（拼图）'], ['扩展列表', '沉浸式翻译 → 固定（图钉）', true], ['固定后', '在浏览器工具栏打开插件'],
+        ]) },
+      { ...step('检查双语结果', '英文网页 → 固定的扩展图标 → 翻译当前页面', '打开一篇英文文章，点击翻译当前页面，先检查第一段。', '同一段落能同时看到原文和译文。', '权限受限的页面换成普通公开文章，再进入扩展弹窗。'),
+        image: { src: 'practice/immersive-translate-panel.webp', alt: '沉浸式翻译 1.36.7 扩展实拍，框内为网页「翻译」按钮', mark: [18.6, 54.9, 77, 11.5] },
+        visual: visual('结果样例', '开启双语之后的段落', [
+          ['扩展开关', '翻译当前页面 · 已开启', true], ['原文', 'Start with a clean cup.'], ['译文', '先准备一个干净的杯子。'],
+        ]) },
+      { ...step('开启输入框快翻', '扩展设置 → 输入框翻译 → 快捷键或触发方式', '打开输入框翻译，用页面列出的触发方式试一句话。桌面版可配置快捷键，支持的版本也可连按三次空格。', '试写「请带一个干净的杯子」，能在测试输入框里看到对应译文。', '在草稿区测试。若工具栏的译网页功能正常但输入框无响应，检查快捷键和网站权限。', '请带一个干净的杯子。'),
+        image: { src: 'practice/immersive-translate-input.webp', alt: '沉浸式翻译 1.36.7 扩展实拍，框内可开启输入框翻译', mark: [25.3, 12.8, 69.2, 8.3] },
+        visual: visual('操作示意', '设置与使用分两处', [
+          ['扩展设置', '输入框翻译 → 启用', true], ['触发方式', '查看本机配置的快捷键'], ['测试结果', 'Please bring a clean cup.'],
+        ]) },
     ],
   },
   'c1-09': {
@@ -165,13 +216,23 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
   },
   'c2-08': {
     title: '在 Codex 或 Antigravity 找到选模入口',
-    scenario: '在两个客户端任选一个。可用模型名和推理档以你的界面为准。',
-    source: codex,
+    scenario: '先点选你使用的客户端。下一步只检查当前客户端的选择结果。',
+    routes: [
+      { label: 'Codex', source: codex,
+        firstStep: { ...step('选择模型', 'Codex → 新建线程 → 输入区的模型选择器', '在输入框附近找到显示当前模型的按钮，打开后选择一个可用模型。如果另有推理档位，再按任务复杂度选择。', '模型按钮显示新的选择。', '不同账号看到的名单可能不同，请以显示的模型为准。'),
+          visual: visual('操作示意', 'Codex 会话底部', [
+            ['对话区', '新建线程'], ['输入区', '填写任务描述'], ['输入区工具', '当前模型名称 → 模型选择器', true],
+          ]) } },
+      { label: 'Antigravity', source: antigravityDocs,
+        firstStep: { ...step('选择模型', 'Antigravity → Chat → 输入区的模型菜单', '打开输入框附近的模型菜单，选一个账号可用的型号，或选择需要的推理档。', '当前会话输入区显示刚选择的模型。'),
+          image: { src: 'assets/official/antigravity-models.webp', alt: 'Antigravity 官方说明里的模型菜单', mark: [38.3, 65.6, 23.5, 29.5] } } },
+    ],
     steps: [
-      step('Codex 路径', 'Codex → 新建线程 → 输入区的模型选择器', '找到输入框附近显示的模型名称，点开后选择当前任务适用的模型。若有推理强度选项，再看档位。', '输入区显示你选择的模型，下一条消息使用这个设置。', '看不到某个模型时，检查工作区或账号提供的列表。'),
-      { ...step('Antigravity 路径', 'Antigravity → Chat → 输入区的模型菜单', '打开选择器，查看同一模型是否还有 Fast、High 等变体。用同一句小任务试一遍。', '输入区模型标签已更新，且小任务得到回复。'),
-        image: { src: 'assets/official/antigravity-models.webp', alt: 'Antigravity 官方说明里的模型菜单', mark: [38.3, 65.6, 23.5, 29.5] } },
-      step('保存选模依据', '测试结果 → 对比记录', '记录入口、所选模型、耗时感受与一个成功标准。', '能用一句话说明为何选择这一项。'),
+      step('选择模型', '会话 → 模型选择器', '选择一个可用模型。', '输入区显示已选型号。'),
+      { ...step('验收当前选择', '同一个客户端 → 当前会话 → 模型标签与回复', '发一条小任务，例如「用三句解释什么是转录」。检查发送前的模型标签，并记录选择依据和输出质量。', '在刚才的客户端完成一次小任务，有一条实际的选模记录。'),
+        visual: visual('结果样例', '只记录自己选择的客户端', [
+          ['客户端', '当前已选客户端'], ['模型标签', '发送前看到的真实名称', true], ['小任务验收', '三句内讲清定义与用途'],
+        ]) },
     ],
   },
   'c2-10': {
@@ -217,23 +278,41 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     ],
   },
   'c2-19': {
-    title: '连接一个文档工具并验证调用',
-    scenario: '以 Codex 和 DeepWiki 公共文档 MCP 为例。练习只查询公开仓库资料。',
+    title: '连接 DeepWiki，并核对一次工具调用',
+    scenario: '在 Codex 中连接公共文档 MCP。练习仓库为 reactjs/react.dev，查询时只传公开仓库名。',
     source: mcp,
     steps: [
-      step('加服务器', 'Codex 设置 → MCP 服务器 → 添加服务器', '选择 HTTP 类型，命名为 deepwiki，填示例地址后应用设置。', '列表出现对应的服务器条目。', '目录搜不到时用官方说明里的手动添加；配置修改后按客户端提示重开会话。', 'https://mcp.deepwiki.com/mcp'),
-      step('确认连接', 'MCP 服务器列表 → deepwiki → 工具列表', '查看工具是否出现。改接其他需授权的服务时，完成登录后再返回查看连接状态。', '可以看见至少一个文档查询工具；待授权状态需先处理。', '权限不足时取消超范围的授权，检查所登录账号能否读取目标资料。'),
-      step('做一次只读查询', '项目会话 → 指定 deepwiki 工具 → 检查回执', '请它查 reactjs/react.dev 这个公开仓库主要维护什么，展开执行记录。', '练习验收格式：工具 deepwiki／来源 reactjs/react.dev／用于公开文档查询，记录实际返回的文本。', '如果只得到普通模型回复，请检查会话的工具记录与服务器连接。'),
+      { ...step('添加 HTTP 服务器', 'Codex 设置 → MCP 服务器 → 添加服务器 → HTTP', '展开 MCP 设置里的添加表单。名称写 deepwiki，类型用 HTTP 或 Streamable HTTP，粘贴地址并保存。', 'MCP 列表显示 deepwiki。', '如果当前版本的入口不同，可在终端运行 codex mcp add deepwiki --url https://mcp.deepwiki.com/mcp，然后重新打开会话。', 'https://mcp.deepwiki.com/mcp'),
+        visual: visual('操作示意', '添加表单的三个字段', [
+          ['名称', 'deepwiki'], ['传输', 'HTTP / Streamable HTTP'], ['服务器 URL', 'https://mcp.deepwiki.com/mcp', true], ['底部动作', '保存'],
+        ]) },
+      { ...step('核对已连接工具', 'MCP 服务器列表 → deepwiki → 工具列表', '展开该服务器。能看到 read_wiki_structure 时，再到会话做测试；若界面只列服务器，可在新会话实际调用下一步。', '服务器存在，且可调用 read_wiki_structure。', '只有服务器名称、没有工具时，检查 URL 是否含 /mcp，并重新打开会话。'),
+        visual: visual('实际请求记录', 'DeepWiki 初始化与工具列表', [
+          ['响应服务器', 'DeepWiki 4.0.2'], ['已返回工具', 'read_wiki_structure、read_wiki_contents、ask_wiki_question', true],
+        ]) },
+      { ...step('展开工具回执', '项目会话 → 发送测试指令 → 展开工具调用', '复制测试指令。展开调用记录，核对服务、实际工具名称、仓库入参和返回内容。', '有一条工具调用记录，入参为 reactjs/react.dev，结果包含仓库结构等目录项。', '如果只有聊天回答而找不到调用记录，请回到服务器设置核对连接，再试一次。', '请在 DeepWiki 调用 read_wiki_structure，仓库填写 reactjs/react.dev。展示返回的前两级目录标题，并告诉我使用的工具名。'),
+        visual: visual('实际请求记录', '本次公开仓库只读查询', [
+          ['调用', 'DeepWiki · read_wiki_structure'], ['入参', 'repoName = reactjs/react.dev', true], ['结果节选', 'Overview → Repository Structure；Content System'], ['成功标志', 'isError = false'],
+        ]) },
     ],
   },
   'c3a-06': {
     title: '用 Suno 做两条试听样本',
-    scenario: '在自己的 Suno 工作区做一次新建练习，使用你自己的文字描述。',
-    source: 'https://help.suno.com/',
+    scenario: '在自己的 Suno 工作区操作。对照卡标出模式、输入框和生成后的试听入口。',
+    source: sunoSimple,
     steps: [
-      step('打开简单模式', 'Suno 工作区 → Create → Simple', '从工作区进入 Create，保持 Simple，先确认预期产物是纯配乐还是带人声。', '页面出现描述输入框。'),
-      step('填写描述', 'Simple → 描述输入框 → Instrumental（需要纯音乐时）', '用一句话写用途、氛围与乐器。需要纯音乐时打开 Instrumental。', '描述保留在输入框，模式仍为 Simple。', '如果看见专门的歌词和曲风两栏，先确认有没有切到 Custom。', '为咖啡手冲教程创作轻柔原创器乐配乐。木吉他和轻打击乐，节奏从容。'),
-      step('对照两条生成结果', 'Create → 生成列表 → 各结果的播放按钮', '点击 Create 后等本次结果出现，分别试听并记下可用片段的起止时间。', '记录 A、B 的实际时长、入点与是否含人声。', '若只生成一条，保留该条并记录界面实际结果。'),
+      { ...step('打开简单模式', 'Suno 工作区 → Create → Simple', '进入 Create，先选 Simple。需要纯音乐时再打开 Instrumental。', '能看见一块主要的描述输入框，没有分开的歌词及曲风两栏。'),
+        visual: visual('操作示意', 'Create 工作区', [
+          ['入口', 'Create'], ['模式选择', 'Simple（已选） / Custom', true], ['下方', '描述输入框 · Instrumental'],
+        ]) },
+      { ...step('填写描述', 'Simple → 描述输入框 → Instrumental', '在描述框写用途、氛围和乐器。用纯音乐练习时勾选 Instrumental，再点 Create。', '描述保留在输入框，模式仍为 Simple。', '看到分别填写的歌词及曲风时，检查是否切到了 Custom。', '为咖啡手冲教程创作轻柔原创器乐配乐。木吉他和轻打击乐，节奏从容。'),
+        visual: visual('操作示意', '生成前的三个控件', [
+          ['模式', 'Simple'], ['光标所在', '描述输入框，粘贴练习文字', true], ['纯音乐', 'Instrumental 已开启'], ['提交', 'Create'],
+        ]) },
+      { ...step('找到两条结果并试听', 'Library 或生成列表 → 本次生成的条目 → 播放', '任务完成后在 Library 或当前生成列表找本次结果，依次点各条目的播放按钮。分别记下可用片段。', '可以从各自的播放控件试听。记录实际返回的条目数、可用入点和是否有人声。', '若出现一条或任务失败，先看生成状态，再记录实际条目数。'),
+        visual: visual('结果样例', '对照同一批次的试听条目', [
+          ['条目 A', '▶ 试听从 00:00 开始的一版', true], ['条目 B', '▶ 试听本次生成的另一版'], ['记录', '编号、试听入点、是否含人声'],
+        ]) },
     ],
   },
   'c3a-11': {
@@ -253,12 +332,21 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     ],
   },
   'c3a-18': {
-    scenario: '拿自己创作的练习曲做一句局部修补。',
+    scenario: '用自己的练习曲做一句局部修补。这里用 00:12–00:17 示范如何选区和比较版本。',
     source: sunoEdit,
     steps: [
-      step('标记需要修的句子', '曲目编辑 → Replace Section → 波形选区', '先记实际起止点，再拖动选区。试听选区前后各两秒。', '选区仅覆盖要改的一句。'),
-      step('重做选区并对照', '选区 → 左侧修改文字 → Recreate Section', '保留曲风，只修该句。试听候选时关注音量与接缝。', '能听出改动只发生在选定段落，边界自然。'),
-      step('保存并下载', '确认候选 → 新版曲目 → 更多操作 → 下载', '保存接受的版本，下载并给文件加上版本号，再本地试听。', '原版和修订版是不同文件，可直接比较。'),
+      { ...step('在波形里框住一句', 'Create 或 Library → 曲目更多操作 → Edit → Replace Section', '从有编辑权限的曲目进入 Replace Section。拖动选区边缘到要改的一句起止点，然后回听两边。', '波形高亮区只覆盖要改的一句。', '如果曲目菜单里没有 Replace Section，查看当前账户是否支持该功能。'),
+        visual: visual('操作示意', '波形与可拖动的选区边缘', [
+          ['起点', '00:12，句子开头'], ['选区', '00:12–00:17，替换这一句', true], ['终点', '00:17，句子结束'],
+        ], 'selection') },
+      { ...step('重做选区并前后对照', '选区 → 修改文字 → Recreate Section → 候选', '保留整体曲风，只改选区内的一句。比较原版与候选的同一段，再回听选区前后各两秒。', '选区外的内容保留，新句与前后衔接自然。'),
+        visual: visual('结果样例', '同一起止点的前后对照', [
+          ['原版', '00:12–00:17 原句'], ['候选', '同一区间的新句', true], ['接缝检查', '回听 00:10–00:12 与 00:17–00:19'],
+        ], 'comparison') },
+      { ...step('保存并下载新版', '选中候选 → 保存整首新版 → 曲目更多操作 → 下载', '把原版和新版分别保存，在本地对照同一时间码。', '能找到两个不同版本的文件，能指出被替换的一句。'),
+        visual: visual('结果样例', '文件验收', [
+          ['保留', '练习曲-原版'], ['新增', '练习曲-局部修补-v2', true], ['对照时间', '00:12–00:17'],
+        ]) },
     ],
   },
   'c3a-21': {
@@ -385,8 +473,8 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     files: [clips, transcript, file('下载 30 秒模拟直播语音', '切片练习.m4a')],
     audio: 'practice/切片练习.m4a',
     steps: [
-      step('对照一条候选', '切片表 → C02 → 逐字稿 00:09–00:17', '先读 C02 标题，再按时间读对应原话。确认短片离开上下文仍能听懂。', '能用一句话说明为何保留 C02。'),
-      step('拒绝一个候选', '切片表 → C03 → 拒绝理由', '对照缺上下文的 C03，写下会误导观众的地方。', '拒绝条目保留时间码和原因，便于回溯。'),
+      { ...step('对照一条候选', '本页试听区 → C02 → 00:09–00:22', '点 C02 播放整个候选，播放时逐字稿会标出当前行。确认片段离开上下文仍能听懂。', '能用一句话说明为何保留 C02。'), clip: 'C02' },
+      { ...step('拒绝一个候选', '本页试听区 → C03 → 00:12–00:17', '点 C03 直接试听被拒绝的区间，再和 C02 对照，写下丢失了什么前提。', '拒绝条目保留时间码和原因，便于回溯。'), clip: 'C03' },
     ],
   },
   'c6b-06': {
@@ -403,8 +491,8 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     files: [clips, transcript, file('下载 30 秒模拟直播语音', '切片练习.m4a')],
     audio: 'practice/切片练习.m4a',
     steps: [
-      step('定位错字', '切片表 C02 → 00:12 → 逐字稿与字幕行', '把假设识别为「十克」的字幕和原稿「四十克」对照，标注修订原因。', '有一条原字幕、实际文本与时间码俱全的记录。'),
-      step('回到剪点检查', '剪辑时间线 → 错字所在字幕 → 回放剪点', '将修订放回字幕区间，回放前后两秒。', '语义准确，字幕出现与真实声音一致。'),
+      { ...step('定位错字', '本页逐字稿 → 点击 00:12 → 回听原话', '点下方逐字稿的 00:12，播放器从这句话开始。对比假设错字「十克」与录音里的「四十克」。', '有一条原字幕、实际文本与时间码俱全的记录。'), cue: 12 },
+      { ...step('回到剪点检查', '本页试听区 → C02 → 完整回放', '点 C02 会从 00:09 开始回放上下文。将修订放回 00:12–00:17，再核对前后两句。', '语义准确，字幕出现与真实声音一致。'), clip: 'C02' },
     ],
   },
   'c6b-13b': {
@@ -490,13 +578,25 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     ],
   },
   'c7-24': {
-    scenario: '先识别开发板，再把外部传感器、执行器和供电分别列清楚。',
+    title: '辨认 ESP32-S3 开发板、按键、LED 与供电',
+    scenario: '按同一块 ESP32-S3-DevKitC-1 v1.1 图跟做。接线前断开 USB，先对照板型、引脚和极性。',
+    source: espBoard,
     files: [hardware],
     steps: [
-      { ...step('主控', '开发板正面 → 芯片丝印或模组标签 → 读取型号', '用板上标签或购买记录区分 ESP32、ESP32-S3 等型号。', '材料表里有完整开发板及型号，有对应的引脚图链接。'),
-        image: { src: 'assets/official/esp32-real.jpg', alt: 'ESP32 模组实拍，框示芯片丝印位置。练习清单使用 ESP32-S3 DevKitC-1。', mark: [44, 39, 24, 24] } },
-      step('传感器', '外接部件 → 传感器标识 → 信号线', '以按钮为输入实例，识别它需要读入的状态，找到教学资料中适用的输入引脚。', '你能指出按钮和信号入口，它与主控模组是不同部件。'),
-      step('执行器与供电', '外接部件 → LED 执行器 → 电阻与地线', '识别低压 LED、串联电阻、板的 GND 与 USB 电源。用清单里的板型条件核对。', '能说清哪个是输出、供电和公共地，未给接错的板通电。'),
+      { ...step('读主控模组标签', '开发板正面 → 金属屏蔽罩 → ESP32-S3-WROOM 标签', '把 USB 插口朝下，将你手中的板与官方照片对照，找到金属模组和型号标签。', '你能确认练习使用的是 ESP32-S3-DevKitC-1 v1.1，模组标签是 ESP32-S3-WROOM 系列。'),
+        image: { src: 'practice/esp32-s3-devkitc-front.png', alt: 'Espressif 官方实拍，框内为 ESP32-S3-WROOM 模组', mark: [11.4, 31, 21, 37.5] } },
+      { ...step('辨认按钮输入', '官方引脚图 → 左侧 GPIO5 → 外接按钮 → GND', '把按钮作为最简单的输入件。断电后，一端接 GPIO5，另一端接 GND；代码设为 INPUT_PULLUP。若用四脚按钮，选按下才导通的两端。', '松开按钮读到 HIGH，按下读到 LOW。清单给出了可与 LED 配合的程序。'),
+        image: { src: 'practice/esp32-s3-devkitc-pinout.jpg', alt: 'Espressif v1.1 官方引脚图，框示左侧 GPIO5', mark: [36.4, 25.6, 9, 3] },
+        visual: visual('操作示意', '按钮输入接线', [
+          ['输入信号', 'GPIO5 → 按钮一端', true], ['地线', '按钮另一端 → GND'], ['代码模式', 'INPUT_PULLUP，按下读取 LOW'],
+        ]) },
+      { ...step('辨认 LED 输出', '官方引脚图 → 左侧 GPIO4 → 330 Ω 电阻与 LED → GND', '断电后，由 GPIO4 经 330 Ω 电阻串接到 LED 阳极，LED 阴极接 GND。LED 长脚通常是阳极；以器件标识为准。', '能沿着输出回路指出 GPIO4、电阻、LED 正负极和 GND。'),
+        image: { src: 'practice/esp32-s3-devkitc-pinout.jpg', alt: 'Espressif v1.1 官方引脚图，框示左侧 GPIO4', mark: [36.4, 22.9, 9, 3] },
+        visual: visual('操作示意', 'LED 输出接线', [
+          ['输出', 'GPIO4 → 330 Ω → LED 阳极', true], ['返回', 'LED 阴极 → GND'], ['验收', '按键程序运行后，按下按钮时 LED 点亮'],
+        ]) },
+      { ...step('核对地线和 USB 供电', '引脚图下方 → GND 与 USB 口 → 逐根检查', '断电时逐根对照图和器件，再用板子的 USB 口供电。按钮和 LED 共用开发板的 GND。', '线序对照无误，再通电并观察串口和 LED。', '板型不同的话，先找对应的官方引脚图。'),
+        image: { src: 'practice/esp32-s3-devkitc-pinout.jpg', alt: 'Espressif v1.1 官方引脚图，框示底部 GND、UART 与 USB 口', mark: [37.4, 65.5, 28.8, 12] } },
     ],
   },
   'c7-25': {
