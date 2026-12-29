@@ -417,17 +417,42 @@ html.light .slide-nav-dock {
 }
 
 .nav-circle-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--paper);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  transition: all 0.2s;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-circle-btn.nav-next-btn:not(:disabled) {
+  width: auto;
+  padding: 0 14px;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #111;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(255, 194, 0, 0.22);
+}
+
+.nav-circle-btn.nav-next-btn:hover:not(:disabled) {
+  background: #ffd02e;
+  border-color: #ffd02e;
+  color: #111;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(255, 194, 0, 0.32);
+}
+
+.nav-desktop-next-label {
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
 }
 
 .nav-circle-btn:hover:not(:disabled) {
@@ -1189,4 +1214,144 @@ html[data-edition="mobile"] .dy-btn-group,
 html[data-edition="mobile"] .dy-copy-btn {
   width: 100%;
   justify-content: center;
+}
+
+html[data-edition="mobile"] .nav-desktop-next-label {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .nav-desktop-next-label {
+    display: none;
+  }
+}
+
+/* 顶部「⋯」偏好折叠菜单（降低新手首屏按钮密度） */
+.ctl-more-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.ctl-pill.ctl-icon-only {
+  padding: 5px 8px;
+}
+
+.ctl-pill.is-open {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.ctl-more-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 60;
+}
+
+.ctl-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--paper-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ctl-menu-item:hover {
+  background: var(--panel-2);
+  color: var(--paper);
+}
+
+.ctl-state-tag {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  color: var(--mute);
+}
+
+.ctl-state-tag.is-on {
+  background: var(--gold-soft);
+  border-color: var(--line-strong);
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* 底部中央人性化轻回馈胶囊（复制/收藏/导出即时确认） */
+@keyframes toastPopIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.human-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(24, 23, 20, 0.94);
+  border: 1px solid var(--gold);
+  color: #f4f1e9;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: min(92vw, 480px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: toastPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.light .human-toast {
+  background: rgba(38, 30, 22, 0.94);
+  color: #fbf9f3;
+}
+
+.human-toast-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #111;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html[data-edition="mobile"] .human-toast {
+  bottom: calc(74px + env(safe-area-inset-bottom));
 }

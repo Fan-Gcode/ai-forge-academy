@@ -1,5 +1,5 @@
-import React from 'react';
-import { Bookmark, Monitor, Search, Smartphone } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Bookmark, Monitor, MoreHorizontal, Search, Smartphone, Sparkles, Volume2, VolumeX } from 'lucide-react';
 
 export type EditionMode = 'desktop' | 'mobile';
 
@@ -19,8 +19,8 @@ export interface FloatingToolbarProps {
 }
 
 /**
- * 右上角精简悬浮控制条 #ctl
- * 集成全站搜索（⌘K）、当前页收藏、双版本切换（电脑宽屏/手机竖屏）、主题切换、音效与动效开关
+ * 右上角极简舒适悬浮控制条 #ctl
+ * 默认仅保留高频核心操作（搜索、收藏、双端切换、深浅护眼），次级偏好收进「⋯」菜单，降低新手视觉负担
  */
 export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   edition,
@@ -36,17 +36,30 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   isBookmarked,
   onToggleBookmark,
 }) => {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [moreOpen]);
+
   return (
-    <div id="ctl" className="floating-ctl" role="toolbar" aria-label="界面控制">
+    <div ref={wrapRef} id="ctl" className="floating-ctl" role="toolbar" aria-label="界面控制">
       <button
         type="button"
         className="ctl-pill"
         onClick={onOpenSearch}
-        title="全站快速搜索、收藏夹与导出 Prompt 手册（⌘K / Ctrl+K）"
+        title="搜索全部课件内容与收藏夹（⌘K / Ctrl+K）"
       >
-        <Search size={12} aria-hidden="true" />
-        <span>搜课件</span>
-        <kbd className="ctl-kbd">⌘K</kbd>
+        <Search size={13} aria-hidden="true" />
+        <span>搜索</span>
       </button>
 
       {showBookmark && onToggleBookmark && (
@@ -54,14 +67,14 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           type="button"
           className={`ctl-pill ${isBookmarked ? 'is-on' : ''}`}
           onClick={onToggleBookmark}
-          title={isBookmarked ? '取消收藏当前页' : '收藏当前页以便快速复查'}
+          title={isBookmarked ? '取消收藏当前页' : '收藏当前页以便随时回看'}
         >
           <Bookmark
-            size={12}
+            size={13}
             fill={isBookmarked ? 'currentColor' : 'none'}
             aria-hidden="true"
           />
-          <span>{isBookmarked ? '已藏' : '收藏'}</span>
+          <span>{isBookmarked ? '已收藏' : '收藏'}</span>
         </button>
       )}
 
@@ -71,18 +84,18 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         onClick={onToggleEdition}
         title={
           edition === 'desktop'
-            ? '切换至手机竖屏独立版预览'
-            : '切换回电脑宽屏 16:9 完整版'
+            ? '切换至手机竖屏浏览视图'
+            : '切换回电脑宽屏 16:9 视图'
         }
       >
         {edition === 'desktop' ? (
           <>
-            <Smartphone size={12} aria-hidden="true" />
+            <Smartphone size={13} aria-hidden="true" />
             <span>手机版</span>
           </>
         ) : (
           <>
-            <Monitor size={12} aria-hidden="true" />
+            <Monitor size={13} aria-hidden="true" />
             <span>电脑版</span>
           </>
         )}
@@ -92,29 +105,53 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         type="button"
         className="ctl-pill"
         onClick={onToggleTheme}
-        title={isLight ? '切换至暗墨深色模式' : '切换至暖宣浅色模式'}
+        title={isLight ? '切换至深色护眼模式' : '切换至暖白纸感模式'}
       >
         <span className="yinyang-dot" aria-hidden="true" />
-        <span>{isLight ? '浅色' : '深色'}</span>
+        <span>{isLight ? '暖白' : '深色'}</span>
       </button>
 
-      <button
-        type="button"
-        className={`ctl-pill ctl-hide-mobile ${soundOn ? 'is-on' : ''}`}
-        onClick={onToggleSound}
-        title={soundOn ? '关闭交互音效' : '开启交互音效'}
-      >
-        <span>音效 {soundOn ? '开' : '关'}</span>
-      </button>
+      <div className="ctl-more-wrap ctl-hide-mobile">
+        <button
+          type="button"
+          className={`ctl-pill ctl-icon-only ${moreOpen ? 'is-open' : ''}`}
+          onClick={() => setMoreOpen((v) => !v)}
+          aria-expanded={moreOpen}
+          aria-label="更多阅读偏好"
+          title="音效与动效偏好"
+        >
+          <MoreHorizontal size={14} aria-hidden="true" />
+        </button>
 
-      <button
-        type="button"
-        className={`ctl-pill ctl-hide-mobile ${reducedMotion ? 'is-on' : ''}`}
-        onClick={onToggleMotion}
-        title={reducedMotion ? '恢复完整电影级动效' : '切换至极简无模糊动效'}
-      >
-        <span>动效 {reducedMotion ? '简' : '全'}</span>
-      </button>
+        {moreOpen && (
+          <div className="ctl-more-popover" role="menu" aria-label="阅读偏好设置">
+            <button
+              type="button"
+              role="menuitem"
+              className="ctl-menu-item"
+              onClick={onToggleSound}
+            >
+              {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              <span>轻柔按键音效</span>
+              <span className={`ctl-state-tag ${soundOn ? 'is-on' : ''}`}>
+                {soundOn ? '已开' : '关闭'}
+              </span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="ctl-menu-item"
+              onClick={onToggleMotion}
+            >
+              <Sparkles size={14} />
+              <span>页面过渡动效</span>
+              <span className={`ctl-state-tag ${!reducedMotion ? 'is-on' : ''}`}>
+                {reducedMotion ? '极简' : '标准'}
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

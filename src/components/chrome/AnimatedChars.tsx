@@ -17,7 +17,7 @@ export const AnimatedChars: React.FC<AnimatedCharsProps> = ({
   accentWord,
   as: Tag = 'h2',
   className,
-  stepDelayMs = 16,
+  stepDelayMs = 10,
 }) => {
   const accentStart = accentWord ? text.indexOf(accentWord) : -1;
   const accentEnd = accentStart >= 0 && accentWord ? accentStart + accentWord.length : -1;

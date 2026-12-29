@@ -1717,7 +1717,15 @@ html.light .flow-node-card.is-active {
 
 .shot-ann-box.is-dimmed .shot-ann-pill,
 .shot-ann-beacon.is-dimmed .shot-ann-pill {
-  opacity: 0.72;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.shot-ann-box.is-dimmed:hover .shot-ann-pill,
+.shot-ann-beacon.is-dimmed:hover .shot-ann-pill {
+  opacity: 0.96;
+  transform: translateY(0);
 }
 
 .shot-ann-box.is-lightbox .shot-ann-pill,

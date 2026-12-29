@@ -131,10 +131,10 @@ export function buildSearchIndex(courses: CourseDefinition[]): SearchEntry[] {
   return list;
 }
 
-/** 汇总全站 9 门课程中所有可复制 Prompt、命令与代码配方，导出为 Markdown 速查手册 */
+/** 汇总全站 9 门课程中所有可复制实战指令与话术配方，导出为 Markdown 速查册 */
 export function buildPromptHandbookMarkdown(courses: CourseDefinition[]): string {
   const lines: string[] = [
-    '# AI搭子展帆 · 全站 Prompt 与实战指令速查手册',
+    '# AI搭子展帆 · 全站 AI 实战指令与工作流速查册',
     '',
     `> 抖音搜索「**AI搭子展帆**」（抖音号：**91746587348**）获取更多零基础 AI 实战更新｜自动汇总自全套 ${courses.length} 阶互动学习指南。`,
     '',
@@ -200,7 +200,7 @@ export function buildPromptHandbookMarkdown(courses: CourseDefinition[]): string
     }
   });
 
-  lines.splice(3, 0, `> 共收录 **${totalSnippets}** 条即拿即用的提示词、脚本与命令行配方。`, '');
+  lines.splice(3, 0, `> 共收录 **${totalSnippets}** 条即拿即用的实战对话指令、Skill 归纳话术与创作配方。`, '');
   lines.push(
     '---',
     '',
@@ -217,7 +217,7 @@ export function downloadPromptHandbook(courses: CourseDefinition[]) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'AI搭子展帆-全站提示词速查手册.md';
+  a.download = 'AI搭子展帆-全站实战指令速查册.md';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

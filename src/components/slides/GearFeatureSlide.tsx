@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, ZoomIn } from 'lucide-react';
 import type { GearFeatureSlideData } from '../../engine/types';
 import { soundEngine } from '../../engine/sound';
+import { showToast } from '../../engine/toast';
 import { AnimatedChars } from '../chrome/AnimatedChars';
 import { RichText } from '../chrome/RichText';
 import { BrandLogo } from '../visuals/BrandLogo';
@@ -46,6 +47,7 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
     }
     soundEngine.playClick();
     setCopied(true);
+    showToast('已复制示例内容，可直接粘贴使用');
     window.setTimeout(() => setCopied(false), 1600);
   };
 
@@ -168,7 +170,9 @@ export const GearFeatureSlide: React.FC<GearFeatureSlideProps> = ({ data }) => {
               <div style={{ flex: 1 }}>
                 <div className="gear-row-title">
                   {feat.brandKey && <BrandLogo brand={feat.brandKey} size={20} />}
-                  <span>{feat.title}</span>
+                  <span>
+                    <RichText text={feat.title} />
+                  </span>
                   {feat.badge && (
                     <span
                       style={{

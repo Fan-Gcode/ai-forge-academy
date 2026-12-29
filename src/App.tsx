@@ -3,6 +3,7 @@ import { Bookmark, Menu, Monitor, Search } from 'lucide-react';
 import { COURSES } from './data';
 import { SlideRenderer } from './engine/SlideRenderer';
 import { soundEngine } from './engine/sound';
+import { showToast, subscribeToast, type ToastPayload } from './engine/toast';
 import { AmbientOverlays } from './components/chrome/AmbientOverlays';
 import { CatalogHub } from './components/chrome/CatalogHub';
 import { ChapterSidebar } from './components/chrome/ChapterSidebar';
@@ -129,6 +130,20 @@ export const App: React.FC = () => {
   const [isLight, setIsLight] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [toast, setToast] = useState<ToastPayload | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return subscribeToast((payload) => {
+      setToast(payload);
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+      }, 2200);
+    });
+  }, []);
 
   const isMobileMode = useCallback(
     () => edition === 'mobile' || isMobileViewport(),
@@ -299,6 +314,10 @@ export const App: React.FC = () => {
       const next = exists
         ? prev.filter((k) => k !== currentBookmarkKey)
         : [...prev, currentBookmarkKey];
+      showToast(
+        exists ? '已取消本页收藏' : '已收藏本页，可在顶部「搜索」随时回看',
+        exists ? 'info' : 'success',
+      );
       try {
         window.localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(next));
       } catch {
@@ -631,12 +650,13 @@ export const App: React.FC = () => {
 
               <button
                 type="button"
-                className="nav-circle-btn"
+                className="nav-circle-btn nav-next-btn"
                 onClick={handleNext}
                 disabled={safeSlideIndex >= totalSlides - 1}
                 title="下一页（→ / PageDown / Space）"
                 aria-label="下一页"
               >
+                <span className="nav-desktop-next-label">下一页</span>
                 <span className="nav-mob-label">下一页</span>
                 <span aria-hidden="true">→</span>
               </button>
@@ -649,6 +669,19 @@ export const App: React.FC = () => {
             />
           </main>
         </>
+      )}
+
+      {toast && (
+        <div
+          className={`human-toast ${toast.tone === 'info' ? 'is-info' : 'is-success'}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="human-toast-dot" aria-hidden="true">
+            {toast.tone === 'info' ? 'i' : '✓'}
+          </span>
+          <span>{toast.message}</span>
+        </div>
       )}
     </div>
   );

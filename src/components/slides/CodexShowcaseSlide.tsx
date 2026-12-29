@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { CodexShowcaseSlideData } from '../../engine/types';
 import { soundEngine } from '../../engine/sound';
+import { showToast } from '../../engine/toast';
 import { AnimatedChars } from '../chrome/AnimatedChars';
 
 export interface CodexShowcaseSlideProps {
@@ -19,6 +20,7 @@ export const CodexShowcaseSlide: React.FC<CodexShowcaseSlideProps> = ({ data }) 
     }
     soundEngine.playClick();
     setCopied(true);
+    showToast('已复制对话指令，可直接粘贴试试');
     window.setTimeout(() => setCopied(false), 1600);
   };
 

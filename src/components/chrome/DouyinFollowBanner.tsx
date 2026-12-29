@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Copy, Users } from 'lucide-react';
 import { soundEngine } from '../../engine/sound';
+import { showToast } from '../../engine/toast';
 
 export interface DouyinFollowBannerProps {
   compact?: boolean;
@@ -22,6 +23,11 @@ export const DouyinFollowBanner: React.FC<DouyinFollowBannerProps> = ({
     navigator.clipboard?.writeText(val).catch(() => {});
     soundEngine.playClick();
     setCopiedKey(key);
+    showToast(
+      key === 'id'
+        ? `已复制抖音号 ${DOUYIN_ID}，打开抖音搜索即可关注`
+        : `已复制昵称「${DOUYIN_NAME}」`,
+    );
     window.setTimeout(() => setCopiedKey(null), 2200);
   };
 

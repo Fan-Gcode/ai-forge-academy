@@ -20,8 +20,9 @@ export function matchBrandKey(text: string): string | undefined {
     ['pixpin', /pixpin|截图贴图/],
     ['tingwu', /tingwu|通义听悟|听悟/],
     ['grok', /\bgrok\b|xai/],
-    ['openai', /openai|chatgpt|\bgpt\b|sora|codex/],
-    ['claude', /claude|anthropic/],
+    ['antigravity', /antigravity|\bneon\b|\bcarbon\b|\bhydrogen\b|orchestrator/],
+    ['openai', /openai|chatgpt|\bgpt\b|sora|codex|\bastra\b|\bsol\b|\bterra\b|\bluna\b/],
+    ['claude', /claude|anthropic|\bopus\b|\bsonnet\b|\bhaiku\b|\bfable\b/],
     ['gemini', /gemini|veo|imagen|google\s*ai/],
     ['deepseek', /deepseek|深度求索/],
     ['qwen', /qwen|通义千问|千问/],
@@ -229,6 +230,25 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ brand, size = 28, classNam
             <line x1="22.8" y1="9.2" x2="9.2" y2="22.8" />
           </g>
           <circle cx="16" cy="16" r="2.6" fill="#D97757" />
+        </svg>
+      );
+
+    case 'antigravity':
+      return (
+        <svg {...baseProps}>
+          <defs>
+            <linearGradient id={`${uid}-ag`} x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#4285F4" />
+              <stop offset="48%" stopColor="#8B5CF6" />
+              <stop offset="100%" stopColor="#EC4899" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="#0F172A" stroke="#334155" strokeWidth="1" />
+          <path
+            d="M16 6.2 L24.8 23.5 H20.4 L18.5 19.4 H13.5 L11.6 23.5 H7.2 L16 6.2 Z M16 11.9 L14.4 16.2 H17.6 L16 11.9 Z"
+            fill={`url(#${uid}-ag)`}
+          />
+          <circle cx="23.2" cy="8.8" r="2" fill="#38BDF8" />
         </svg>
       );
 

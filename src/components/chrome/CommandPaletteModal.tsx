@@ -118,7 +118,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             className="cmdk-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜遍 9 门课 236 页：如 MCP、Remotion、ESP32、Suno、PixPin、隔空弹奏..."
+            placeholder="搜索全部课件：如 Astra、Claude Opus、Neon、Grok 4.7、MCP、Suno、ESP32..."
           />
           <button
             type="button"
@@ -136,7 +136,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               [
                 { id: 'all', label: `全部 (${index.length})` },
                 { id: 'labs', label: '交互实验室', icon: <FlaskConical size={12} /> },
-                { id: 'prompts', label: '含提示词/代码', icon: <Sparkles size={12} /> },
+                { id: 'prompts', label: '含可复制指令', icon: <Sparkles size={12} /> },
                 {
                   id: 'bookmarks',
                   label: `我的收藏 (${bookmarks.length})`,
@@ -163,7 +163,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             title="一键导出全站 9 门课所有 Prompt 与命令为 Markdown 文档"
           >
             <Download size={13} />
-            <span>{exported ? '已导出速查手册 (.md)' : '导出全站 Prompt 手册'}</span>
+            <span>{exported ? '已导出速查册 (.md)' : '导出实战指令册'}</span>
           </button>
         </div>
 

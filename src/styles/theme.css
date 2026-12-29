@@ -1,17 +1,17 @@
-/* 极简暗墨 / 暖宣纸设计系统变量 */
+/* 温和护眼暗墨 / 暖宣纸设计系统变量（降低强眩光对比，长时间阅读更舒适） */
 :root {
-  --bg: #0b0b0b;
-  --bg-elev: #121210;
-  --panel: #151412;
-  --panel-2: #1c1a17;
-  --paper: #f4f1e9;
-  --paper-soft: #ded9cc;
-  --mute: #9e9b91;
-  --faint: rgba(244, 241, 233, 0.12);
-  --line: rgba(244, 241, 233, 0.11);
-  --line-strong: rgba(255, 194, 0, 0.34);
+  --bg: #0f0f0e;
+  --bg-elev: #151412;
+  --panel: #191816;
+  --panel-2: #22201c;
+  --paper: #f3f0e7;
+  --paper-soft: #e0dbce;
+  --mute: #a39f95;
+  --faint: rgba(244, 241, 233, 0.1);
+  --line: rgba(244, 241, 233, 0.09);
+  --line-strong: rgba(255, 194, 0, 0.3);
   --gold: #ffc200;
-  --gold-soft: rgba(255, 194, 0, 0.14);
+  --gold-soft: rgba(255, 194, 0, 0.13);
   --zhu: #cf4a3c;
   --zhu-soft: rgba(207, 74, 60, 0.16);
   --jade: #38c98a;
@@ -145,6 +145,20 @@ input {
 
 button {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 全局人性化触感回馈：按压轻弹缩放 + 键盘清晰焦点环 */
+button:active:not(:disabled),
+[role="button"]:active {
+  transform: scale(0.975);
+}
+
+button:focus-visible,
+[role="button"]:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 ::selection {

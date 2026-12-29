@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, Search } from 'lucide-react';
 import type { CourseDefinition } from '../../engine/types';
 import { downloadPromptHandbook } from '../../engine/promptExporter';
+import { showToast } from '../../engine/toast';
 import { DouyinFollowBanner } from './DouyinFollowBanner';
 
 export interface CatalogHubProps {
@@ -29,6 +30,7 @@ export const CatalogHub: React.FC<CatalogHubProps> = ({
   const handleExport = () => {
     downloadPromptHandbook(courses);
     setExported(true);
+    showToast('已导出全站实战指令速查册 (.md)');
     window.setTimeout(() => setExported(false), 2000);
   };
 
@@ -42,7 +44,7 @@ export const CatalogHub: React.FC<CatalogHubProps> = ({
             </div>
             <h1 className="catalog-title">AI搭子展帆</h1>
             <p className="catalog-subtitle">
-              零基础也能听懂、直接上手玩的 9 阶 AI 全链路实战互动课件——从效率工作台、编程与 MCP、音乐与 MV、AI 视频、剪辑切片自动化，一路打通到自造 Agent 与智能硬件。
+              面向零基础新手的 9 阶 AI 实战互动指南——不用背代码、不搞过时套路，从日常效率装备、四大厂商最新模型选型与 MCP 连接，一路轻松玩到音乐、视频、剪辑自动化与桌面硬件。
             </p>
             <div className="hub-quick-actions">
               <button
@@ -52,8 +54,8 @@ export const CatalogHub: React.FC<CatalogHubProps> = ({
               >
                 <Search size={14} />
                 <span>
-                  全站快搜 {totalPages} 页
-                  {bookmarkCount > 0 ? ` · ${bookmarkCount} 收藏` : ''}（⌘K）
+                  快速搜索 {totalPages} 页内容
+                  {bookmarkCount > 0 ? ` · ${bookmarkCount} 收藏` : ''}
                 </span>
               </button>
               <button
@@ -64,8 +66,8 @@ export const CatalogHub: React.FC<CatalogHubProps> = ({
                 <Download size={14} />
                 <span>
                   {exported
-                    ? '已下载全站 Prompt 手册 (.md)'
-                    : '免费导出全站 Prompt 速查手册 (.md)'}
+                    ? '已下载实战指令速查册 (.md)'
+                    : '下载全站实战指令速查册 (.md)'}
                 </span>
               </button>
             </div>

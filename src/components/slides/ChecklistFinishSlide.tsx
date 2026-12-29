@@ -148,7 +148,9 @@ export const ChecklistFinishSlide: React.FC<ChecklistFinishSlideProps> = ({
                       opacity: isDone ? 0.78 : 1,
                     }}
                   >
-                    <span>{item.title}</span>
+                    <span>
+                      <RichText text={item.title} />
+                    </span>
                     {item.category && (
                       <span
                         style={{

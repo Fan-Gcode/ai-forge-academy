@@ -52,7 +52,9 @@ export const CardGridSlide: React.FC<CardGridSlideProps> = ({ data }) => {
                 </span>
               )}
             </div>
-            <h3 className="ed-card-title">{card.title}</h3>
+            <h3 className="ed-card-title">
+              <RichText text={card.title} />
+            </h3>
             <p className="ed-card-body">
               <RichText text={card.body} />
             </p>

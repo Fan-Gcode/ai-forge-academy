@@ -7,6 +7,7 @@ import type {
   ScreenshotAnnotation,
 } from '../../engine/types';
 import { soundEngine } from '../../engine/sound';
+import { showToast } from '../../engine/toast';
 import { AnimatedChars } from '../chrome/AnimatedChars';
 import { RichText } from '../chrome/RichText';
 import { BrandLogo } from '../visuals/BrandLogo';
@@ -104,35 +105,33 @@ const MOCKUP_PRESETS: Record<MockupKind, MockupPreset> = {
     ],
   },
   'folder-tree': {
-    windowTitle: 'AI 项目标准目录树 · Workspace',
-    subtitle: '让 Agent 瞬间看懂你的项目结构',
+    windowTitle: '清爽任务素材夹 · 一件事一个文件夹',
+    subtitle: '把参考图与原文件放一起，AI 一眼看懂来龙去脉',
     zones: [
-      { title: '00_Inbox/ — 原始素材与语音备忘录', meta: '一切灵感先丢进收件箱，不打断思考心流', badge: '素材入口' },
-      { title: '01_Context/ — 背景资料、风格规范与人设卡', meta: '存放 CLAUDE.md / AGENTS.md 供 AI 每次自动读取', badge: '记忆中枢' },
-      { title: '02_Skills/ — 可复用工作流指令模板', meta: '把跑通的 SOP 封装为标准技能文件', badge: '技能沉淀' },
-      { title: '03_Output/ — 按日期归档的成品交付物', meta: '文案、分镜、音频、代码清晰留痕可追溯', badge: '成品归档' },
+      { title: '原图与原始文档 — 商品图、表格、录音稿', meta: '把真实材料直接放进来，告别让 AI 凭空瞎猜', badge: '真实材料' },
+      { title: '视觉参考图 — 1~2 张你喜欢的排版配色截图', meta: '一张好参考图顶得上 500 字形容词', badge: '审美锚点' },
+      { title: '专属 Skill 偏好卡 — 存好的口味与红线说明', meta: '调满意一次存成 SKILL.md，下次自动沿用同款水准', badge: '长期复用' },
+      { title: '交付成品区 — AI 生成的海报、网页与整理稿', meta: '初稿与定稿清晰分开，随时对比挑选', badge: '成品交付' },
     ],
-    footerCode: 'workspace/\n├─ 01_Context/AGENTS.md\n├─ 02_Skills/article-writer/SKILL.md\n└─ 03_Output/2026-drafts/',
   },
   'skill-file': {
-    windowTitle: 'SKILL.md · 智能体技能规范编辑器',
-    subtitle: '用自然语言编写可复用的 Agent 标准操作手册',
+    windowTitle: '专属 Skill 技能卡 · 给 AI 的口味备忘录',
+    subtitle: '不用每次重头交代，让 AI 自动把满意标准存起来长期复用',
     zones: [
-      { title: 'Frontmatter 元信息：name 与 description', meta: '明确声明何时自动触发该技能，避免误调用', badge: '触发条件' },
-      { title: '执行步骤清单（Step 1 → Step N）', meta: '把隐性经验拆解为确定性的输入与输出阶段', badge: '标准流程' },
-      { title: '质量红线与禁用清单（Guardrails）', meta: '杜绝 AI 编造数据、跑题或格式错乱', badge: '护栏约束' },
-      { title: '附带 references/ 示例样本与模板', meta: 'Few-Shot 标杆样例让输出风格一次达标', badge: '标杆参考' },
+      { title: '技能名称与用途：什么时候自动用这张卡', meta: '例：每次做新品竖版海报或写每周复盘时自动启用', badge: '自动识别' },
+      { title: '你喜欢的风格标准（留白 / 配色 / 语气）', meta: '例：保留 35% 以上干净留白，暖米白底配深墨字', badge: '偏好标准' },
+      { title: '绝对不要踩的雷区（避坑红线）', meta: '例：严禁廉价发光字、严禁假大空套话、不超过 2 种主色', badge: '避坑红线' },
+      { title: '一句话让 AI 自动归纳保存，无需手写格式', meta: '定稿后直接吩咐 Agent“把刚才的标准存成 Skill”即可', badge: '零门槛沉淀' },
     ],
-    footerCode: '---\nname: weekly-brief\ndescription: 生成周报与行动清单\n---\n# 执行规范\n1. 先读取本周日志...',
   },
   'mcp-bridge': {
-    windowTitle: 'MCP 协议桥接控制台 · Model Context Protocol',
-    subtitle: 'AI 大脑的统一 USB-C 外部工具接口',
+    windowTitle: '插件与 MCP 商店面板 · 图形化一键连接',
+    subtitle: '像手机装小程序一样点选开启，告别手改复杂配置文件',
     zones: [
-      { title: 'Host 客户端（Claude / Cursor / Antigravity）', meta: '负责理解用户意图并决定何时调度外部工具', badge: '大脑宿主' },
-      { title: 'MCP Server 清单配置（mcp_config.json）', meta: '声明本地文件系统、浏览器、数据库、Figma 等能力', badge: '协议配置' },
-      { title: '工具调用与权限确认握手', meta: '安全沙箱内精准传参，写操作需用户授权放行', badge: '安全握手' },
-      { title: '结构化结果回流模型上下文', meta: '查完真实数据直接生成图表或完成代码修改', badge: '闭环执行' },
+      { title: '① 打开桌面工作台左侧「插件 / MCP 服务器」', meta: 'Antigravity、Claude 桌面端均内置可视化插件目录', badge: '图形入口' },
+      { title: '② 搜索常用工具点击「+ 添加」并弹窗登录授权', meta: '支持滴滴出行、Notion、Figma、Canva、地图与本地文档', badge: '点选即装' },
+      { title: '③ 查价与读资料自动秒办，下单外发弹窗等你确认', meta: '内置人工确认安全锁，护住钱包与重要账号操作', badge: '安全护栏' },
+      { title: '④ 回到聊天框直接说中文，AI 自动跨软件办妥', meta: '无需记任何特殊代码口令，说人话就能联动执行', badge: '自然调用' },
     ],
   },
   'suno-simple': {
@@ -167,8 +166,8 @@ const MOCKUP_PRESETS: Record<MockupKind, MockupPreset> = {
     ],
   },
   'video-prompt': {
-    windowTitle: 'AI 视频提示词工程 · 五要素结构面板',
-    subtitle: '主体 + 动作 + 场景光影 + 镜头运动 + 画质风格',
+    windowTitle: '导演讲戏五要素 · AI 视频画面拆解台',
+    subtitle: '拍谁 + 怎么动 + 在哪儿 + 怎么运镜 + 什么光影',
     zones: [
       { title: '① 主体与姿态：清晰描写外观与唯一焦点', meta: '“身着黑色风衣的年轻女性，站在霓虹雨巷中央”', badge: '主体锚定' },
       { title: '② 物理动作：具体可执行的连续动态', meta: '“缓缓撑开透明雨伞并抬头望向空中，雨珠顺伞沿滑落”', badge: '动作物理' },
@@ -218,8 +217,8 @@ const MOCKUP_PRESETS: Record<MockupKind, MockupPreset> = {
     ],
   },
   'vibe-code-ide': {
-    windowTitle: 'Vibe Coding IDE · 对话式全栈开发台',
-    subtitle: '自然语言需求 → 架构规划 → 实时预览 → 一键上线',
+    windowTitle: '桌面 AI 工作台 · 模型切换与实时预览台',
+    subtitle: '说中文需求 → 选对模型与思考档位 → 实时看预览 → 一键分享',
     zones: [
       { title: '用「目标 + 场景 + 视觉风格」写清首条需求', meta: '附带参考截图或草图，避免空泛描述', badge: '需求蓝图' },
       { title: '先让 AI 输出分步计划，确认后再动代码', meta: '把大功能拆成 3 个可验证的小里程碑', badge: '先谋后动' },
@@ -410,6 +409,7 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
     }
     soundEngine.playClick();
     setCopiedIdx(idx);
+    showToast('已复制到剪贴板，可直接粘贴使用');
     window.setTimeout(() => setCopiedIdx(null), 1600);
   };
 
@@ -461,7 +461,9 @@ export const GuidedWalkthroughSlide: React.FC<GuidedWalkthroughSlideProps> = ({
               >
                 <div className="walk-step-head">
                   <span className="walk-step-num">{idx + 1}</span>
-                  <span>{step.title}</span>
+                  <span>
+                    <RichText text={step.title} />
+                  </span>
                 </div>
 
                 {isActive && (
