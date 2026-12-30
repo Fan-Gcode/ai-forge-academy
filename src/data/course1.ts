@@ -1269,7 +1269,7 @@ export const course1: CourseDefinition = {
       eyebrow: '跟上时代的简洁用法 · 不用编角色咒语',
       headline: '不用写“你是资深大师”，说清这 3 件事早报就稳稳准',
       accentWord: '说清这 3 件事',
-      subtitle: '面对 Grok 4.7 这样自带实时搜索的新一代模型，根本不用套旧式角色扮演八股文，直接把「时间范围、筛选红线、排版样板」交代清楚最高效：',
+      subtitle: '启用 Grok 的搜索能力后，交代清楚时间范围、筛选条件和排版样板，并打开来源核对日期与原文。',
       brandKey: 'grok',
       rightQuote: '把下面这段清爽指令存进微信输入法常用语里，以后在 Grok 新建任何领域的定时追踪都能 10 秒搞定。',
       features: [

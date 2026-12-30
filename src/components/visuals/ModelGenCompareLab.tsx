@@ -84,19 +84,19 @@ function drawFallbackPoster(ctx: CanvasRenderingContext2D) {
 
 const COMPARE_ROWS = [
   {
-    dim: '绘制方式',
-    ar: '像写文章打字一样，从左上角到右下角逐块“接龙”预测像素块',
-    diff: '像暗房冲印照片一样，全画布先铺满雪花噪点，再全局同步变清晰',
+    dim: '原理',
+    ar: '把图像表示为有顺序的单元，根据已有单元预测下一个。',
+    diff: '从带噪的表示出发，通过多次更新得到更清晰的图像。',
   },
   {
-    dim: '核心优势',
-    ar: '理解复杂文字指令极强，海报里的中英文排版、多轮局部改图最听话',
-    diff: '整体构图、光影连贯与艺术质感拉满，出图速度与审美上限极高',
+    dim: '观察画布',
+    ar: '左图用逐行亮起的网格演示顺序。真实模型的表示和顺序可以不同。',
+    diff: '右图用噪点逐渐淡出演示去噪。真实模型也可能在潜空间处理。',
   },
   {
-    dim: '新手选型',
-    ar: '需要画面带精准文字、做电商改字或边聊边改图 → 选 GPT 图像',
-    diff: '做电影感海报、写实人像、艺术插画与概念大片 → 选 Flux / 即梦 / MJ',
+    dim: '试用产品',
+    ar: '用同一个提示生成，再检查构图和文字。',
+    diff: '上传同一张图试改同一位置，再检查其他元素是否被改动。',
   },
 ];
 
@@ -384,12 +384,12 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
         <section className="vlt-gen-card">
           <div className="vlt-gen-card-top">
             <div>
-              <div className="vlt-gen-kicker">路线 A · 逐块接龙</div>
+              <div className="vlt-gen-kicker">路线 A · 按序预测</div>
               <h3 className="vlt-gen-title">自回归模型（Autoregressive）</h3>
-              <p className="vlt-gen-sub">代表：GPT 图像（GPT-4o / Image-1）</p>
+              <p className="vlt-gen-sub">示意：根据已有单元预测下一个单元</p>
             </div>
             <span className="vlt-badge vlt-badge-gold">
-              <Type size={12} /> 精准听话 · 文字强
+              <Type size={12} /> 按序预测
             </span>
           </div>
 
@@ -402,10 +402,10 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
             />
             <div className="vlt-canvas-hud">
               <span className="vlt-hud-pill">
-                视觉 Token：{completedTokens} / {TOTAL_TOKENS}
+                示意网格：{completedTokens} / {TOTAL_TOKENS}
               </span>
               <span className="vlt-hud-pill is-accent">
-                {progress >= 100 ? '全图拼接完成' : '从左到右逐行扫描中'}
+                {progress >= 100 ? '示意完成' : '逐行呈现示意'}
               </span>
             </div>
           </div>
@@ -415,12 +415,12 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
         <section className="vlt-gen-card">
           <div className="vlt-gen-card-top">
             <div>
-              <div className="vlt-gen-kicker">路线 B · 全局去噪</div>
+              <div className="vlt-gen-kicker">路线 B · 逐步去噪</div>
               <h3 className="vlt-gen-title">扩散模型（Diffusion）</h3>
-              <p className="vlt-gen-sub">代表：Flux / 即梦 / Midjourney</p>
+              <p className="vlt-gen-sub">示意：从噪声表示逐渐得到图像</p>
             </div>
             <span className="vlt-badge vlt-badge-cyan">
-              <Layers size={12} /> 全局构图稳 · 质感强
+              <Layers size={12} /> 逐步去噪
             </span>
           </div>
 
@@ -433,10 +433,10 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
             />
             <div className="vlt-canvas-hud">
               <span className="vlt-hud-pill">
-                去噪步数：Step {progress <= 0 ? 0 : currentStep} / {TOTAL_STEPS}
+                示意步数： {progress <= 0 ? 0 : currentStep} / {TOTAL_STEPS}
               </span>
               <span className="vlt-hud-pill is-cyan">
-                当前噪点浓度：{noiseLevelPct}%
+                示意噪量：{noiseLevelPct}%
               </span>
             </div>
           </div>
@@ -462,7 +462,7 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
 
         <div className="vlt-scrubber-wrap">
           <div className="vlt-scrubber-labels">
-            <span>生成进度时间轴</span>
+            <span>示意进度</span>
             <span className="vlt-mono-gold">{Math.round(progress)}%</span>
           </div>
           <input
@@ -476,13 +476,13 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
               setProgress(Number(e.target.value));
             }}
             className="vlt-range"
-            aria-label="调整图像生成对比进度"
+            aria-label="调整生图原理示意进度"
           />
           <div className="vlt-milestone-row">
             {[
-              { label: '0% 起步', val: 0 },
-              { label: '30% 雏形', val: 30 },
-              { label: '70% 精修', val: 70 },
+              { label: '0% 起点', val: 0 },
+              { label: '30% 中间态', val: 30 },
+              { label: '70% 中间态', val: 70 },
               { label: '100% 成图', val: 100 },
             ].map((m) => (
               <button
@@ -505,15 +505,15 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
       <div className="vlt-takeaway-card">
         <div className="vlt-takeaway-head">
           <Sparkles size={14} />
-          <span>3 行看懂两大生图路线差异</span>
+          <span>原理、现象与产品实测</span>
         </div>
         <div className="vlt-takeaway-table-wrap">
           <table className="vlt-takeaway-table">
             <thead>
               <tr>
                 <th>对比维度</th>
-                <th>自回归（GPT 图像）</th>
-                <th>扩散模型（Flux / 即梦 / MJ）</th>
+                <th>自回归</th>
+                <th>扩散</th>
               </tr>
             </thead>
             <tbody>

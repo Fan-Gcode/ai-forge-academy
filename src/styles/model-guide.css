@@ -350,3 +350,13 @@ html[data-edition="mobile"] .model-guide .cmp-table { min-width: 0; }
 .mcp-receipt button { margin: 10px 0; }
 .mcp-receipt pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; margin: 8px 0 0; }
 .mcp-receipt a { color: var(--gold); text-decoration: underline; }
+
+.effort-demo > .practice-route { margin-bottom: 10px; }
+.slide-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.slide-source-links a { color: var(--gold); text-underline-offset: 3px; }

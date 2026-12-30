@@ -152,16 +152,16 @@ const codexModelSteps: PracticeStep[] = [
 
 const antigravityModelSteps: PracticeStep[] = [
   {
-    ...step('选择模型', 'Antigravity → Chat → 输入区的模型菜单', '点模型菜单，选择 Gemini Carbon 或 Gemini Neon。日常整理可从 Carbon 开始，多条件判断可用 Neon。', '输入区显示选中的 Gemini 模型和可用思考强度。', '账号没有 Neon 时，可用 Carbon 或当前账号显示的模型继续练习。'),
+    ...step('选择模型', 'Antigravity → Chat → 输入区的模型菜单', '点模型菜单，选择 Gemini Carbon 或 Gemini Neon。日常整理和编码先试 Neon，复杂推理和结果复核优先考虑 Carbon。', '输入区显示选中的 Gemini 模型和可用思考强度。', '没看到 Neon 或 Carbon 时可以用 Helium 或 Hydrogen 练习。直接核对菜单可选模型和该模型支持的档位。'),
     image: { src: 'assets/official/antigravity-models.webp', alt: 'Antigravity 官方说明 · 模型与思考档位菜单', mark: [38.3, 65.6, 23.5, 29.5] },
     extraImage: { src: 'assets/official/antigravity-cli-models.webp', alt: '实测 agy models · Neon 和 Carbon 对应的档位与模型名' },
   },
   {
-    ...step('调思考强度', 'Antigravity → 固定 Neon → 选择思考档', '固定 Gemini Neon 后，在模型菜单选择思考强度。下方可以切换档位看实测摘要，并复制对应的 agy 命令。', '在自己的菜单里选一个可用档位，保持模型不变，比较两次结果。', '不同模型有各自的思考档位。先读菜单再操作。'),
+    ...step('调思考强度', 'Antigravity → 固定模型 → 选择思考档', 'Neon 和 Carbon 分别核对档位。Neon 可选 Low、Medium、High、Extra，Carbon 可选 Low、Medium、High。用同一题比较不同档位，或复制对应的 agy 命令。', '在自己的菜单里选一个可用档位，保持模型不变，比较两次结果。', '不同模型有各自的思考档位。先读菜单再操作。'),
     effort: true,
   },
   {
-    ...step('选择协作模式', 'Antigravity → 模型菜单 → Orchestrator', '大任务有规划、实施、验收等环节时，可选账号支持的 Orchestrator 预设。规划模型拆任务并核对结果，执行模型完成具体步骤。改一句文案时继续用普通模型。', '能指出要由规划模型检查什么、执行模型交付什么。', '看不到 Orchestrator 时，用当前模型列清单，逐项执行和检查。'),
+    ...step('选择协作模式', 'Antigravity → 模型菜单 → Orchestrator', '大任务有规划、实施、验收等环节时，可选账号支持的 Orchestrator 预设。所选规划模型拆任务和核对结果，执行模型完成具体步骤。查看预设实际使用的规划模型与执行方式。改一句文案时继续用普通模型。', '能指出要由规划模型检查什么、执行模型交付什么。', '看不到 Orchestrator 时，用当前模型列清单，逐项执行和检查。'),
     visual: visual('操作示意', '网页上线前检查', [
       ['规划', '列出布局、表单和手机兼容检查'], ['执行', '按清单逐项检查'], ['验收', '汇总复现步骤和证据'],
     ]),

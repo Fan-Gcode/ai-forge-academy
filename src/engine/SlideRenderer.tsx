@@ -209,6 +209,11 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
             )}
           </PracticeSlide>
         ) : renderContent()}
+        {slide.sources && (
+          <nav className="slide-source-links" aria-label="资料来源">
+            {slide.sources.map(({ label, url }) => <a key={url} href={url} target="_blank" rel="noreferrer">{label} ↗</a>)}
+          </nav>
+        )}
       </Suspense>
     </div>
   );

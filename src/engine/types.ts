@@ -53,6 +53,7 @@ export interface BaseSlide {
   accentWord?: string;
   subtitle?: string;
   tipBar?: string;
+  sources?: { label: string; url: string }[];
   deepTransition?: boolean;
 }
 

@@ -17,7 +17,12 @@ function loadTrials(client: ModelClient): TrialPair {
   const defaults: TrialPair = [empty(models[0]), empty(models[1])];
   try {
     const saved = window.localStorage.getItem(`ai-forge-model-trials-${client}`);
-    return saved ? JSON.parse(saved) as TrialPair : defaults;
+    if (!saved) return defaults;
+    const records = JSON.parse(saved) as TrialPair;
+    if (client === 'Antigravity' && records[0]?.model === models[1] && records[1]?.model === models[0]) {
+      return [records[1], records[0]];
+    }
+    return records;
   } catch {
     return defaults;
   }
