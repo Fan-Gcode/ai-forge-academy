@@ -1,5 +1,6 @@
 import React from 'react';
 import { EffortDemo } from './EffortDemo';
+import { ModelComparison } from './ModelComparison';
 import type { Practice } from '../../data/practice';
 import type { SlideData } from '../../engine/types';
 import { showToast } from '../../engine/toast';
@@ -39,9 +40,11 @@ interface PracticeSlideProps {
 
 export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSelectStep, children }: PracticeSlideProps) {
   const route = practice.routes?.find((option) => option.label === selectedRoute) ?? practice.routes?.[0];
-  const step = (stepIndex === 0 ? route?.firstStep : undefined) ?? practice.steps[stepIndex] ?? practice.steps[0];
+  const steps = route?.steps ?? practice.steps;
+  const step = steps[stepIndex] ?? steps[0];
+  const client = route?.label === 'Antigravity' ? 'Antigravity' : 'Codex';
   const source = route?.source ?? practice.source;
-  const copyText = step.copy;
+  const copyText = step.modelComparison ? undefined : step.copy;
   const landmarks = step.path.split(' → ');
 
   async function copyExample() {
@@ -65,13 +68,13 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
         <div className="practice-route" role="group" aria-label="选择跟练客户端">
           {practice.routes.map((option) => (
             <button key={option.label} type="button" aria-pressed={option === route}
-              onClick={() => onSelectStep(0, option.label)}>{option.label}</button>
+              onClick={() => onSelectStep(stepIndex, option.label)}>{option.label}</button>
           ))}
         </div>
       )}
 
       <div className="practice-steps" role="group" aria-label="跟做步骤">
-        {practice.steps.map(({ label }, index) => (
+        {steps.map(({ label }, index) => (
           <button type="button" key={index} aria-current={index === stepIndex ? 'step' : undefined}
             onClick={() => onSelectStep(index)}>
             <span>{index + 1}</span> {label}
@@ -79,7 +82,8 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
         ))}
       </div>
 
-      {step.effort && <EffortDemo />}
+      {step.effort && <EffortDemo key={client} client={client} />}
+      {step.modelComparison && <ModelComparison key={client} client={client} />}
       <div className="practice-work" aria-live="polite">
         <div className="practice-action">
           <h3>{step.label}</h3>
@@ -105,7 +109,13 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
               <li key={index} data-target={index === landmarks.length - 1 || undefined}>{landmark}</li>
             ))}
           </ol>
-          {step.image && <PracticeImage key={step.image.src} image={step.image} />}
+          {step.image && (
+            <div className={step.before ? 'practice-image-pair' : undefined}>
+              {step.before && <PracticeImage key={step.before.src} image={step.before} />}
+              <PracticeImage key={step.image.src} image={step.image} />
+            </div>
+          )}
+          {step.extraImage && <PracticeImage key={step.extraImage.src} image={step.extraImage} />}
           {step.visual && (
             <div className="practice-visual" aria-label={step.visual.kind}>
               <div className="practice-visual-heading"><strong>{step.visual.title}</strong><small>{step.visual.kind}</small></div>

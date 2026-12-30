@@ -3,6 +3,7 @@ import type { ChecklistFinishSlideData } from '../../engine/types';
 import { soundEngine } from '../../engine/sound';
 import { AnimatedChars } from '../chrome/AnimatedChars';
 import { DouyinFollowBanner } from '../chrome/DouyinFollowBanner';
+import { ModelComparison } from './ModelComparison';
 import { RichText } from '../chrome/RichText';
 
 export interface ChecklistFinishSlideProps {
@@ -81,6 +82,8 @@ export const ChecklistFinishSlide: React.FC<ChecklistFinishSlideProps> = ({
           </p>
         )}
       </header>
+
+      {data.id === 'c2-26' && <ModelComparison />}
 
       <div
         style={{

@@ -35,9 +35,7 @@ const LAB_TEMPLATES = new Set([
 ]);
 
 function practiceSteps(practice: Practice) {
-  return practice.routes
-    ? [...practice.routes.map((route) => route.firstStep), ...practice.steps.slice(1)]
-    : practice.steps;
+  return practice.routes ? [...new Set(practice.routes.flatMap((route) => route.steps))] : practice.steps;
 }
 
 /** 提取单页内可供检索的纯文本与 Prompt 标记 */

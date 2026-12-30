@@ -1,3 +1,4 @@
+import { modelTest } from './modelPractice';
 import type { PracticeImageData } from '../components/slides/PracticeImage';
 import type { ClipChoice } from '../components/slides/PracticeAudio';
 
@@ -9,6 +10,9 @@ interface PracticeStep {
   recover?: string;
   copy?: string;
   image?: PracticeImageData;
+  before?: PracticeImageData;
+  extraImage?: PracticeImageData;
+  modelComparison?: boolean;
   visual?: { title: string; rows: { label: string; value: string; focus?: boolean }[]; kind: '操作示意' | '结果样例' | '实际请求记录'; wave?: 'selection' | 'comparison' };
   clip?: ClipChoice;
   cue?: number;
@@ -19,7 +23,7 @@ export interface Practice {
   title?: string;
   scenario: string;
   steps: PracticeStep[];
-  routes?: { label: string; firstStep: PracticeStep; source: string }[];
+  routes?: { label: string; steps: PracticeStep[]; source: string }[];
   source?: string;
   sourceLabel?: string;
   audio?: string;
@@ -50,7 +54,6 @@ const sunoSimple = 'https://help.suno.com/en/articles/3726657';
 const immersiveInput = 'https://immersivetranslate.com/docs/input/';
 const antigravityDocs = 'https://antigravity.google/docs';
 
-export const modelTest = '采购 100 件。甲每件 90 元，运费 600 元，5 天到货。乙每件 95 元，免运费，7 天到货。丙每件 92 元，运费待定，4 天到货。预算 1 万元，必须 5 天内到货。列出各家总价与交期，推荐一项并指出还要确认什么。';
 const brief = file('下载练习项目说明', '海报练习.md');
 const storyboard = file('下载六镜分镜表', '六镜分镜.csv');
 const clips = file('下载已填切片表', '切片练习.csv');
@@ -121,6 +124,49 @@ const remotionPractice: Practice = {
       image: { src: 'practice/remotion-studio.webp', alt: '示例工程实拍：时间线右上方的 Render 按钮', mark: [91.4, 71.1, 7.1, 4] } },
   ],
 };
+
+const compareModels = {
+  ...step('同题对比', '两个新对话 → 各选一款模型 → 发送同一道题', '复制同一份报价题，分别用日常模型与旗舰模型跑一遍。都用各自的默认档，记录从发送到完整答复的秒数。', '两款模型各有一份答复、用时和 3 分制成绩。', '可直接填写自己客户端中实际可选的模型名。', modelTest),
+  modelComparison: true,
+};
+
+const codexModelSteps: PracticeStep[] = [
+  {
+    ...step('选择模型', 'Codex → 新建线程 → 输入框下方的模型控件', '点第一张图标出的控件。如果显示性能滑块，打开 Advanced 高级选项，先固定一个模型。日常任务可从 GPT-6.2 Sol 开始，跨文件排错可试 GPT-6.3 Astra。', '模型标签保持为你选的型号，滑块显示它支持的档位。', '桌面控件随版本变化。第二张是 OpenAI 的 Codex IDE 官方预览，标出性能滑块下的 Advanced。CLI 里也能输入 /model 固定型号。'),
+    image: { src: 'assets/official/codex-desktop.webp', alt: 'OpenAI 桌面端官方示例 · 输入框底部的模型控件', mark: [45, 92, 12, 5.5] },
+    extraImage: { src: 'assets/official/codex-advanced.webp', alt: 'OpenAI 官方 Codex IDE 预览 · 展开后点 Advanced', mark: [7, 64, 39, 18] },
+  },
+  {
+    ...step('调思考强度', '模型控件 → 固定 Astra → 调整强度', '报价题保持不变。拖动滑块，核对每份示例答复正确计算了哪些条件。再用你当前账号能看到的档位跑同一道题。', '能区分客户端档位与 API 参数，并在同一模型下比较回答质量。'),
+    effort: true,
+    image: { src: 'assets/official/codex-model-menu.webp', alt: '实测 Codex CLI · /model 打开的模型列表' },
+  },
+  {
+    ...step('选择协作模式', 'Codex → 模型菜单 → 支持的模式', '复杂排错先固定模型并调强度。当前模型支持 Ultra 时，可以把彼此独立的布局、表单、兼容性检查并行交给多个助手。Astra 的 Persistent 模式适合连续完成定位、修复、测试。', '能针对一次简单翻译、一次并行检查和一次多阶段排错各选合适的设置。', '当前客户端没显示该模式时，可把任务拆开逐项执行。'),
+    visual: visual('操作示意', '从任务形态选择', [
+      ['快速改字', '默认档，直接完成'], ['并行查三块', '支持 Ultra 的模型'], ['连续查错修复', 'Astra Persistent'],
+    ]),
+  },
+  compareModels,
+];
+
+const antigravityModelSteps: PracticeStep[] = [
+  {
+    ...step('选择模型', 'Antigravity → Chat → 输入区的模型菜单', '点模型菜单，选择 Gemini Carbon 或 Gemini Neon。日常整理可从 Carbon 开始，多条件判断可用 Neon。', '输入区显示选中的 Gemini 模型和可用思考强度。', '账号没有 Neon 时，可用 Carbon 或当前账号显示的模型继续练习。'),
+    image: { src: 'assets/official/antigravity-models.webp', alt: 'Antigravity 官方说明 · 模型与思考档位菜单', mark: [38.3, 65.6, 23.5, 29.5] },
+  },
+  {
+    ...step('调思考强度', 'Antigravity → 固定 Neon → 选择思考档', 'Gemini Neon 支持 Low、Medium、High、Extra。拖动下方滑块，用同一份报价观察示例回答漏掉哪些条件。', '在自己的菜单里选一个可用档位，保持模型不变，比较两次结果。', '不同模型有各自的思考档位。先读菜单再操作。'),
+    effort: true,
+  },
+  {
+    ...step('选择协作模式', 'Antigravity → 模型菜单 → Orchestrator', '大任务有规划、实施、验收等环节时，可选账号支持的 Orchestrator 预设。规划模型拆任务并核对结果，执行模型完成具体步骤。改一句文案时继续用普通模型。', '能指出要由规划模型检查什么、执行模型交付什么。', '看不到 Orchestrator 时，用当前模型列清单，逐项执行和检查。'),
+    visual: visual('操作示意', '网页上线前检查', [
+      ['规划', '列出布局、表单和手机兼容检查'], ['执行', '按清单逐项检查'], ['验收', '汇总复现步骤和证据'],
+    ]),
+  },
+  compareModels,
+];
 
 export const PRACTICES: Partial<Record<string, Practice>> = {
   'c1-05': {
@@ -221,24 +267,12 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
   },
   'c2-08': {
     title: '选模型，再调思考强度',
-    scenario: '先找模型菜单，再用报价练习调档和选模。',
+    scenario: '选择你的客户端，跟着截图操作，再用同一份报价练习调档和选模。',
     routes: [
-      { label: 'Codex', source: 'https://learn.chatgpt.com/zh-Hans/docs/models?surface=app',
-        firstStep: { ...step('选择模型', 'Codex → 新建线程 → 输入框下方的模型名', '点图中框出的模型名。日常先选 GPT-6.2 Sol。需要跨文件排错时，找 GPT-6.3 Astra。若显示性能滑块，展开高级选项。', '输入框下方显示已选模型及可用档位。', '不同账号和客户端的选项不同。没有 Astra 时，用当前可用模型完成练习。'),
-          image: { src: 'assets/official/codex-desktop.webp', alt: 'OpenAI 桌面应用官方示例，输入框右下方的模型与档位。点图放大。', mark: [45, 92, 12, 5.5] } } },
-      { label: 'Antigravity', source: antigravityDocs,
-        firstStep: { ...step('选择模型', 'Antigravity → Chat → 输入区的模型菜单', '点输入框附近的模型菜单，日常先试 Carbon，复杂项目可选 Neon。按你账号显示的选项选择推理强度。', '当前会话输入区显示刚选择的模型。'),
-          image: { src: 'assets/official/antigravity-models.webp', alt: 'Antigravity 官方说明里的模型菜单', mark: [38.3, 65.6, 23.5, 29.5] } } },
+      { label: 'Codex', source: 'https://learn.chatgpt.com/docs/models', steps: codexModelSteps },
+      { label: 'Antigravity', source: 'https://antigravity.google/docs/models/', steps: antigravityModelSteps },
     ],
-    steps: [
-      step('选择模型', '会话 → 模型选择器', '选择一个可用模型。', '输入区显示已选型号。'),
-      { ...step('调思考强度', '模型菜单 → 固定模型 → 调整强度', '拖动滑块，观察同一模型处理不同难度任务的变化。真实操作先用默认档，遇到漏算或漏条件时再加一档。', '能解释同款模型调档后要多检查哪些条件。'), effort: true },
-      { ...step('多助手分工', 'Codex → 模型菜单 → 可用模式', '在 Codex 中，Ultra 会让多个助手并行分工。适合分别检查网页排版、表单和移动端。GPT-6.3 Astra 的 Persistent 模式适合连续完成定位、修复和测试。', '能区分增加推理强度、并行分工和连续推进。', '看不到对应模式时，按步骤逐项执行。'),
-        visual: visual('操作示意', '同一个网页项目', [
-          ['调高强度', '追查一个难复现的故障'], ['Ultra', '分头查布局、表单和兼容性'], ['Persistent', '定位 → 修改 → 测试 → 复查'],
-        ]) },
-      step('对比结果', '同一客户端 → 两个新对话 → 同一题', '分别用日常模型和旗舰模型跑下面的题，先保持默认档。记录用时，按 P30 的三项标准评分。', '能说明哪款漏算了费用，或遗漏了交期。如果两款都满分，日常任务优先选更省时的一款。', '保持题目完全一致，避免上一轮结果影响对比。', modelTest),
-    ],
+    steps: codexModelSteps,
   },
   'c2-10': {
     scenario: '在 P02 的 AI练习 里新建「海报实验」子目录，确认 Agent 能读取练习材料。',
@@ -268,19 +302,28 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
       { ...step('初稿 v1', '海报实验 → 生图对话 → 保存 v1', '下载练习说明，先做初稿。看缩略图能否读清标题。', '画面比例 4:5，杯子偏右，左上有标题和副标题。', '没有照片时直接用文字生成。', '做一张 4:5 竖版咖啡海报。奶油白背景，陶瓷杯偏右下，左上写「周六手冲体验」，副标题是「上午 10 点 · 带走一杯」。先保留细字，作为初稿。'),
         image: { src: 'practice/coffee-v1.webp', alt: 'v1 · 初稿标题偏小' } },
       { ...step('改标题 v2', '上传 v1 → 编辑标题 → 保存 v2', '放大标题，回看初稿，检查杯子和副标题位置。', '标题更醒目，其他元素位置一致。', '图片编辑时只框选标题区域。', '只把左上方「周六手冲体验」放大加粗，保持原字、原位置。副标题、杯子和背景都保持原样。'),
-        image: { src: 'practice/coffee-v2.webp', alt: 'v2 · 标题放大加粗' } },
+        before: { src: 'practice/coffee-v1.webp', alt: '改前 · v1' },
+        image: { src: 'practice/coffee-v2.webp', alt: '改后 · v2 只改变主标题' } },
       { ...step('调色 v3', '上传 v2 → 调整色调 → 保存 v3', '最后调亮背景，保持文字和版式。', '背景更明亮，杯子和文字清楚，和 v2 的构图一致。', '若文字变形，用图片编辑器调亮度。', '只把照片亮度稍微提高，略微增加饱和度。保持两行文字、位置、杯子和画幅不变。'),
-        image: { src: 'practice/coffee-v3.webp', alt: 'v3 · 提亮后定稿' } },
+        before: { src: 'practice/coffee-v2.webp', alt: '改前 · v2' },
+        image: { src: 'practice/coffee-v3.webp', alt: '改后 · v3 只改变色调' } },
     ],
   },
   'c2-15': {
-    title: '把海报流程存成 Skill，再换主题',
-    scenario: '在海报实验项目内保存规则。新开对话，用茶饮检验能否复用。',
+    title: '保存海报 Skill，确认新会话能调用',
+    scenario: '在海报实验项目保存规则，再在同一项目新开对话。截图来自实测 Codex CLI，可用来核对项目路径和读取输出。',
+    source: 'https://learn.chatgpt.com/docs/build-skills',
     files: [brief, file('下载 SKILL.md 样例', 'SKILL.md'), file('下载茶饮成品', 'tea.webp')],
     steps: [
-      step('保存规则', '海报实验 → 项目会话 → 创建 Skill', '附上 v1、v2、v3 和练习说明。打开生成的文件，对照下载样例核对名称、输入和验收标准。', '项目内有 .agents/skills/drink-poster/SKILL.md，包含固定版式和可变内容。', '找不到文件时，检查实际项目路径和写入权限。', '根据这三版海报和练习说明，在当前项目创建 .agents/skills/drink-poster/SKILL.md。写清使用时机、主题输入、标题与色调两轮修改、验收标准。保存后告诉我文件路径。'),
-      { ...step('换主题复测', '同一项目 → 新会话 → 指定 Skill', '新开对话，点名调用刚才的 Skill。检查调用记录和生成结果。', '版式沿用咖啡海报，产品与两行文字更新为茶饮。', '如果没有识别到 Skill，重新打开项目并核对目录名和文件名。', '使用 drink-poster Skill，做一张「晚风茶饮」海报。副标题「下午 4 点 · 带走一杯」，右下换成冰茶。告诉我读取了哪份规则，完成后逐项核对。'),
-        image: { src: 'practice/tea.webp', alt: '换题成品 · 晚风茶饮' } },
+      {
+        ...step('保存并打开规则', '海报实验 → 项目会话 → 创建 Skill → 打开 SKILL.md', '附上 v1、v2、v3 和练习说明，复制下方指令。生成后打开返回的路径，核对文件顶部的 name 与 description。', '在项目内的 .agents/skills/drink-poster/SKILL.md 看到名称 drink-poster 和三版规则。', '看不到 .agents 时，macOS Finder 用 Command + Shift + . 显示隐藏目录。也可让 Codex 在编辑器里打开返回的文件。', '根据三版海报和练习说明，在当前项目创建 .agents/skills/drink-poster/SKILL.md。写清主题输入、三版步骤和验收标准。写完后打开文件并给我相对路径。'),
+        image: { src: 'practice/skill-file.webp', alt: '实测创建与文件核对 · 路径和 drink-poster 元信息', mark: [2, 18, 95, 30] },
+      },
+      {
+        ...step('验证调用再出图', '同一项目 → 新会话 → 输入 $drink-poster → 查看读取记录', '先发下方验证指令。在桌面端展开消息上方的操作记录，核对读取路径。确认规则后，再用同一 Skill 生成「晚风茶饮」。', '读取项目内的 SKILL.md，答复列出 v1 竖版初稿、v2 只改标题、v3 只调色。出图后另核对茶杯和两行文字。', '找不到 Skill 时重新打开项目，检查文件夹、文件名和 YAML 头。若界面没展示读取记录，先让 Codex 打开该文件并引用一条可验证的规则。', '使用 $drink-poster Skill。主题「晚风茶饮」，副标题「下午 4 点 · 带走一杯」，右下是冰茶。先只读规则，不生成图片。请告诉我实际读取的项目相对路径，并列出三版验收项。'),
+        image: { src: 'practice/skill-run.webp', alt: '实测新会话 · 读取成功且返回三版规则', mark: [2, 19, 96, 33] },
+        extraImage: { src: 'practice/tea.webp', alt: '茶饮成品参考 · 换题后的布局与文字' },
+      },
     ],
   },
   'c2-18': {
@@ -294,21 +337,23 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
   },
   'c2-19': {
     title: '连接 DeepWiki，并核对一次工具调用',
-    scenario: '在 Codex 中连接公共文档 MCP。练习仓库为 reactjs/react.dev，查询时只传公开仓库名。',
-    source: mcp,
+    scenario: '在电脑上的 Codex 查询公开仓库 reactjs/react.dev。操作路径以桌面端为主，实测截图使用 CLI 的同一服务。',
+    source: 'https://learn.chatgpt.com/docs/extend/mcp',
+    links: [{ label: '添加表单截图来源 · Ideogram', url: 'https://ideogram.ai/blog/add-mcp-server-to-codex/' }],
     steps: [
-      { ...step('添加 HTTP 服务器', 'Codex 设置 → MCP 服务器 → 添加服务器 → HTTP', '展开 MCP 设置里的添加表单。名称写 deepwiki，类型用 HTTP 或 Streamable HTTP，粘贴地址并保存。', 'MCP 列表显示 deepwiki。', '如果当前版本的入口不同，可在终端运行 codex mcp add deepwiki --url https://mcp.deepwiki.com/mcp，然后重新打开会话。', 'https://mcp.deepwiki.com/mcp'),
-        visual: visual('操作示意', '添加表单的三个字段', [
-          ['名称', 'deepwiki'], ['传输', 'HTTP / Streamable HTTP'], ['服务器 URL', 'https://mcp.deepwiki.com/mcp', true], ['底部动作', '保存'],
-        ]) },
-      { ...step('核对已连接工具', 'MCP 服务器列表 → deepwiki → 工具列表', '展开该服务器。能看到 read_wiki_structure 时，再到会话做测试；若界面只列服务器，可在新会话实际调用下一步。', '服务器存在，且可调用 read_wiki_structure。', '只有服务器名称、没有工具时，检查 URL 是否含 /mcp，并重新打开会话。'),
-        visual: visual('实际请求记录', 'DeepWiki 初始化与工具列表', [
-          ['响应服务器', 'DeepWiki 4.0.2'], ['已返回工具', 'read_wiki_structure、read_wiki_contents、ask_wiki_question', true],
-        ]) },
-      { ...step('展开工具回执', '项目会话 → 发送测试指令 → 展开工具调用', '复制测试指令。展开调用记录，核对服务、实际工具名称、仓库入参和返回内容。', '有一条工具调用记录，入参为 reactjs/react.dev，结果包含仓库结构等目录项。', '如果只有聊天回答而找不到调用记录，请回到服务器设置核对连接，再试一次。', '请在 DeepWiki 调用 read_wiki_structure，仓库填写 reactjs/react.dev。展示返回的前两级目录标题，并告诉我使用的工具名。'),
-        visual: visual('实际请求记录', '本次公开仓库只读查询', [
-          ['调用', 'DeepWiki · read_wiki_structure'], ['入参', 'repoName = reactjs/react.dev', true], ['结果节选', 'Overview → Repository Structure；Content System'], ['成功标志', 'isError = false'],
-        ]) },
+      {
+        ...step('添加 HTTP 服务器', '设置 → MCP servers 或 Plugins / MCPs → Add MCP server → Save', '按截图打开添加表单。名称填 deepwiki，传输选 Streamable HTTP，URL 用下面的 DeepWiki 地址。保存后重新打开会话。公开 DeepWiki 无需令牌。', 'MCP 列表出现 deepwiki，地址以 /mcp 结尾。', '如用 CLI，执行 codex mcp add deepwiki --url https://mcp.deepwiki.com/mcp，再执行 codex mcp list 查看配置。', 'https://mcp.deepwiki.com/mcp'),
+        image: { src: 'assets/official/codex-mcp-add.webp', alt: '桌面端截图 · Plugins 的 Add 菜单里选择 Add MCP server', mark: [58, 76, 36, 18] },
+        extraImage: { src: 'assets/official/codex-mcp-form.webp', alt: '桌面端真实表单 · 图中站点为示例，跟练时填 DeepWiki 地址', mark: [4, 32, 91, 64] },
+      },
+      {
+        ...step('确认连接状态', 'Codex 设置 → MCP servers → deepwiki', '查看服务器已开启。能看到工具列表就找 read_wiki_structure。只显示服务器名称时，用下一步发起公开查询，工具回执才是可用的证据。', '服务器已启用。下一步会验证 read_wiki_structure 确实返回数据。', '若显示连接失败，检查地址、网络和重开会话。只允许当前公开只读查询。'),
+        image: { src: 'practice/mcp-list.webp', alt: '实测连接状态 · CLI 列表显示 enabled', mark: [2, 45, 96, 28] },
+      },
+      {
+        ...step('展开工具回执', 'Codex 新会话 → 发送测试指令 → 展开工具调用记录', '发送示例。如果客户端要求审批，确认服务和仓库与本练习一致，再允许只读调用。展开回答上方的操作记录，核对工具、仓库和返回目录。', '记录显示 deepwiki · read_wiki_structure、reactjs/react.dev 和 Overview、Content System 等目录。', '只有聊天回答时，回到服务器设置核对连接与审批，再新开会话重试。手机端无法添加时可从 P21 走公开文档路径。', '请在 DeepWiki 调用 read_wiki_structure，仓库填写 reactjs/react.dev。展示返回的前两级目录标题，并告诉我使用的工具名。'),
+        image: { src: 'practice/mcp-result.webp', alt: '实测 Codex 回执 · 工具成功返回 Overview 与 Content System', mark: [2, 22, 96, 70] },
+      },
     ],
   },
   'c2-20': {

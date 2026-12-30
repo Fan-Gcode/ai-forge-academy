@@ -1,4 +1,3 @@
-import { modelTest } from './practice';
 import type { CourseDefinition } from '../engine/types';
 
 /**
@@ -453,7 +452,7 @@ export const course2: CourseDefinition = {
           },
         },
       ],
-      verdict: '杂活用 Luna，看图用 Terra，日常用 Sol，难题用 Astra。先在同一模型调档。换模型前保存目标、材料、已完成项与待核实项，把摘要和原题一并交给新会话。',
+      verdict: '先在同一模型调档。换模型前保存目标、材料、已完成项与待核实项，把摘要和原题一并交给新会话。',
     },
 
     // 10 使用层面的清爽素材准备（彻底替代生硬的代码仓库管理页）
@@ -1193,8 +1192,6 @@ export const course2: CourseDefinition = {
       homework: {
         title: '今日 15 分钟轻松小练习',
         tasks: [
-          '分别用 Sol 和 Astra（或你能使用的主力与旗舰模型）在两个新对话里发送这道题。' + modelTest,
-          '每项 1 分，共 3 分。① 算对甲 9600 元、乙 9500 元、丙 9200 元加未知运费。② 排除迟到的乙，推荐已知满足条件的甲。③ 指出丙的运费须不超过 800 元，并说明运费未确认。两款都满分时比较用时。',
           '对照 P14 的三版海报，检查每轮只改一项。用 P15 的 Skill 换成茶饮，核对产品和标题。',
           '按 P20 添加 DeepWiki 的 HTTP 地址，验证 read_wiki_structure 的调用记录。没有 MCP 时用 P21 的公开文档核对结果。',
         ],

@@ -1,4 +1,5 @@
 import React from 'react';
+import { modelQuickPick } from '../../data/modelPractice';
 import type { ComparisonTableSlideData } from '../../engine/types';
 import { AnimatedChars } from '../chrome/AnimatedChars';
 import { RichText } from '../chrome/RichText';
@@ -39,6 +40,12 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
           </p>
         )}
       </header>
+
+      {data.id === 'c2-09' && (
+        <dl className="model-quick-pick" aria-label="Codex 四款模型速查">
+          {modelQuickPick.map(([task, model]) => <div key={model}><dt>{task}</dt><dd>{model}</dd></div>)}
+        </dl>
+      )}
 
       <div className="cmp-table-wrap">
         <table className="cmp-table">
