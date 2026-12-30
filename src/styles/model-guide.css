@@ -345,3 +345,8 @@ html[data-edition="mobile"] .model-guide .cmp-table { min-width: 0; }
   .model-trial-grid label { font-size: 13px; }
   .model-trials { padding: 10px; }
 }
+
+.effort-command { margin-top: 10px; }
+.mcp-receipt button { margin: 10px 0; }
+.mcp-receipt pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; margin: 8px 0 0; }
+.mcp-receipt a { color: var(--gold); text-decoration: underline; }

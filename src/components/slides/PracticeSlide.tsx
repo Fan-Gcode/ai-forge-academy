@@ -1,4 +1,5 @@
 import React from 'react';
+import { DeepWikiReceipt } from './DeepWikiReceipt';
 import { EffortDemo } from './EffortDemo';
 import { ModelComparison } from './ModelComparison';
 import type { Practice } from '../../data/practice';
@@ -57,12 +58,22 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
     }
   }
 
+  const resources = (practice.files || practice.links || source) && (
+    <div className="practice-resources">
+      {practice.files?.map((file) => <a key={file.path} href={file.path} download>{file.label}</a>)}
+      {practice.links?.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
+      {source && <a href={source} target="_blank" rel="noreferrer">{practice.sourceLabel ?? '查看官方操作说明'} ↗</a>}
+    </div>
+  );
+
   return (
     <section className="practice-slide" aria-labelledby="practice-title">
       <header>
         <h2 id="practice-title">{practice.title ?? slide.slideTitle}</h2>
         <p>{practice.scenario}</p>
       </header>
+
+      {slide.id === 'c2-15' && resources}
 
       {practice.routes && (
         <div className="practice-route" role="group" aria-label="选择跟练客户端">
@@ -82,6 +93,7 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
         ))}
       </div>
 
+      {slide.id === 'c2-19' && stepIndex === 2 && <DeepWikiReceipt />}
       {step.effort && <EffortDemo key={client} client={client} />}
       {step.modelComparison && <ModelComparison key={client} client={client} />}
       <div className="practice-work" aria-live="polite">
@@ -134,13 +146,7 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
         </div>
       </div>
 
-      {(practice.files || practice.links || source) && (
-        <div className="practice-resources">
-          {practice.files?.map((file) => <a key={file.path} href={file.path} download>{file.label}</a>)}
-          {practice.links?.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
-          {source && <a href={source} target="_blank" rel="noreferrer">{practice.sourceLabel ?? '查看官方操作说明'} ↗</a>}
-        </div>
-      )}
+      {slide.id !== 'c2-15' && resources}
       {practice.audio && (slide.id === 'c6b-04' || slide.id === 'c6b-09'
         ? <PracticeAudio src={practice.audio} suggested={step.clip} cue={step.cue} />
         : <audio className="practice-audio" controls preload="none" src={practice.audio} aria-label="练习原音" />)}

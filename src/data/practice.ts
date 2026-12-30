@@ -137,7 +137,7 @@ const codexModelSteps: PracticeStep[] = [
     extraImage: { src: 'assets/official/codex-advanced.webp', alt: 'OpenAI 官方 Codex IDE 预览 · 展开后点 Advanced', mark: [7, 64, 39, 18] },
   },
   {
-    ...step('调思考强度', '模型控件 → 固定 Astra → 调整强度', '报价题保持不变。拖动滑块，核对每份示例答复正确计算了哪些条件。再用你当前账号能看到的档位跑同一道题。', '能区分客户端档位与 API 参数，并在同一模型下比较回答质量。'),
+    ...step('调思考强度', '模型控件 → 固定 Astra → 调整强度', '先在模型控件中确认 GPT-6.3 Astra，再调档。下方显示同一份报价题的实测回执摘要，也可以复制当前档位的 CLI 命令。', '能区分客户端档位与 API 参数，并在同一模型下比较回答质量。'),
     effort: true,
     image: { src: 'assets/official/codex-model-menu.webp', alt: '实测 Codex CLI · /model 打开的模型列表' },
   },
@@ -154,9 +154,10 @@ const antigravityModelSteps: PracticeStep[] = [
   {
     ...step('选择模型', 'Antigravity → Chat → 输入区的模型菜单', '点模型菜单，选择 Gemini Carbon 或 Gemini Neon。日常整理可从 Carbon 开始，多条件判断可用 Neon。', '输入区显示选中的 Gemini 模型和可用思考强度。', '账号没有 Neon 时，可用 Carbon 或当前账号显示的模型继续练习。'),
     image: { src: 'assets/official/antigravity-models.webp', alt: 'Antigravity 官方说明 · 模型与思考档位菜单', mark: [38.3, 65.6, 23.5, 29.5] },
+    extraImage: { src: 'assets/official/antigravity-cli-models.webp', alt: '实测 agy models · Neon 和 Carbon 对应的档位与模型名' },
   },
   {
-    ...step('调思考强度', 'Antigravity → 固定 Neon → 选择思考档', 'Gemini Neon 支持 Low、Medium、High、Extra。拖动下方滑块，用同一份报价观察示例回答漏掉哪些条件。', '在自己的菜单里选一个可用档位，保持模型不变，比较两次结果。', '不同模型有各自的思考档位。先读菜单再操作。'),
+    ...step('调思考强度', 'Antigravity → 固定 Neon → 选择思考档', '固定 Gemini Neon 后，在模型菜单选择思考强度。下方可以切换档位看实测摘要，并复制对应的 agy 命令。', '在自己的菜单里选一个可用档位，保持模型不变，比较两次结果。', '不同模型有各自的思考档位。先读菜单再操作。'),
     effort: true,
   },
   {
@@ -311,18 +312,22 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
   },
   'c2-15': {
     title: '保存海报 Skill，确认新会话能调用',
-    scenario: '在海报实验项目保存规则，再在同一项目新开对话。截图来自实测 Codex CLI，可用来核对项目路径和读取输出。',
+    scenario: '下载并解压练习包，电脑上打开解压出的 poster-practice 文件夹。手机可下载文件、放大截图，项目写入与调用在电脑完成。',
     source: 'https://learn.chatgpt.com/docs/build-skills',
-    files: [brief, file('下载 SKILL.md 样例', 'SKILL.md'), file('下载茶饮成品', 'tea.webp')],
+    files: [file('下载三版海报练习包', 'drink-poster-practice.zip'), file('下载 SKILL.md 样例', 'SKILL.md'), file('下载茶饮成品', 'tea.webp')],
     steps: [
       {
-        ...step('保存并打开规则', '海报实验 → 项目会话 → 创建 Skill → 打开 SKILL.md', '附上 v1、v2、v3 和练习说明，复制下方指令。生成后打开返回的路径，核对文件顶部的 name 与 description。', '在项目内的 .agents/skills/drink-poster/SKILL.md 看到名称 drink-poster 和三版规则。', '看不到 .agents 时，macOS Finder 用 Command + Shift + . 显示隐藏目录。也可让 Codex 在编辑器里打开返回的文件。', '根据三版海报和练习说明，在当前项目创建 .agents/skills/drink-poster/SKILL.md。写清主题输入、三版步骤和验收标准。写完后打开文件并给我相对路径。'),
+        ...step('保存并打开规则', '下载练习包 → 解压 → Codex 打开 poster-practice → 复制指令', '先核对项目根目录能看到 brief.md 和 coffee-v1.webp 至 coffee-v3.webp。发送指令，完成后打开返回的路径，核对 name 与 description。', '在项目内的 .agents/skills/drink-poster/SKILL.md 看到名称 drink-poster 和三版规则。', '先确认打开了包含 brief.md 的项目文件夹。macOS Finder 可用 Command + Shift + . 显示 .agents，Windows 可开启「隐藏的项目」。手动安装时，把样例放到 .agents/skills/drink-poster/SKILL.md。', '在当前项目读取 brief.md（若使用 P10 的文件夹，则读取海报练习.md）和 coffee-v1.webp、coffee-v2.webp、coffee-v3.webp。根据它们创建 .agents/skills/drink-poster/SKILL.md。写清主题输入、三版步骤和验收标准。写完后打开文件并给我相对路径。'),
         image: { src: 'practice/skill-file.webp', alt: '实测创建与文件核对 · 路径和 drink-poster 元信息', mark: [2, 18, 95, 30] },
       },
       {
-        ...step('验证调用再出图', '同一项目 → 新会话 → 输入 $drink-poster → 查看读取记录', '先发下方验证指令。在桌面端展开消息上方的操作记录，核对读取路径。确认规则后，再用同一 Skill 生成「晚风茶饮」。', '读取项目内的 SKILL.md，答复列出 v1 竖版初稿、v2 只改标题、v3 只调色。出图后另核对茶杯和两行文字。', '找不到 Skill 时重新打开项目，检查文件夹、文件名和 YAML 头。若界面没展示读取记录，先让 Codex 打开该文件并引用一条可验证的规则。', '使用 $drink-poster Skill。主题「晚风茶饮」，副标题「下午 4 点 · 带走一杯」，右下是冰茶。先只读规则，不生成图片。请告诉我实际读取的项目相对路径，并列出三版验收项。'),
+        ...step('新会话验证 Skill', '同一项目 → 新会话 → 选择 drink-poster → 查看读取记录', '新开对话，在桌面端输入 @ 并从菜单选中 drink-poster。在 CLI 输入 $drink-poster 或用 /skills。粘贴例句。在操作记录中找到读取 SKILL.md 的项目相对路径。', '读到项目内的 .agents/skills/drink-poster/SKILL.md，答复列出 v1 初稿、v2 只改标题、v3 只调色。', '找不到时重开项目，核对真实根目录和 YAML 头。在 CLI 输入 /skills 或用 $ 提及。操作记录不可见时可让 Codex 打开这份文件，逐条引用规则验证。', '使用 $drink-poster Skill。主题「晚风茶饮」，副标题「下午 4 点 · 带走一杯」，右下是冰茶。先只读海报规则。请告诉我实际读取的项目相对路径，并列出三版验收项。'),
         image: { src: 'practice/skill-run.webp', alt: '实测新会话 · 读取成功且返回三版规则', mark: [2, 19, 96, 33] },
-        extraImage: { src: 'practice/tea.webp', alt: '茶饮成品参考 · 换题后的布局与文字' },
+      },
+      {
+        ...step('换题并核对成品', '同一项目 → 已验证的 Skill → 生图 → 对照成品', '在支持生图的会话里，按刚才读到的规则生成晚风茶饮。用咖啡定稿做布局参考，对照下方两张图。', '主标题为「晚风茶饮」，副标题为「下午 4 点 · 带走一杯」。原来的咖啡换成冰茶，右下主体和左上标题位置保留。', '当前会话没有生图功能时，把刚验证过的规则和原图一起交给支持生图的对话，再逐项核对。', '根据已验证的 drink-poster 规则，做一张 4:5 竖版海报。保留参考图的右下主体和左上文字位置。右下换成冰茶，主标题「晚风茶饮」，副标题「下午 4 点 · 带走一杯」。'),
+        before: { src: 'practice/coffee-v3.webp', alt: '换题前 · 晨光咖啡定稿' },
+        image: { src: 'practice/tea.webp', alt: '换题后 · 晚风茶饮成品参考' },
       },
     ],
   },
@@ -337,7 +342,7 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
   },
   'c2-19': {
     title: '连接 DeepWiki，并核对一次工具调用',
-    scenario: '在电脑上的 Codex 查询公开仓库 reactjs/react.dev。操作路径以桌面端为主，实测截图使用 CLI 的同一服务。',
+    scenario: '电脑按截图在 Codex 接入 DeepWiki。手机可以到第 3 步直接查公开仓库，拿一条真实回执做对照。',
     source: 'https://learn.chatgpt.com/docs/extend/mcp',
     links: [{ label: '添加表单截图来源 · Ideogram', url: 'https://ideogram.ai/blog/add-mcp-server-to-codex/' }],
     steps: [
@@ -347,11 +352,11 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
         extraImage: { src: 'assets/official/codex-mcp-form.webp', alt: '桌面端真实表单 · 图中站点为示例，跟练时填 DeepWiki 地址', mark: [4, 32, 91, 64] },
       },
       {
-        ...step('确认连接状态', 'Codex 设置 → MCP servers → deepwiki', '查看服务器已开启。能看到工具列表就找 read_wiki_structure。只显示服务器名称时，用下一步发起公开查询，工具回执才是可用的证据。', '服务器已启用。下一步会验证 read_wiki_structure 确实返回数据。', '若显示连接失败，检查地址、网络和重开会话。只允许当前公开只读查询。'),
+        ...step('确认连接状态', 'Codex 设置 → MCP servers → deepwiki', '确认开关已启用。CLI 可用 codex mcp list 检查配置，交互会话可输入 /mcp 看已加载的服务和工具。打开新会话后再查一次，收到工具回执才算接通。', '服务器已启用。下一步会验证 read_wiki_structure 确实返回数据。', '若显示连接失败，检查地址、网络和重开会话。只允许当前公开只读查询。'),
         image: { src: 'practice/mcp-list.webp', alt: '实测连接状态 · CLI 列表显示 enabled', mark: [2, 45, 96, 28] },
       },
       {
-        ...step('展开工具回执', 'Codex 新会话 → 发送测试指令 → 展开工具调用记录', '发送示例。如果客户端要求审批，确认服务和仓库与本练习一致，再允许只读调用。展开回答上方的操作记录，核对工具、仓库和返回目录。', '记录显示 deepwiki · read_wiki_structure、reactjs/react.dev 和 Overview、Content System 等目录。', '只有聊天回答时，回到服务器设置核对连接与审批，再新开会话重试。手机端无法添加时可从 P21 走公开文档路径。', '请在 DeepWiki 调用 read_wiki_structure，仓库填写 reactjs/react.dev。展示返回的前两级目录标题，并告诉我使用的工具名。'),
+        ...step('展开工具回执', 'Codex 新会话 → 发送测试指令 → 展开工具调用记录', '桌面 Codex 里发送下方指令。如果要求审批，核对工具和仓库后允许本次只读调用，再展开工具记录。手机可以直接点上方的「查询公开目录」核对服务回执。', '记录显示 deepwiki · read_wiki_structure、reactjs/react.dev 和 Overview、Content System 等目录。', '只有聊天回答时，回到服务器设置核对连接与审批，再新开会话重试。手机端无法添加时可从 P21 走公开文档路径。', '请在 DeepWiki 调用 read_wiki_structure，仓库填写 reactjs/react.dev。展示返回的前两级目录标题，并告诉我使用的工具名。'),
         image: { src: 'practice/mcp-result.webp', alt: '实测 Codex 回执 · 工具成功返回 Overview 与 Content System', mark: [2, 22, 96, 70] },
       },
     ],

@@ -1,30 +1,48 @@
 import { useState } from 'react';
+import { showToast } from '../../engine/toast';
 import { modelTest, type ModelClient } from '../../data/modelPractice';
 
-const examples = [
-  { answer: '甲 9600 元，乙 9500 元，丙至少 9200 元。乙的交期不符。', note: '算出了总价，缺少推荐和丙的运费上限。' },
-  { answer: '甲 9600 元、5 天，推荐甲。乙 9500 元、7 天，排除。丙 9200 元另加运费、4 天，需进一步确认。', note: '给出了可执行的建议，还可以算出丙的运费上限。' },
-  { answer: '甲 9600 元、5 天，推荐甲。乙 9500 元、7 天，排除。丙 9200 元加运费、4 天，运费 ≤ 800 元才符合预算。', note: '三个评分项齐全，仍需向丙确认最终报价。' },
-  { answer: '推荐已知达标的甲（9600 元、5 天）。排除乙（9500 元、7 天）。丙 4 天到货，运费 ≤ 800 元才达标，运费低于 400 元才比甲便宜。', note: '补充了改变推荐的条件。' },
-];
+const directQuestion = '请直接心算并用文字回答，不执行任何命令，不使用工具。' + modelTest;
 
-const settings = {
+const settings: Record<ModelClient, {
+  model: string;
+  labels: string[];
+  commands: Record<string, string>;
+  sampleNotes: Record<string, string>;
+  detail: string;
+}> = {
   Codex: {
     model: 'GPT‑6.3 Astra',
     labels: ['Light', 'Medium', 'Pro'],
-    outputs: [0, 1, 3],
-    detail: '桌面端官方示例。Plus 显示 Light、Medium，Pro 示例还显示 Pro。API 固定推理强度另用 low、medium、high、xhigh、max。',
+    commands: {
+      Light: 'codex exec --ephemeral --sandbox read-only --model gpt-6.3-astra --effort low',
+      Medium: 'codex exec --ephemeral --sandbox read-only --model gpt-6.3-astra --effort medium',
+    },
+    sampleNotes: {
+      Light: '确认甲的 5 天交期，并指出丙运费低于 400 元时比甲便宜。',
+      Medium: '额外列出不含运费的商品小计，并指出丙运费不超过 400 元时总价不高于甲。',
+    },
+    detail: 'Codex 桌面选模器中固定 GPT-6.3 Astra。官方示例中，Plus 显示 Light、Medium，Pro 套餐另外显示 Pro。示例里 Light 对应 CLI 的 low，Medium 对应 medium。',
   },
   Antigravity: {
     model: 'Gemini Neon',
     labels: ['Low', 'Medium', 'High', 'Extra'],
-    outputs: [0, 1, 2, 3],
-    detail: 'Gemini Neon 的四档思考强度。其他模型和套餐以实际菜单为准。',
+    commands: {
+      Low: 'agy --no-server --sandbox --disable-slash-commands --model gemini-4-neon-low --print',
+      Medium: 'agy --no-server --sandbox --disable-slash-commands --model gemini-4-neon-medium --print',
+      High: 'agy --no-server --sandbox --disable-slash-commands --model gemini-4-neon-high --print',
+      Extra: 'agy --no-server --sandbox --disable-slash-commands --model gemini-4-neon-xhigh --print',
+    },
+    sampleNotes: {
+      Low: '提示核对运费是否包括送货上门、装卸，并确认到货的起算日。',
+      Extra: '整理成报价与交期对照表，指出甲是当前唯一已确认满足预算及交期的方案。',
+    },
+    detail: 'Antigravity 的模型菜单选 Gemini Neon，强度选 Low、Medium、High 或 Extra。CLI 模型名中的 xhigh 对应 Extra。',
   },
 };
 
 export function EffortDemo({ client }: { client: ModelClient }) {
-  const { model, labels, outputs, detail } = settings[client];
+  const { model, labels, commands, sampleNotes, detail } = settings[client];
   const key = `ai-forge-effort-${client}`;
   const [index, setIndex] = useState(() => {
     try {
@@ -34,7 +52,19 @@ export function EffortDemo({ client }: { client: ModelClient }) {
       return 1;
     }
   });
-  const example = examples[outputs[index]];
+  const label = labels[index];
+  const sample = sampleNotes[label];
+  const command = commands[label] ? `${commands[label]} '${directQuestion}'` : undefined;
+
+  async function copyCommand() {
+    if (!command) return;
+    try {
+      await navigator.clipboard.writeText(command);
+      showToast('已复制当前档位的终端命令');
+    } catch {
+      showToast('可选中命令手动复制', 'info');
+    }
+  }
 
   function select(next: number) {
     setIndex(next);
@@ -57,10 +87,18 @@ export function EffortDemo({ client }: { client: ModelClient }) {
       </div>
       <p className="effort-fixed-question"><strong>固定题目</strong> {modelTest}</p>
       <dl aria-live="polite">
-        <div><dt>答复示例</dt><dd>{example.answer}</dd></div>
-        <div><dt>核对结果</dt><dd>{example.note}</dd></div>
+        <div><dt>实测结果</dt><dd>{sample ? '3 / 3 分。推荐甲，排除乙，丙的运费上限为 800 元。' : '此档位可按下方方法自行试跑。'}</dd></div>
+        {sample && <div><dt>回答特点</dt><dd>{sample}</dd></div>}
       </dl>
-      <p>{detail} 示例用于练习核对答复。实际耗时和得分可填在同题选模记录里。</p>
+      <p>{detail}</p>
+      <p>{client === 'Codex' ? '本次 Light 和 Medium 都得 3 分。' : '本次 Low 和 Extra 都得 3 分。'} 用你收到的答复核对评分项，记录得分和用时。</p>
+      {command && (
+        <details className="practice-copy effort-command">
+          <summary>用终端复现这一档</summary>
+          <pre>{command}</pre>
+          <button type="button" onClick={copyCommand}>复制当前档位命令</button>
+        </details>
+      )}
     </section>
   );
 }
