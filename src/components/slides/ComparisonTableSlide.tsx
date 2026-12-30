@@ -24,7 +24,7 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
     !NON_SELECTABLE_COL_RE.test(firstColLabel);
 
   return (
-    <section className={data.id === 'c2-09' ? 'model-guide' : undefined}>
+    <section className={['c2-09', 'c2-22'].includes(data.id) ? 'model-guide' : undefined}>
       <header className="sl-head">
         {data.eyebrow && <div className="sl-eyebrow">{data.eyebrow}</div>}
         <AnimatedChars

@@ -189,9 +189,79 @@ html[data-edition="mobile"] .model-guide .cmp-table { min-width: 0; }
   .model-guide .cmp-table tr.is-rec td:first-child { background: var(--gold-soft); }
 }
 
+.model-example { display: none; }
+
 @container (max-width: 550px) {
-  .codex-model-grid { grid-template-columns: minmax(0, 1fr); }
-  .codex-model-body h3 { font-size: 36px; }
-  .codex-model-body > strong { font-size: 18px; }
-  .codex-model-price b { font-size: 38px; }
+  .codex-models .sl-headline { font-size: clamp(22px, 7cqw, 30px); margin-bottom: 12px; }
+  .codex-model-grid { gap: 8px; }
+  .codex-model { border-radius: 10px; }
+  .codex-model-art { padding: 5px; }
+  .codex-model-art > * { font-size: 11px; padding: 2px 5px; }
+  .codex-model-art span { display: none; }
+  .codex-model-body { padding: 8px; }
+  .codex-model-body h3 { font-size: 23px; margin: 0 0 5px; }
+  .codex-model-body h3 small { display: none; }
+  .codex-model-body > strong { font-size: 14px; line-height: 1.4; }
+  .codex-model-body p { display: none; font-size: 14px; }
+  .codex-model[data-open="true"] p { display: block; }
+  .model-example {
+    display: block;
+    color: var(--gold);
+    background: transparent;
+    border: none;
+    padding: 0;
+    min-height: 34px;
+    font-size: 13px;
+    text-align: left;
+  }
+  .codex-model-price { padding-top: 6px; font-size: 11px; }
+  .codex-model-price small { display: none; }
+  .codex-model-price b { font-size: 23px; }
+  .codex-model-note { margin-top: 12px; font-size: 14px; }
+}
+
+.effort-demo { padding: 15px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.effort-demo h3 { color: var(--gold); margin: 0 0 10px; font-size: 20px; }
+.effort-demo input { width: 100%; accent-color: var(--gold); height: 36px; touch-action: pan-y; }
+.effort-levels { display: flex; gap: 6px; }
+.effort-levels button {
+  flex: 1;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--paper);
+  padding: 6px 0;
+  border-radius: 8px;
+  min-height: 42px;
+}
+.effort-levels button[aria-pressed="true"] { color: #111; background: var(--gold); }
+.effort-demo dl { margin: 12px 0; }
+.effort-demo dl > div { display: grid; grid-template-columns: 5em 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.effort-demo dt { color: var(--mute); }
+.effort-demo dd { margin: 0; line-height: 1.5; }
+.effort-demo p { font-size: 14px; }
+@media (max-width: 740px) {
+  .course-companies .ed-card { padding: 12px; gap: 6px; }
+  .course-companies .ed-card > div:first-child > span,
+  .course-companies .ed-card-caution { display: none; }
+  .course-companies .ed-card-body { font-size: 14px; line-height: 1.5; }
+  .course-companies .sl-head { margin-bottom: 12px; }
+  .course-companies .card-grid-wrap { gap: 10px; }
+  .model-guide .cmp-table td { overflow-wrap: anywhere; }
+}
+
+@container (max-width: 330px) {
+  .codex-models .sl-headline { font-size: 20px; margin-bottom: 8px; }
+  .codex-models .sl-eyebrow { margin-bottom: 5px; }
+  .codex-model-art { aspect-ratio: 1.8; }
+  .codex-model-body { padding: 6px; }
+  .codex-model-body h3 { font-size: 21px; margin-bottom: 3px; }
+  .codex-model-body > strong { font-size: 13px; }
+  .codex-model-price b { font-size: 20px; }
+  .codex-model-note { font-size: 13px; padding-left: 8px; }
+  .codex-model-price span { font-size: 10px; }
+}
+
+@media (max-width: 740px) {
+  .vle-json-line { white-space: pre-wrap; }
+  .vle-json-code { overflow-wrap: anywhere; min-width: 0; }
 }

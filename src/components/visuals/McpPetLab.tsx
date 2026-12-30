@@ -83,7 +83,7 @@ const MCP_STEPS: StepMeta[] = [
     shortTitle: '02 定位与查价',
     method: 'tools/call (并行只读)',
     permission: 'readonly',
-    permissionLabel: '只读探测 · 免审批',
+    permissionLabel: '模拟只读查询',
     latency: '142 ms',
   },
   {
@@ -96,7 +96,7 @@ const MCP_STEPS: StepMeta[] = [
   },
   {
     step: 4,
-    shortTitle: '04 人工确认锁拦截',
+    shortTitle: '04 模拟确认',
     method: 'policy/human_approval',
     permission: 'approval',
     permissionLabel: '高危付费 · 有令方行',
@@ -104,10 +104,10 @@ const MCP_STEPS: StepMeta[] = [
   },
   {
     step: 5,
-    shortTitle: '05 正式下单派车',
+    shortTitle: '05 模拟派车',
     method: 'tools/call · didi.create_order',
     permission: 'executed',
-    permissionLabel: '已获授权 · 下单成功',
+    permissionLabel: '模拟下单成功',
     latency: '238 ms',
   },
 ];
@@ -319,7 +319,7 @@ const DidiMcpLab: React.FC = () => {
           _guard_intercept: {
             status: rejectedNotice ? 'ABORTED_BY_HUMAN' : 'AWAITING_HUMAN_CONFIRM',
             risk_level: 'HIGH_FINANCIAL_COMMIT',
-            rule: '涉及真实扣费与外部履约，必须经人工点击「确认下单」放行',
+            rule: '本演示在模拟下单前暂停，等待确认',
           },
         };
       default:
@@ -354,6 +354,7 @@ const DidiMcpLab: React.FC = () => {
             <button
               key={s.step}
               type="button"
+              disabled={s.step === 5 && step < 5}
               className={`vle-step-pill ${step === s.step ? 'is-current' : ''} ${
                 step > s.step ? 'is-done' : ''
               }`}
@@ -377,7 +378,7 @@ const DidiMcpLab: React.FC = () => {
             disabled={step >= 5}
           >
             <StepForward size={13} />
-            <span>{step === 4 ? '授权并单步推进' : '单步推进'}</span>
+            <span>{step === 4 ? '确认模拟下单' : '单步推进'}</span>
           </button>
           <button
             type="button"
@@ -385,7 +386,7 @@ const DidiMcpLab: React.FC = () => {
             onClick={handleToggleAuto}
           >
             <Play size={13} />
-            <span>{isAuto ? '演示中…（第4步将锁停）' : '自动演示全流程'}</span>
+            <span>{isAuto ? '演示中…（第4步暂停）' : '自动演示全流程'}</span>
           </button>
           <button type="button" className="vle-btn vle-btn-ghost" onClick={handleReset}>
             <RotateCcw size={13} />
@@ -400,7 +401,7 @@ const DidiMcpLab: React.FC = () => {
           <div className="vle-panel-header">
             <div className="vle-panel-title">
               <Bot size={15} />
-              <span>AI 调度对话与权限拦截台</span>
+              <span>模拟叫车与权限确认</span>
             </div>
             <span className="vle-badge vle-badge-gold">步骤 {step} / 5</span>
           </div>
@@ -449,7 +450,7 @@ const DidiMcpLab: React.FC = () => {
                 </div>
                 <div className="vle-bubble is-card">
                   <div className="vle-card-caption">
-                    已拉取滴滴实时比价（点击可切换预约车型）：
+                    示例车型报价（点击可切换预约车型）：
                   </div>
                   <div className="vle-tier-grid">
                     {RIDE_TIERS.map((tier) => (
@@ -485,8 +486,8 @@ const DidiMcpLab: React.FC = () => {
                   {step === 5 ? <ShieldCheck size={16} /> : <ShieldAlert size={16} />}
                   <strong>
                     {step === 5
-                      ? '人工确认锁已放行 · 授权调用 didi.create_order'
-                      : '高危付费动作拦截 · 触发「人工确认锁」'}
+                      ? '本次演示已确认 · 模拟调用 didi.create_order'
+                      : '模拟付款前暂停 · 请选择是否继续'}
                   </strong>
                   <span className="vle-lock-tag">
                     <Lock size={11} />
@@ -517,7 +518,7 @@ const DidiMcpLab: React.FC = () => {
                       onClick={handleApproveOrder}
                     >
                       <CheckCircle2 size={14} />
-                      <span>确认下单（授权执行 didi.create_order）</span>
+                      <span>确认模拟下单</span>
                     </button>
                     <button
                       type="button"
@@ -531,7 +532,7 @@ const DidiMcpLab: React.FC = () => {
 
                 {rejectedNotice && step === 4 && (
                   <div className="vle-reject-note">
-                    已拦截并中止外部下单！未发生任何扣费与叫车请求，可随时点击「确认下单」重新放行。
+                    已取消模拟订单。可以重新选择是否继续。
                   </div>
                 )}
               </div>
@@ -543,7 +544,7 @@ const DidiMcpLab: React.FC = () => {
                 <div className="vle-order-head">
                   <div className="vle-order-badge">
                     <CheckCircle2 size={15} />
-                    <span>预约叫车成功 · 司机已接单</span>
+                    <span>模拟订单 · 示例司机已接单</span>
                   </div>
                   <span className="vle-plate-badge">沪A·D8821</span>
                 </div>
@@ -590,9 +591,9 @@ const DidiMcpLab: React.FC = () => {
           </div>
 
           <div className="vle-mcp-footnote">
-            <strong>红线铁律：</strong>
-            定位与估价属于「只读无副作用工具」，AI 可自动静默执行；真正扣费的{' '}
-            <code>didi.create_order</code> 必须经过人工确认锁，绝不越权盲目下单。
+            <strong>模拟演练 · </strong>
+            定位也涉及隐私。演示中的{' '}
+            <code>didi.create_order</code> 只模拟下单。实际操作前核对权限和费用。
           </div>
         </div>
       </div>

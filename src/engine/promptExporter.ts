@@ -55,6 +55,7 @@ function extractSlideText(slide: SlideData): { text: string; hasPrompt: boolean 
   if (practice) {
     if (!practice.keepLesson) parts.splice(1);
     parts.push(practice.title ?? slide.slideTitle, practice.scenario, practice.sourceLabel ?? '');
+    practice.links?.forEach((link) => parts.push(link.label, link.url));
     practice.files?.forEach((file) => parts.push(file.label, file.path));
     practice.routes?.forEach((route) => parts.push(route.label));
     for (const step of practiceSteps(practice)) {

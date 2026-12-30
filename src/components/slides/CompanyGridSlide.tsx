@@ -12,7 +12,7 @@ export interface CompanyGridSlideProps {
  */
 export const CompanyGridSlide: React.FC<CompanyGridSlideProps> = ({ data }) => {
   return (
-    <section>
+    <section className={data.id === 'c2-03' ? 'course-companies' : undefined}>
       <header className="sl-head">
         {data.eyebrow && <div className="sl-eyebrow">{data.eyebrow}</div>}
         <AnimatedChars

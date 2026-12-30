@@ -1,4 +1,5 @@
 import React from 'react';
+import { EffortDemo } from './EffortDemo';
 import type { Practice } from '../../data/practice';
 import type { SlideData } from '../../engine/types';
 import { showToast } from '../../engine/toast';
@@ -78,6 +79,7 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
         ))}
       </div>
 
+      {step.effort && <EffortDemo />}
       <div className="practice-work" aria-live="polite">
         <div className="practice-action">
           <h3>{step.label}</h3>
@@ -89,7 +91,7 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
             </details>
           )}
           {copyText && (
-            <details className="practice-copy">
+            <details className="practice-copy" key={copyText} open={slide.id.startsWith('c2-')}>
               <summary>查看可复制示例</summary>
               <pre>{copyText}</pre>
               <button type="button" onClick={copyExample}>复制示例</button>
@@ -122,9 +124,10 @@ export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSel
         </div>
       </div>
 
-      {(practice.files || source) && (
+      {(practice.files || practice.links || source) && (
         <div className="practice-resources">
           {practice.files?.map((file) => <a key={file.path} href={file.path} download>{file.label}</a>)}
+          {practice.links?.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
           {source && <a href={source} target="_blank" rel="noreferrer">{practice.sourceLabel ?? '查看官方操作说明'} ↗</a>}
         </div>
       )}

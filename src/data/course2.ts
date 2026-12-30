@@ -1,3 +1,4 @@
+import { modelTest } from './practice';
 import type { CourseDefinition } from '../engine/types';
 
 /**
@@ -9,7 +10,7 @@ export const course2: CourseDefinition = {
   shortTitle: '前沿模型选型、生图与 MCP',
   fullTitle: '02 · 选模与连接：前沿模型选型、生图与 MCP',
   summary:
-    '零代码门槛、纯使用视角图文拆解：一次摸清 OpenAI（GPT-6.3 Astra、Sol、Terra、Luna）、Claude（Opus 5.6/Sonnet 5.6）、Google Antigravity（Neon/Carbon/Hydrogen/Orchestrator）与 xAI（Grok 4.7）最新选型，玩转 GPT Image 商业生图、一键点选连接 MCP，并用现代上下文协作淘汰过时的提示词八股。',
+    '从日常任务挑模型，练习思考档位和模型交接。制作表情包、明信片和海报，保存可复用的 Skill，再用 DeepWiki 验证一次只读 MCP 调用。',
   tags: ['GPT-6.3 Astra / Sol / Terra / Luna', 'Claude Opus 5.6', 'Antigravity Neon/Carbon', 'GPT Image生图', '图形化连接MCP'],
   accentHue: '#DC2626',
   themeSkin: 'terminal',
@@ -33,8 +34,8 @@ export const course2: CourseDefinition = {
       subtitle: '认清四大厂商最新王牌（GPT-6.3 Astra / Sol / Claude Opus 5.6 / Antigravity Neon & Carbon / Grok 4.7），像用日常软件一样轻松出图、连工具。',
       highlights: [
         '最新选型：OpenAI 星体四档（Astra/Sol/Terra/Luna）、Claude 5.6、Antigravity 元素系列与 Grok 4.7 一表选准',
-        '视觉出片：亲手对比 GPT Image 自回归与扩散生图，三轮改出商用海报并存成复用 Skill',
-        '与时俱进：图形化点选接通滴滴等 MCP 工具，用“真实上下文 + 选档协作”告别过时的提示词工程',
+        '视觉出片：亲手对比 GPT Image 自回归与扩散生图，从初稿到定稿做三版海报并存成复用 Skill',
+        '与时俱进：在 Codex 接入 DeepWiki，核对只读调用记录，练习权限判断与模型交接',
       ],
       ctaText: '开启第 2 关学习',
     },
@@ -113,19 +114,19 @@ export const course2: CourseDefinition = {
       id: 'c2-03',
       chapterId: 'c2-world',
       chapterTitle: '四大厂商与最新模型选型',
-      slideTitle: '四大前沿大模型厂商与最新王牌矩阵',
+      slideTitle: '四家工具的任务分工',
       template: 'company-grid',
       eyebrow: '行业地图 · 2026 最新模型全收录',
-      headline: '认清牌桌上的 4 家大模型大厂，看名字就知道谁干什么活',
-      accentWord: '4 家大模型大厂',
-      subtitle: '模型更新很快，但全球最核心的体验升级主要由这四家领跑。先把它们最新的当家模型名字认熟，选工具再也不犯迷糊。',
+      headline: '同一个任务，四家工具怎么选？',
+      accentWord: '怎么选',
+      subtitle: '先选你已安装的工具。以整理报价为例，先提取数字，再比较方案，最后核实限制条件。',
       companies: [
         {
           name: 'OpenAI（ChatGPT / Codex）',
           brandKey: 'openai',
           founded: '星体四档 · GPT-6 世代',
           flagship: 'GPT-6.3 Astra · Sol · Terra · Luna + GPT Image',
-          trait: '最新采用直观的“星体四档”命名：Astra 攻克最难的深度推理与复杂构建，Sol 是日常全能主力，Terra 擅长看图读文档与界面操作，Luna 则是极速轻量档。',
+          trait: 'Luna 批量提取价格，Terra 读截图，Sol 做对照表，Astra 核算预算和交期。',
           stance: '产品化最成熟，从日常办公、Codex 自动构建到原生生图一站打通',
         },
         {
@@ -133,7 +134,7 @@ export const course2: CourseDefinition = {
           brandKey: 'claude',
           founded: '乐章家族 · Claude 5.6 世代',
           flagship: 'Claude Opus 5.6 · Sonnet 5.6 · Haiku 5.5',
-          trait: 'Opus 5.6 具备百万长上下文与极强的视觉审美、网页交互构建和深度核验能力（之上有科研超算档 Fable 5.2）；Sonnet 5.6 文风自然稳健；Haiku 5.5 轻巧飞快。',
+          trait: 'Haiku 提取条目，Sonnet 整理报告，Opus 复核合同中的例外条款。',
           stance: '文字品味细腻、审美在线，同时也是通用连接协议 MCP 的发起者',
         },
         {
@@ -141,7 +142,7 @@ export const course2: CourseDefinition = {
           brandKey: 'antigravity',
           founded: '元素家族 · Gemini 4 世代',
           flagship: 'Neon · Carbon · Hydrogen · Orchestrator',
-          trait: '在 Google Antigravity 工作台中，Gemini 4 Neon 是支持四档思考强度的旗舰推理大脑，Carbon 兼顾全模态质量与速度，Hydrogen 极速普惠，Orchestrator 更能自动编排分工。',
+          trait: 'Hydrogen 整理清单，Carbon 对照图表，Neon 处理多项约束。',
           stance: '原生音视频图文全模态 + 智能体自动编排体验极度丝滑',
         },
         {
@@ -149,11 +150,11 @@ export const course2: CourseDefinition = {
           brandKey: 'grok',
           founded: '实时智能 · Grok 4.7 世代',
           flagship: 'Grok 4.7 · Grok 4.20 · Grok 4.3 + Imagine',
-          trait: 'Grok 4.7 主打全网与社媒一手动态实时感知，配合定时 Tasks 追热点极快；Grok 4.20 专攻多智能体深度推演，Grok 4.3 提供百万上下文高性价比处理。',
+          trait: 'Grok 4.3 分类，4.7 查公开资料，4.20 比较多种方案。',
           stance: '实时互联网情报嗅觉最敏锐，找最新资讯与趋势洞察首选',
         },
       ],
-      tipBar: '一句话记牢四家命名风格：OpenAI 看星辰（Astra/Sol/Terra/Luna），Claude 看乐章（Opus/Sonnet/Haiku），Antigravity 看元素（Neon/Carbon/Hydrogen），xAI 看版本号（Grok 4.7）。',
+      tipBar: '先试一小份。数字和交期都准确，再处理整批。实际可用模型以客户端为准。',
     },
 
     // 04 大模型发展时间轴
@@ -258,17 +259,17 @@ export const course2: CourseDefinition = {
       id: 'c2-06',
       chapterId: 'c2-world',
       chapterTitle: '四大厂商与最新模型选型',
-      slideTitle: '大厂神仙打架，对普通用户有什么好处？',
+      slideTitle: '从 OpenAI 团队到模型选择',
       template: 'relationship-graph',
       eyebrow: '选工具心态 · 不当单一品牌死忠粉',
-      headline: '四家厂商各卷各的长板，普通人直接“谁强用谁”最划算',
-      accentWord: '谁强用谁',
-      subtitle: '正因为四家路线不同、贴身肉搏，原本昂贵的旗舰模型不断降价提速，连免费档都能办成以前不敢想的大事。',
+      headline: '从团队分工看工具选择',
+      accentWord: '工具选择',
+      subtitle: '以同一份报价为例，先整理原始数据，再查公开资料，最后验证复杂条件。',
       rootNode: {
         name: 'Sam Altman · OpenAI',
         photo: 'assets/portrait-altman.webp',
-        title: '全场景超级入口派',
-        note: '用 Astra / Sol / Terra / Luna 覆盖从秒回到攻坚全梯度，叠加原生 GPT Image 生图能力。',
+        title: 'OpenAI 联合创始人',
+        note: '用 Sol 整理三份报价，遇到交期和预算冲突时，再用 Astra 复核。',
       },
       branches: [
         {
@@ -276,21 +277,21 @@ export const course2: CourseDefinition = {
           photo: 'assets/portrait-musk.webp',
           company: 'xAI · Grok 4.7',
           brandKey: 'grok',
-          philosophy: '卷实时速度与鲜活资讯：追今天刚发生的热点、设每日自动早报无人能替。',
+          philosophy: 'OpenAI 早期联合创始人，后来创办 xAI。查公开报价时核对来源与发布日期。',
         },
         {
           name: 'Dario Amodei',
           photo: 'assets/portrait-dario.webp',
           company: 'Anthropic · Claude 5.6',
           brandKey: 'claude',
-          philosophy: '卷审美质感与连接生态：写深度好文、做精致交互网页、连 MCP 工具链极其省心。',
+          philosophy: '曾在 OpenAI 负责研究，后来联合创办 Anthropic。用 Sonnet 起草对比报告。',
         },
         {
           name: 'Ilya Sutskever',
           photo: 'assets/portrait-ilya.webp',
-          company: '前沿推理与 Google 系追击',
-          brandKey: 'antigravity',
-          philosophy: 'Google DeepMind 与 Antigravity 以 Neon / Carbon / Orchestrator 把多模态与多智能体编排推向新高度。',
+          company: 'OpenAI 联合创始人 · SSI',
+          brandKey: 'openai',
+          philosophy: '曾任 OpenAI 首席科学家，后来联合创办 SSI。复杂推理任务要逐条复核前提。',
         },
       ],
     },
@@ -315,7 +316,7 @@ export const course2: CourseDefinition = {
         },
         {
           name: 'Terra', version: 'GPT-6.1', symbol: '地球', ratio: 10, badge: 'Sol 的一半',
-          use: '看图、读文档、操作网页', example: '读截图里的报错，找出要点哪个按钮，或提取表格数据。',
+          use: '中文写作、看图、操作网页', example: '润色中文文案，读截图里的报错，找出要点的按钮。',
         },
         {
           name: 'Luna', version: 'GPT-6', symbol: '月亮', ratio: 1, badge: '价格基准',
@@ -406,11 +407,11 @@ export const course2: CourseDefinition = {
       eyebrow: '好钢用在刀刃上 · 省时省额度',
       headline: '手头什么活，就点哪一档：新手零纠结对照表',
       accentWord: '零纠结对照表',
-      subtitle: '先看左边的任务，再找你正在用的工具。思考档位以当前客户端显示的选项为准。',
+      subtitle: '先按任务挑模型，再看该模型支持的档位。下面的档位举例仅适用于 Codex，其他工具先用默认设置。',
       columns: [
         { key: 'scene', label: '你手头的日常任务' },
         { key: 'pick', label: '四家工具的模型选择', highlight: true },
-        { key: 'effort', label: '推荐思考档位' },
+        { key: 'effort', label: 'Codex 档位示例' },
         { key: 'feel', label: '怎么判断选对了' },
       ],
       rows: [
@@ -419,7 +420,7 @@ export const course2: CourseDefinition = {
           cells: {
             scene: '随手翻译、润色短句、批量整理几百条素材标签',
             pick: 'OpenAI Luna / Claude Haiku 5.5 / Antigravity Hydrogen / Grok 4.3',
-            effort: 'Low（轻快档）',
+            effort: 'Luna · High',
             feel: '先试 5 条。格式一致、标签准确，再处理整批。',
           },
         },
@@ -429,7 +430,7 @@ export const course2: CourseDefinition = {
           cells: {
             scene: '写公众号与脚本、看截图读 PDF、做日常网页与汇报',
             pick: 'OpenAI Sol（看图可选 Terra）/ Claude Sonnet 5.6 / Antigravity Carbon / Grok 4.7',
-            effort: 'Medium（主力均衡档）',
+            effort: 'Sol · 默认档',
             feel: '先出一版，检查文案和图表是否符合要求。',
           },
         },
@@ -438,7 +439,7 @@ export const course2: CourseDefinition = {
           cells: {
             scene: '从零做一个互动小工具、高审美页面、深度行业拆解',
             pick: 'GPT-6.3 Astra / Claude Opus 5.6 / Antigravity Neon / Grok 4.20',
-            effort: 'High 或更高档',
+            effort: 'Astra · Light 起步，按需加档',
             feel: '让它列出方案，完成后逐项验证功能和关键结论。',
           },
         },
@@ -447,12 +448,12 @@ export const course2: CourseDefinition = {
           cells: {
             scene: '既有整体策划又有大量琐碎执行的综合项目',
             pick: 'Google Antigravity Orchestrator（自动双模协同）',
-            effort: '系统自动调配',
+            effort: '按工具分工',
             feel: '先确认任务拆分，再核对各部分能否合并交付。',
           },
         },
       ],
-      verdict: '日常先用 Sol、Sonnet 5.6 或 Carbon 的 Medium 档。遇到跨文件排错或复杂方案，再切到 Astra、Opus 5.6 或 Neon 的高档，并给出验收条件。',
+      verdict: '杂活用 Luna，看图用 Terra，日常用 Sol，难题用 Astra。先在同一模型调档。换模型前保存目标、材料、已完成项与待核实项，把摘要和原题一并交给新会话。',
     },
 
     // 10 使用层面的清爽素材准备（彻底替代生硬的代码仓库管理页）
@@ -460,7 +461,7 @@ export const course2: CourseDefinition = {
       id: 'c2-10',
       chapterId: 'c2-world',
       chapterTitle: '四大厂商与最新模型选型',
-      slideTitle: '开工前唯一的好习惯：建一个干净的“任务文件夹”',
+      slideTitle: '在练习目录里建海报项目',
       template: 'gear-feature',
       brandKey: 'claude',
       screenshot: 'assets/official/claude.webp',
@@ -523,11 +524,11 @@ export const course2: CourseDefinition = {
       motif: 'wireframe',
       headline: '为什么别人用 AI 出的图高级耐看，你的却像廉价拼贴？',
       accentWord: '高级耐看',
-      subtitle: '看懂 GPT Image 自回归与扩散生图的脾气差异，学会“做减法 + 三轮看图微调 + 存成 Skill”，新手也能稳定出大片。',
+      subtitle: '先看两种生图原理的示意，再做表情包、明信片和三版海报，最后把流程保存为 Skill。',
       summaryPoints: [
         '互动实验室：亲眼看懂 GPT Image 自回归“逐笔精绘”与扩散模型“迷雾去噪”的区别',
         '零门槛上手作品：九宫格打工猫表情包 & 极简留白明信片直接照做',
-        '三轮对话把粗糙初稿改成商用海报，并把你的审美标准存成可复用 Skill',
+        '制作初稿、改标题、调色，再用茶饮复测 Skill',
       ],
     },
 
@@ -541,8 +542,8 @@ export const course2: CourseDefinition = {
       eyebrow: '互动实验室 · 点一下亲眼看懂两种画图方式',
       headline: 'GPT Image 自回归 vs 扩散生图：按顺序画出来，还是从雾里擦出来？',
       accentWord: '自回归 vs 扩散',
-      subtitle: '左边的 GPT Image 像设计师从上到下按块精画，最擅长把中文标题写对、排好九宫格；右边的扩散模型从满屏雪花噪点里擦出光影，氛围感极强。',
-      tipBar: '点击下方「同时生成」或切换题目，直观对比两边在中文排版准确度与画面光影质感上的不同长处。',
+      subtitle: '左边用逐块填充示意自回归，右边用逐步去噪示意扩散。先看 30% 的轮廓，再对照 100% 的成图。',
+      tipBar: '点「播放对比」或拖动进度条。两边用同一张样图演示原理，实际生成过程随模型而变。',
     },
 
     // 13 趣味表情包与极简明信片配方
@@ -677,63 +678,47 @@ export const course2: CourseDefinition = {
       motif: 'circuit',
       headline: '给 AI 插上“通用 USB-C 接口”，直接连通日常软件与服务',
       accentWord: '通用 USB-C 接口',
-      subtitle: '不用碰一行配置代码！带你用真实图文看懂 MCP 是什么、体验滴滴打车多步调用，并在插件面板里点两下鼠标完成连接。',
+      subtitle: '用 DeepWiki 查公开仓库，学习如何添加服务器和核对工具回执。滴滴案例用来演练权限判断。',
       summaryPoints: [
-        '大白话秒懂 MCP：为什么接上它之后，AI 能直接在对话里帮你查滴滴车费与读写资料',
-        '安全底线一眼分清：哪些只读工具随便玩，哪些涉及付钱外发的操作必须由你点确认',
-        '图形界面 3 步点选连上首个 MCP，再附 4 个连插件都不用装的日常轻巧用法',
+        '看懂 MCP 如何连接客户端与外部工具',
+        '模拟叫车，练习确认或拒绝有风险的操作',
+        '在 Codex 添加 DeepWiki 的 HTTP 地址，验证只读调用。没有 MCP 时直接读取网页',
       ],
     },
 
-    // 17 MCP 是什么（配真实滴滴官网截图 + USB-C 直观类比）
+    // 17 从同一个公开仓库理解 MCP
     {
       id: 'c2-17',
       chapterId: 'c2-mcp',
       chapterTitle: 'MCP 连接与现代高效协作',
-      slideTitle: '一句话听懂 MCP：让 AI 直接连通滴滴打车与常用软件',
+      slideTitle: '用 DeepWiki 理解 MCP',
       template: 'gear-feature',
       brandKey: 'mcp',
-      screenshot: 'assets/official/didi-open.webp',
-      screenshotCaption: '真实出行服务场景：接入滴滴出行 MCP 后，AI 可在对话内直接帮你查询实时路线、对比快车/专车预估价并准备行程',
-      eyebrow: '极简科普 · AI 世界的统一 USB-C 插头',
-      headline: '以前软件之间各隔一堵墙，现在用 MCP 一个插口全打通',
-      accentWord: '一个插口全打通',
-      subtitle: 'MCP（模型上下文协议）就像是手机圈统一换成的 USB-C 接口——各大软件（出行、地图、笔记、设计软件、网盘）只要提供官方 MCP 插件，你的 AI 就能即插即用。',
-      rightQuote: '没有 MCP 前，AI 只能查完攻略让你自己打开 App 慢慢填地址；接上 MCP 后，它在对话框里就把询价和准备工作办妥了。',
+      eyebrow: 'MCP · 公开文档查询',
+      headline: '一句话查仓库目录，背后发生了什么？',
+      accentWord: '查仓库目录',
+      subtitle: 'MCP 是客户端与外部工具沟通的协议。以公开仓库 reactjs/react.dev 为例，先看清工具负责哪一步。',
+      rightQuote: 'P20 会用同一仓库核对实际调用。P21 可以直接用浏览器完成查询。',
       features: [
-        {
-          badge: '过去的麻烦',
-          title: '人在多个 App 之间来回切屏当搬运工',
-          description: '问完 AI 去高铁站怎么走，你还得自己切到打车软件输起点终点、看快车多少钱、再切回日历看赶不赶得上。',
-        },
-        {
-          badge: '接上滴滴 MCP 后',
-          title: '一句话查路线、比车型预估价、准备叫车卡片',
-          description: '直接对 AI 说：“我下午 4 点半的高铁，帮我查现在从公司出发打滴滴快车和专车分别多少钱、多久能到”，AI 自动调用滴滴 MCP 返回实时价格卡。',
-          brandKey: 'mcp',
-        },
-        {
-          badge: '一处学会处处通',
-          title: 'Notion 笔记、Figma 设计稿、Canva 海报、浏览器全能连',
-          description: '不只是打车——现在主流办公与创作工具都已上架现成的官方插件卡片，点一下开关登录账号就能让 AI 跨软件协同。',
-          brandKey: 'antigravity',
-        },
+        { badge: '提出需求', title: '在对话中指定仓库', description: '请列出 reactjs/react.dev 的文档目录，标出每个章节的用途。' },
+        { badge: '查询', title: '客户端调用 DeepWiki', description: '通过 MCP 把仓库名传给 read_wiki_structure，工具返回目录。' },
+        { badge: '验证', title: '展开工具调用记录', description: '核对服务名、仓库名和返回内容。再打开仓库主页检查一项。' },
       ],
     },
 
-    // 17b 滴滴打车 MCP 多步真实调用交互实演台
+    // 17b 滴滴打车 MCP 多步模拟调用交互实演台
     {
       id: 'c2-17b',
       chapterId: 'c2-mcp',
       chapterTitle: 'MCP 连接与现代高效协作',
-      slideTitle: '互动实演：滴滴打车 MCP 是怎么一步步帮你办事的？',
+      slideTitle: '模拟滴滴叫车与权限确认',
       template: 'mcp-pet-lab',
       mode: 'didi-mcp',
       eyebrow: '互动演练台 · 点点按钮看清完整过程',
-      headline: '亲手点一遍滴滴打车 MCP：看 AI 如何查价，又如何在付钱前停下等你点头',
-      accentWord: '付钱前停下等你点头',
-      subtitle: '点击下方步骤体验真实链路：查位置、比车价这些安全动作 AI 会自动秒办；但到最后一步真正呼叫扣款前，系统一定会弹窗由你亲自确认。',
-      tipBar: '新手定心丸：正规 AI 工作台在遇到“下单、付钱、外发消息、删除文件”时都会触发人工确认锁，绝不会背着你乱花钱。',
+      headline: '模拟滴滴叫车：查价后，谁决定是否下单？',
+      accentWord: '是否下单',
+      subtitle: '模拟叫车流程。定位和报价均为示例，第四步由你决定是否继续。',
+      tipBar: '实际权限由客户端、服务和授权设置决定。先检查授权范围，涉及付款、外发或删除时主动要求确认。',
     },
 
     // 18 有权限令牌 vs 无令牌边界对比
@@ -1052,9 +1037,9 @@ export const course2: CourseDefinition = {
       slideTitle: '看图练眼力：4 眼看穿一张好作品的“设计骨架”',
       template: 'card-grid',
       eyebrow: '审美养成 · 学骨架不抄皮囊',
-      headline: '当你和 AI 一起看参考图时，重点盯住这 4 个地方',
-      accentWord: '盯住这 4 个地方',
-      subtitle: '养成这 4 个看图直觉，不管是做海报、做网页还是做短视频封面，你一眼就能看出哪里该改：',
+      headline: '对照灯塔明信片，观察这 4 个地方',
+      accentWord: '4 个地方',
+      subtitle: '打开上一页的灯塔图，先观察天空留白、红蓝配色、主体位置和光线。再对照茶饮成品看标题层级。',
       columns: 2,
       cards: [
         {
@@ -1090,12 +1075,12 @@ export const course2: CourseDefinition = {
       id: 'c2-24c',
       chapterId: 'c2-mcp',
       chapterTitle: 'MCP 连接与现代高效协作',
-      slideTitle: '从“偶尔好看”到“次次稳定”：参考 → 提炼 → 套用三步闭环',
+      slideTitle: '从参考图到个人品牌规则',
       template: 'gear-feature',
-      eyebrow: '个人品牌视觉统一秘诀 · REA 闭环',
+      eyebrow: '个人品牌视觉 · 参考、提炼、应用',
       headline: '做自媒体或做产品，如何让每次出的图和页面都像同一家出品？',
       accentWord: '像同一家出品',
-      subtitle: '单次碰巧做出一张好图只是运气；用「找参考（Reference）→ 提规则（Extract）→ 存技能套用（Apply）」三步走，你的个人 IP 视觉就能稳稳统一。',
+      subtitle: '先找参考图，再提炼规则，最后套用到新作品。开源工具 REA（Reverse Engineer Anything）用于分析网页和软件的运行机制。',
       brandKey: 'claude',
       rightQuote: '不用背设计理论：找 2 张最对味的标杆图 → 让 AI 提炼成你的专属色卡与留白红线 → 存进 Skill 长期复用。',
       features: [
@@ -1130,10 +1115,10 @@ export const course2: CourseDefinition = {
       template: 'mcp-pet-lab',
       mode: 'desktop-pet',
       eyebrow: '好玩又能懂逻辑 · 生图角色 + 桌面互动小应用',
-      headline: '给同一个角色画 4 个表情，就能让 AI 拼出陪你工作的桌面小宠物',
+      headline: '给同一个角色画 5 个状态，就能让 AI 拼出陪你工作的桌面小宠物',
       accentWord: '桌面小宠物',
       subtitle: '前面学会了用 GPT Image 保持角色一致画表情，再配合 `Sol / Sonnet 5.6 / Carbon` 做一个简单的状态切换网页，你的原创角色就能在屏幕上动起来提醒你喝水休息！',
-      tipBar: '点击下方不同互动按钮，体验小宠物如何在「日常待机、专注番茄钟、完成欢呼、休息提醒」4 种状态之间切换。',
+      tipBar: '点击下方不同互动按钮，体验小宠物如何在「待机、结对编程、欢呼、专注、休眠」5 种状态之间切换。',
     },
 
     // 25 融会贯通：3 套即学即用的现代实战组合
@@ -1158,15 +1143,15 @@ export const course2: CourseDefinition = {
         {
           num: 'B',
           tag: '高级感视觉复产流',
-          title: '参考图喂上下文 + 三轮减法 + 存 Skill',
+          title: '参考图喂上下文 + 三版迭代 + 存 Skill',
           body: '不再瞎编冗长生图咒语：拖入标杆参考图提取骨架 → 用 GPT Image 出初稿 → 看着画面说人话做减法 → 满意后存成专属生图 `SKILL.md`。',
           brandKey: 'openai',
         },
         {
           num: 'C',
           tag: '跨软件省心连接流',
-          title: '插件面板点选 MCP + 人工确认锁',
-          body: '高频软件（出行查价、笔记、设计软件）在插件商店点「+」一键授权直连；偶尔一次的文档截图直接拖进对话框，省心又安全。',
+          title: '添加 MCP 服务并核对回执',
+          body: '在 Codex 的 MCP 设置添加 DeepWiki 的 HTTP 地址，核对工具名和返回内容。没有 MCP 时，复制公开文档并附上来源。',
           brandKey: 'claude',
         },
       ],
@@ -1180,9 +1165,9 @@ export const course2: CourseDefinition = {
       slideTitle: '第2关通关清单与轻松小练习',
       template: 'checklist-finish',
       eyebrow: '第2关 · 进阶通关验收',
-      headline: '恭喜通关！你已经彻底跟上了 2026 最新的 AI 用法',
-      accentWord: '2026 最新的 AI 用法',
-      subtitle: '不用背晦涩代码，也不用抄过时的八股咒语——会选最新模型、会给真实上下文、会点选连工具，你已经跑在 95% 普通用户前面。',
+      headline: '第 2 阶练习验收',
+      accentWord: '练习验收',
+      subtitle: '按下方任务逐项检查。模型对比请用相同输入，记录每次的得分和用时。',
       items: [
         {
           category: '最新模型选型',
@@ -1191,12 +1176,12 @@ export const course2: CourseDefinition = {
         },
         {
           category: '视觉出片与沉淀',
-          title: '掌握参考图反推 + 三轮做减法微调，并会存成专属 Skill',
+          title: '掌握参考图反推 + 三版海报微调，并会存成专属 Skill',
           detail: '看懂 GPT Image 自回归与扩散生图差异，把调满意的审美让 AI 自动保存为可长期复用的 `SKILL.md`。',
         },
         {
           category: '无代码连工具',
-          title: '会从图形插件面板点选连接 MCP，守住人工确认安全线',
+          title: '会添加 DeepWiki 并验证只读调用',
           detail: '分清只读查询与下单外发权限边界，也懂得用拖文件、贴截图等零配置轻动作快速解决日常小事。',
         },
         {
@@ -1208,9 +1193,10 @@ export const course2: CourseDefinition = {
       homework: {
         title: '今日 15 分钟轻松小练习',
         tasks: [
-          '打开你手头的 AI 工作台（如 Antigravity、ChatGPT/Codex 或 Claude），点开输入框下方的模型菜单，亲手体验一次主力档（如 `Sol / Sonnet 5.6 / Carbon`）与旗舰深思档（如 `Astra / Opus 5.6 / Neon`）回答同一道复杂问题的差别。',
-          '找 1 张你喜欢的海报或卡片截图拖给 AI 提取排版配色骨架，换上你自己的主题生成 1 张原创图或 9 宫格表情包，并让 AI 帮你把满意的风格存成第一份 `SKILL.md`。',
-          '在插件面板里点选连接 1 个安全的只读工具体验一次自动调用。下一关我们进音乐工坊——零乐理用 Suno 做出一首属于你自己的歌！',
+          '分别用 Sol 和 Astra（或你能使用的主力与旗舰模型）在两个新对话里发送这道题。' + modelTest,
+          '每项 1 分，共 3 分。① 算对甲 9600 元、乙 9500 元、丙 9200 元加未知运费。② 排除迟到的乙，推荐已知满足条件的甲。③ 指出丙的运费须不超过 800 元，并说明运费未确认。两款都满分时比较用时。',
+          '对照 P14 的三版海报，检查每轮只改一项。用 P15 的 Skill 换成茶饮，核对产品和标题。',
+          '按 P20 添加 DeepWiki 的 HTTP 地址，验证 read_wiki_structure 的调用记录。没有 MCP 时用 P21 的公开文档核对结果。',
         ],
       },
       nextCourseId: 'c3a',
