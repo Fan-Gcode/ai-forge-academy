@@ -79,26 +79,49 @@ function loadSavedBookmarks(): string[] {
   return [];
 }
 
-/** 兼容课件旧链接，并允许链接指向页内步骤。 */
+/** 兼容课件旧链接，并允许链接指向跟练模式与页内步骤。 */
 function parseCourseFromHash(hash = window.location.hash): {
   courseId?: string;
   slideId?: string;
+  tab?: 'lesson' | 'practice';
   stepIndex?: number;
   route?: string;
 } {
   const clean = hash.replace(/^#/, '').trim();
   if (!clean) return {};
-  const [courseId, slideId, stepId, routeId] = clean.split('/');
-  const stepNumber = /^step-([1-9]\d*)$/.exec(stepId ?? '');
+  const parts = clean.split('/');
+  const [courseId, slideId, seg3, seg4] = parts;
   const matched = COURSES.find((c) => c.id === courseId);
   if (!matched) return {};
+  const isPracticeSeg = seg3 === 'practice';
+  const stepToken = isPracticeSeg ? seg4 : seg3;
+  const routeToken = isPracticeSeg ? parts[4] : seg4;
+  const stepNumber = /^step-([1-9]\d*)$/.exec(stepToken ?? '');
   const stepIndex = stepNumber ? Number(stepNumber[1]) - 1 : undefined;
-  const route = PRACTICES[slideId]?.routes?.find((option) => option.label.toLowerCase() === routeId)?.label;
-  return { courseId: matched.id, slideId, stepIndex, route };
+  const route =
+    slideId
+      ? PRACTICES[slideId]?.routes?.find(
+          (option) => option.label.toLowerCase() === routeToken,
+        )?.label
+      : undefined;
+  const tab: 'lesson' | 'practice' =
+    isPracticeSeg || stepIndex !== undefined || route !== undefined
+      ? 'practice'
+      : 'lesson';
+  return { courseId: matched.id, slideId, tab, stepIndex, route };
 }
 
-function stepHash(courseId: string, slideId: string, index: number, route?: string) {
-  const step = index > 0 || route ? `/step-${index + 1}` : '';
+function stepHash(
+  courseId: string,
+  slideId: string,
+  tab: 'lesson' | 'practice',
+  index: number,
+  route?: string,
+) {
+  if (tab === 'lesson') {
+    return `#${courseId}/${slideId}`;
+  }
+  const step = `/practice/step-${index + 1}`;
   const client = route ? `/${route.toLowerCase()}` : '';
   return `#${courseId}/${slideId}${step}${client}`;
 }
@@ -164,8 +187,16 @@ export const App: React.FC = () => {
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
-  const [stepSelection, setStepSelection] = useState(() => ({
-    slideId: initialHash.slideId, index: initialHash.stepIndex ?? 0, route: initialHash.route,
+  const [stepSelection, setStepSelection] = useState<{
+    slideId?: string;
+    tab: 'lesson' | 'practice';
+    index: number;
+    route?: string;
+  }>(() => ({
+    slideId: initialHash.slideId,
+    tab: initialHash.tab ?? 'lesson',
+    index: initialHash.stepIndex ?? 0,
+    route: initialHash.route,
   }));
   const [toast, setToast] = useState<ToastPayload | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -202,23 +233,69 @@ export const App: React.FC = () => {
   );
   const currentSlide = activeCourse?.slides[safeSlideIndex];
   const practice = currentSlide ? PRACTICES[currentSlide.id] : undefined;
-  const stepCount = practice?.steps.length ??
-    (currentSlide?.template === 'guided-walkthrough' ? currentSlide.steps.length : 0);
-  const stepIndex = stepSelection.slideId === currentSlide?.id
-    ? Math.min(stepSelection.index, Math.max(0, stepCount - 1))
-    : 0;
-  const hasNextStep = stepIndex + 1 < stepCount;
-  const selectedRoute = stepSelection.slideId === currentSlide?.id ? stepSelection.route : undefined;
-  const moveToStep = useCallback((index: number, route = selectedRoute) => {
-    if (activeCourse && currentSlide && index >= 0 && index < stepCount) {
-      const hash = stepHash(activeCourse.id, currentSlide.id, index, route);
+  const slideTab: 'lesson' | 'practice' =
+    practice && stepSelection.slideId === currentSlide?.id && stepSelection.tab === 'practice'
+      ? 'practice'
+      : 'lesson';
+  const selectedRoute =
+    stepSelection.slideId === currentSlide?.id ? stepSelection.route : undefined;
+  const activePracticeRoute =
+    practice?.routes?.find((option) => option.label === selectedRoute) ??
+    practice?.routes?.[0];
+  const practiceStepsLen =
+    activePracticeRoute?.steps.length ?? practice?.steps.length ?? 0;
+  const lessonWalkStepsLen =
+    currentSlide?.template === 'guided-walkthrough' ? currentSlide.steps.length : 0;
+  const stepCount = slideTab === 'practice' ? practiceStepsLen : 0;
+  const stepIndex =
+    stepSelection.slideId === currentSlide?.id
+      ? Math.min(
+          stepSelection.index,
+          Math.max(
+            0,
+            (slideTab === 'practice' ? practiceStepsLen : lessonWalkStepsLen) - 1,
+          ),
+        )
+      : 0;
+  const hasNextStep = slideTab === 'practice' && stepIndex + 1 < stepCount;
+
+  const handleChangeSlideTab = useCallback(
+    (nextTab: 'lesson' | 'practice') => {
+      if (!activeCourse || !currentSlide) return;
+      soundEngine.playClick();
+      const hash = stepHash(activeCourse.id, currentSlide.id, nextTab, 0, selectedRoute);
       if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
-      setStepSelection({ slideId: currentSlide.id, index, route });
-      if (viewportRef.current && viewportRef.current.scrollTop > 0) {
-        viewportRef.current.scrollTo({ top: 0, behavior: 'auto' });
+      setStepSelection({
+        slideId: currentSlide.id,
+        tab: nextTab,
+        index: 0,
+        route: selectedRoute,
+      });
+      viewportRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [activeCourse, currentSlide, selectedRoute],
+  );
+
+  const moveToStep = useCallback(
+    (index: number, route = selectedRoute) => {
+      if (!activeCourse || !currentSlide) return;
+      const maxLen = slideTab === 'practice' ? practiceStepsLen : lessonWalkStepsLen;
+      if (index >= 0 && index < maxLen) {
+        const hash = stepHash(activeCourse.id, currentSlide.id, slideTab, index, route);
+        if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+        setStepSelection({
+          slideId: currentSlide.id,
+          tab: slideTab,
+          index,
+          route,
+        });
+        if (slideTab === 'practice' && viewportRef.current && viewportRef.current.scrollTop > 0) {
+          viewportRef.current.scrollTo({ top: 0, behavior: 'auto' });
+        }
       }
-    }
-  }, [activeCourse, currentSlide, stepCount, selectedRoute]);
+    },
+    [activeCourse, currentSlide, slideTab, practiceStepsLen, lessonWalkStepsLen, selectedRoute],
+  );
   const currentBookmarkKey =
     activeCourse && currentSlide ? `${activeCourse.id}:${currentSlide.id}` : '';
   const isCurrentBookmarked = Boolean(
@@ -258,13 +335,13 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (view !== 'course' || !activeCourse || !currentSlide) return;
-    const hash = stepHash(activeCourse.id, currentSlide.id, stepIndex, selectedRoute);
+    const hash = stepHash(activeCourse.id, currentSlide.id, slideTab, stepIndex, selectedRoute);
     try {
       window.localStorage.setItem(`ai-forge-step:${activeCourse.id}`, hash);
     } catch {
       // 地址栏仍保留当前步骤。
     }
-  }, [view, activeCourse, currentSlide, stepIndex, selectedRoute]);
+  }, [view, activeCourse, currentSlide, slideTab, stepIndex, selectedRoute]);
 
   // 持久化当前课程学习进度至 localStorage
   useEffect(() => {
@@ -301,7 +378,12 @@ export const App: React.FC = () => {
       const selection = fromLink >= 0 ? parsed : parseCourseFromHash(
         resumeHash(targetCourse.id, targetCourse.slides[Math.min(target, targetCourse.slides.length - 1)].id),
       );
-      setStepSelection({ slideId: selection.slideId, index: selection.stepIndex ?? 0, route: selection.route });
+      setStepSelection({
+        slideId: selection.slideId,
+        tab: selection.tab ?? 'lesson',
+        index: selection.stepIndex ?? 0,
+        route: selection.route,
+      });
       if (isMobileMode()) setRailCollapsed(true);
       setView('course');
     };
@@ -330,7 +412,7 @@ export const App: React.FC = () => {
     soundEngine.playClick();
     if (isMobileMode()) setRailCollapsed(true);
     setView('hub');
-    setStepSelection({ slideId: undefined, index: 0, route: undefined });
+    setStepSelection({ slideId: undefined, tab: 'lesson', index: 0, route: undefined });
     if (window.location.hash) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -351,7 +433,12 @@ export const App: React.FC = () => {
       setSlideIndex(clamped);
       const hash = resumeHash(target.id, target.slides[clamped].id);
       const selection = parseCourseFromHash(hash);
-      setStepSelection({ slideId: selection.slideId, index: selection.stepIndex ?? 0, route: selection.route });
+      setStepSelection({
+        slideId: selection.slideId,
+        tab: selection.tab ?? 'lesson',
+        index: selection.stepIndex ?? 0,
+        route: selection.route,
+      });
       setView('course');
       if (isMobileMode()) setRailCollapsed(true);
       window.history.pushState(null, '', hash);
@@ -368,7 +455,7 @@ export const App: React.FC = () => {
       setActiveCourseId(target.id);
       setDirection('forward');
       setSlideIndex(clamped);
-      setStepSelection({ slideId: undefined, index: 0, route: undefined });
+      setStepSelection({ slideId: undefined, tab: 'lesson', index: 0, route: undefined });
       setView('course');
       if (isMobileMode()) setRailCollapsed(true);
       const slideId = target.slides[clamped]?.id;
@@ -409,7 +496,7 @@ export const App: React.FC = () => {
       if (clamped === safeSlideIndex) return;
       setDirection(clamped > safeSlideIndex ? 'forward' : 'back');
       setSlideIndex(clamped);
-      setStepSelection({ slideId: undefined, index: 0, route: undefined });
+      setStepSelection({ slideId: undefined, tab: 'lesson', index: 0, route: undefined });
       const targetSlide = activeCourse.slides[clamped];
       window.history.pushState(null, '', `#${activeCourse.id}/${targetSlide.id}`);
       soundEngine.playSlideTurn(Boolean(targetSlide.deepTransition));
@@ -426,12 +513,12 @@ export const App: React.FC = () => {
   }, [hasNextStep, moveToStep, stepIndex, safeSlideIndex, totalSlides, handleSelectSlide]);
 
   const handlePrev = useCallback(() => {
-    if (stepIndex > 0) {
+    if (slideTab === 'practice' && stepIndex > 0) {
       moveToStep(stepIndex - 1);
     } else if (safeSlideIndex > 0) {
       handleSelectSlide(safeSlideIndex - 1);
     }
-  }, [stepIndex, moveToStep, safeSlideIndex, handleSelectSlide]);
+  }, [slideTab, stepIndex, moveToStep, safeSlideIndex, handleSelectSlide]);
 
   const handleJumpToSlide = useCallback(
     (slideId: string) => {
@@ -710,6 +797,8 @@ export const App: React.FC = () => {
               <SlideRenderer
                 slide={currentSlide}
                 practice={practice}
+                slideTab={slideTab}
+                onChangeSlideTab={handleChangeSlideTab}
                 stepIndex={stepIndex}
                 selectedRoute={selectedRoute}
                 onSelectStep={moveToStep}
@@ -725,12 +814,12 @@ export const App: React.FC = () => {
                 type="button"
                 className="nav-circle-btn"
                 onClick={handlePrev}
-                disabled={safeSlideIndex <= 0 && stepIndex === 0}
-                title={stepIndex > 0 ? '上一步（← / PageUp）' : '上一页（← / PageUp）'}
-                aria-label={stepIndex > 0 ? '上一步' : '上一页'}
+                disabled={safeSlideIndex <= 0 && !(slideTab === 'practice' && stepIndex > 0)}
+                title={slideTab === 'practice' && stepIndex > 0 ? '上一步（← / PageUp）' : '上一页（← / PageUp）'}
+                aria-label={slideTab === 'practice' && stepIndex > 0 ? '上一步' : '上一页'}
               >
                 <span aria-hidden="true">←</span>
-                <span className="nav-mob-label">{stepIndex > 0 ? '上一步' : '上一页'}</span>
+                <span className="nav-mob-label">{slideTab === 'practice' && stepIndex > 0 ? '上一步' : '上一页'}</span>
               </button>
 
               <button

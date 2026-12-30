@@ -432,14 +432,22 @@ html.light .slide-nav-dock {
   transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-circle-btn.nav-next-btn:not(:disabled) {
+.nav-circle-btn.nav-next-btn {
   width: auto;
   padding: 0 14px;
   background: var(--gold);
   border-color: var(--gold);
   color: #111;
   font-weight: 800;
+  white-space: nowrap;
   box-shadow: 0 4px 14px rgba(255, 194, 0, 0.22);
+}
+
+.nav-circle-btn.nav-next-btn:disabled {
+  background: var(--panel-2);
+  border-color: var(--line);
+  color: var(--mute);
+  box-shadow: none;
 }
 
 .nav-circle-btn.nav-next-btn:hover:not(:disabled) {

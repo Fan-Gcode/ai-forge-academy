@@ -8,7 +8,7 @@ export const modelChecks = [
 
 export const modelPairs = {
   Codex: ['GPT-6.2 Sol', 'GPT-6.3 Astra'],
-  Antigravity: ['Gemini Neon', 'Gemini Carbon'],
+  Antigravity: ['Gemini Carbon', 'Gemini Neon'],
 };
 
 export type ModelClient = keyof typeof modelPairs;

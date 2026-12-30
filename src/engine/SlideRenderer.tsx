@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import { BookOpen, Sparkles } from 'lucide-react';
 import type { SlideData } from './types';
 import type { Practice } from '../data/practice';
 import { PracticeSlide } from '../components/slides/PracticeSlide';
@@ -74,6 +75,8 @@ const VideoPackageLab = lazy(() =>
 export interface SlideRendererProps {
   slide: SlideData;
   practice?: Practice;
+  slideTab?: 'lesson' | 'practice';
+  onChangeSlideTab?: (tab: 'lesson' | 'practice') => void;
   stepIndex: number;
   selectedRoute?: string;
   onSelectStep: (index: number, route?: string) => void;
@@ -97,6 +100,8 @@ const LabLoadingFallback: React.FC = () => (
 export const SlideRenderer: React.FC<SlideRendererProps> = ({
   slide,
   practice,
+  slideTab = 'lesson',
+  onChangeSlideTab,
   stepIndex,
   selectedRoute,
   onSelectStep,
@@ -193,25 +198,68 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
     }
   };
 
+  const hasFiles = Boolean(practice?.files && practice.files.length > 0);
+  const practiceStepTotal = practice?.steps.length ?? 0;
+
   return (
     <div
       key={slide.id}
       className={`slide-canvas ${isFullbleed ? 'is-fullbleed' : ''} ${animClass}`}
     >
       <Suspense fallback={<LabLoadingFallback />}>
-        {practice ? (
-          <PracticeSlide key={slide.id} slide={slide} practice={practice} stepIndex={stepIndex} selectedRoute={selectedRoute} onSelectStep={onSelectStep}>
-            {practice.keepLesson && (
-              <details className="practice-original">
-                <summary>{practice.keepLesson === 'lab' ? '打开交互实验' : '展开课程详解'}</summary>
-                {renderContent()}
-              </details>
-            )}
-          </PracticeSlide>
-        ) : renderContent()}
+        {practice && onChangeSlideTab && (
+          <div className="lesson-mode-bar" role="tablist" aria-label="视图模式切换">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={slideTab === 'lesson'}
+              className={`lesson-mode-tab ${slideTab === 'lesson' ? 'is-active' : ''}`}
+              onClick={() => onChangeSlideTab('lesson')}
+            >
+              <BookOpen size={14} aria-hidden="true" />
+              <span>图文精讲</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={slideTab === 'practice'}
+              className={`lesson-mode-tab ${slideTab === 'practice' ? 'is-active' : ''}`}
+              onClick={() => onChangeSlideTab('practice')}
+            >
+              <Sparkles size={14} aria-hidden="true" />
+              <span>
+                动手跟练
+                {practiceStepTotal > 0 ? `（${practiceStepTotal} 步` : ''}
+                {practiceStepTotal > 0
+                  ? hasFiles
+                    ? ' · 含素材包）'
+                    : '）'
+                  : ''}
+              </span>
+            </button>
+          </div>
+        )}
+
+        {practice && slideTab === 'practice' ? (
+          <PracticeSlide
+            key={slide.id}
+            slide={slide}
+            practice={practice}
+            stepIndex={stepIndex}
+            selectedRoute={selectedRoute}
+            onSelectStep={onSelectStep}
+          />
+        ) : (
+          renderContent()
+        )}
+
         {slide.sources && (
-          <nav className="slide-source-links" aria-label="资料来源">
-            {slide.sources.map(({ label, url }) => <a key={url} href={url} target="_blank" rel="noreferrer">{label} ↗</a>)}
+          <nav className="slide-source-links" aria-label="官方参考资料">
+            {slide.sources.map(({ label, url }) => (
+              <a key={url} href={url} target="_blank" rel="noreferrer">
+                {label} ↗
+              </a>
+            ))}
           </nav>
         )}
       </Suspense>

@@ -74,17 +74,17 @@ export function DeepWikiReceipt() {
   }
 
   return (
-    <section className="effort-demo mcp-receipt" aria-label="DeepWiki 公开仓库实测">
-      <h3>在网页上查一次公开仓库</h3>
-      <p>电脑和手机都可用。只发送仓库名 reactjs/react.dev。回执验证 DeepWiki 服务，桌面连接请按下方步骤在 Codex 确认。</p>
+    <section className="effort-demo mcp-receipt" aria-label="免安装网页体验真实 MCP 调用">
+      <h3>零门槛体验：点一下看真实 MCP 服务如何返回数据</h3>
+      <p>手机和电脑免安装直接可试！点击下方按钮，网页会按标准 MCP 协议向免登录的公开知识库（DeepWiki）发起一次真实只读查询并展示返回结果。</p>
       <button type="button" className="model-trial-copy" onClick={run} disabled={status === 'loading'}>
-        {status === 'loading' ? '正在查询…' : '查询公开目录'}
+        {status === 'loading' ? '正在通过 MCP 协议连接…' : '点我发起一次真实 MCP 查询'}
       </button>
       <div role="status" aria-live="polite">
-        {status === 'error' && <p>{result} <a href="#c2/c2-20">打开公开文档练习</a></p>}
+        {status === 'error' && <p>{result} <a href="#c2/c2-20">去看看免插件的轻巧方法</a></p>}
         {status === 'done' && (
           <>
-            <p><strong>查询成功</strong> · DeepWiki / {tool} · {repository}</p>
+            <p><strong>连接成功 ✓</strong> · 已从远程 MCP 服务取回结构化目录</p>
             <pre>{result}</pre>
           </>
         )}

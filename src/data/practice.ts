@@ -152,18 +152,18 @@ const codexModelSteps: PracticeStep[] = [
 
 const antigravityModelSteps: PracticeStep[] = [
   {
-    ...step('选择模型', 'Antigravity → Chat → 输入区的模型菜单', '点模型菜单，选择 Gemini Carbon 或 Gemini Neon。日常整理和编码先试 Neon，复杂推理和结果复核优先考虑 Carbon。', '输入区显示选中的 Gemini 模型和可用思考强度。', '没看到 Neon 或 Carbon 时可以用 Helium 或 Hydrogen 练习。直接核对菜单可选模型和该模型支持的档位。'),
+    ...step('选择模型', 'Antigravity → 对话输入框下方 → 模型选择器', '点开输入框下方的模型菜单：头号旗舰推理选 Gemini Neon（排在首位，支持最高 Extra 档），日常均衡主力可选 Gemini Carbon，免费版/轻量高频执行可选 Gemini Helium 或 Hydrogen。', '输入区显示选中的模型名及当前思考档位。', '如果当前套餐里 Neon/Carbon 显示置灰，可先直接用全套餐开放的 Gemini Helium 或 Hydrogen 完成跟练。'),
     image: { src: 'assets/official/antigravity-models.webp', alt: 'Antigravity 官方说明 · 模型与思考档位菜单', mark: [38.3, 65.6, 23.5, 29.5] },
-    extraImage: { src: 'assets/official/antigravity-cli-models.webp', alt: '实测 agy models · Neon 和 Carbon 对应的档位与模型名' },
+    extraImage: { src: 'assets/official/antigravity-cli-models.webp', alt: '实测模型档位列表 · Neon 拥有最高 XHigh (Extra) 档' },
   },
   {
-    ...step('调思考强度', 'Antigravity → 固定模型 → 选择思考档', 'Neon 和 Carbon 分别核对档位。Neon 可选 Low、Medium、High、Extra，Carbon 可选 Low、Medium、High。用同一题比较不同档位，或复制对应的 agy 命令。', '在自己的菜单里选一个可用档位，保持模型不变，比较两次结果。', '不同模型有各自的思考档位。先读菜单再操作。'),
+    ...step('调思考强度', 'Antigravity → 固定模型 → 选择思考级别', '在同一个模型下体验不同思考深度：Neon 支持 Low、Medium、High、Extra 四档；Carbon 支持 Low、Medium、High 三档。在上方滑块切换可查看同题实测对比。', '能在自己的菜单里切换思考级别，理解简单小事用低档、复杂推演开高档。', '不同模型开放的思考档位略有差异，以菜单实际显示为准。'),
     effort: true,
   },
   {
-    ...step('选择协作模式', 'Antigravity → 模型菜单 → Orchestrator', '大任务有规划、实施、验收等环节时，可选账号支持的 Orchestrator 预设。所选规划模型拆任务和核对结果，执行模型完成具体步骤。查看预设实际使用的规划模型与执行方式。改一句文案时继续用普通模型。', '能指出要由规划模型检查什么、执行模型交付什么。', '看不到 Orchestrator 时，用当前模型列清单，逐项执行和检查。'),
-    visual: visual('操作示意', '网页上线前检查', [
-      ['规划', '列出布局、表单和手机兼容检查'], ['执行', '按清单逐项检查'], ['验收', '汇总复现步骤和证据'],
+    ...step('开启自动编排', 'Antigravity → 模型菜单 → Orchestrator', '当一个任务既需要周密规划又有很多琐碎执行步骤时，直接选 Orchestrator：系统默认派旗舰 Gemini Neon（或 Carbon）做总规划师，再交由高速的 Gemini Helium（或 Hydrogen）分头落地执行。', '理解规划模型负责定方案与验收、执行模型负责快跑干活的双模配合机制。', '当前套餐未开放 Orchestrator 时，也可先让当前模型列出 3 步清单，确认后再让它执行。'),
+    visual: visual('操作示意', 'Orchestrator 自动双模配合', [
+      ['总规划师（Neon / Carbon）', '只读拆解蓝图、制定验收标准与卡点重规划'], ['高速执行官（Helium / Hydrogen）', '按蓝图快速改文件、查资料与跑验证', true], ['你只需负责', '看最终预览并拍板确认'],
     ]),
   },
   compareModels,
@@ -311,23 +311,23 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     ],
   },
   'c2-15': {
-    title: '保存海报 Skill，确认新会话能调用',
-    scenario: '下载并解压练习包，电脑上打开解压出的 poster-practice 文件夹。手机可下载文件、放大截图，项目写入与调用在电脑完成。',
+    title: '让 AI 自动保存海报 Skill，并在新对话一键复用',
+    scenario: '下载并解压三版海报练习包，在桌面端打开解压出的 poster-practice 文件夹，体验“一句话让 AI 归纳并保存技能卡”。',
     source: 'https://learn.chatgpt.com/docs/build-skills',
     files: [file('下载三版海报练习包', 'drink-poster-practice.zip'), file('下载 SKILL.md 样例', 'SKILL.md'), file('下载茶饮成品', 'tea.webp')],
     steps: [
       {
-        ...step('保存并打开规则', '下载练习包 → 解压 → Codex 打开 poster-practice → 复制指令', '先核对项目根目录能看到 brief.md 和 coffee-v1.webp 至 coffee-v3.webp。发送指令，完成后打开返回的路径，核对 name 与 description。', '在项目内的 .agents/skills/drink-poster/SKILL.md 看到名称 drink-poster 和三版规则。', '先确认打开了包含 brief.md 的项目文件夹。macOS Finder 可用 Command + Shift + . 显示 .agents，Windows 可开启「隐藏的项目」。手动安装时，把样例放到 .agents/skills/drink-poster/SKILL.md。', '在当前项目读取 brief.md（若使用 P10 的文件夹，则读取海报练习.md）和 coffee-v1.webp、coffee-v2.webp、coffee-v3.webp。根据它们创建 .agents/skills/drink-poster/SKILL.md。写清主题输入、三版步骤和验收标准。写完后打开文件并给我相对路径。'),
-        image: { src: 'practice/skill-file.webp', alt: '实测创建与文件核对 · 路径和 drink-poster 元信息', mark: [2, 18, 95, 30] },
+        ...step('一句话让 AI 归纳存卡', '下载练习包 → 解压 → 桌面端打开 poster-practice → 发送指令', '确认文件夹里有 brief.md 和三版咖啡海报图后，复制下方大白话指令发给 AI，让它自动总结三版演进规律并保存为项目的饮品海报 Skill。', 'AI 自动创建好饮品海报 SKILL.md 说明文件，并告诉你已保存成功。', '如果你想亲自点开生成的技能文件看看：它默认保存在项目里的 .agents/skills/drink-poster/SKILL.md（macOS 按 Command+Shift+. 或 Windows 勾选“隐藏的项目”即可看见）。', '请读取当前文件夹里的 brief.md（或海报练习.md）以及 coffee-v1.webp、coffee-v2.webp、coffee-v3.webp，帮我总结这三版海报的排版留白与迭代规律，自动在当前项目创建一份名为 drink-poster 的生图 Skill（SKILL.md），写清三步出图规则与验收标准。'),
+        image: { src: 'practice/skill-file.webp', alt: '实测：AI 自动归纳并生成 drink-poster 技能说明文件', mark: [2, 18, 95, 30] },
       },
       {
-        ...step('新会话验证 Skill', '同一项目 → 新会话 → 选择 drink-poster → 查看读取记录', '新开对话，在桌面端输入 @ 并从菜单选中 drink-poster。在 CLI 输入 $drink-poster 或用 /skills。粘贴例句。在操作记录中找到读取 SKILL.md 的项目相对路径。', '读到项目内的 .agents/skills/drink-poster/SKILL.md，答复列出 v1 初稿、v2 只改标题、v3 只调色。', '找不到时重开项目，核对真实根目录和 YAML 头。在 CLI 输入 /skills 或用 $ 提及。操作记录不可见时可让 Codex 打开这份文件，逐条引用规则验证。', '使用 $drink-poster Skill。主题「晚风茶饮」，副标题「下午 4 点 · 带走一杯」，右下是冰茶。先只读海报规则。请告诉我实际读取的项目相对路径，并列出三版验收项。'),
-        image: { src: 'practice/skill-run.webp', alt: '实测新会话 · 读取成功且返回三版规则', mark: [2, 19, 96, 33] },
+        ...step('新开对话测试记忆', '同一项目 → 新开对话 → 点名使用 drink-poster Skill', '新开一个干净对话，输入 @ 选中 drink-poster（或直接说“按饮品海报 Skill 规则”），先让它复述一遍刚才存好的三步要求，确认不用你从头再教一遍。', '新对话秒懂你的海报规范，准确列出初稿构图、标题放大与色调微调三步标准。', '如果新对话没找到该技能，确认你仍在刚才同一个项目文件夹内开启对话。', '请使用我们刚存好的 drink-poster 海报 Skill：这次新品叫「晚风茶饮」，副标题「下午 4 点 · 带走一杯」，右下角放冰茶。请先复述我们将采用的三步海报标准。'),
+        image: { src: 'practice/skill-run.webp', alt: '实测：新对话无需重教，直接调出三版海报规范', mark: [2, 19, 96, 33] },
       },
       {
-        ...step('换题并核对成品', '同一项目 → 已验证的 Skill → 生图 → 对照成品', '在支持生图的会话里，按刚才读到的规则生成晚风茶饮。用咖啡定稿做布局参考，对照下方两张图。', '主标题为「晚风茶饮」，副标题为「下午 4 点 · 带走一杯」。原来的咖啡换成冰茶，右下主体和左上标题位置保留。', '当前会话没有生图功能时，把刚验证过的规则和原图一起交给支持生图的对话，再逐项核对。', '根据已验证的 drink-poster 规则，做一张 4:5 竖版海报。保留参考图的右下主体和左上文字位置。右下换成冰茶，主标题「晚风茶饮」，副标题「下午 4 点 · 带走一杯」。'),
-        before: { src: 'practice/coffee-v3.webp', alt: '换题前 · 晨光咖啡定稿' },
-        image: { src: 'practice/tea.webp', alt: '换题后 · 晚风茶饮成品参考' },
+        ...step('换新品一键出同款海报', '同一项目 → 按已验证的 Skill 生图 → 对照成品', '在支持生图的窗口里，把咖啡定稿当参考图拖进去，按刚才调出的 Skill 规则直接生成「晚风茶饮」新品海报，对照下方两张图看版式是不是稳稳统一！', '主标题变为「晚风茶饮」，咖啡换成了冰茶，而右下主体 + 左上留白标题的高级感版式完美延续。', '当前窗口若未开生图，可把规则与咖啡定稿一起拖进 ChatGPT / GPT Image 对话框直接生成。', '根据 drink-poster 规则做一张 4:5 竖版海报：完全保留参考图的右下主体位置与左上留白排版，把右下角饮品换成冰茶，主标题写「晚风茶饮」，副标题写「下午 4 点 · 带走一杯」。'),
+        before: { src: 'practice/coffee-v3.webp', alt: '原标杆 · 晨光咖啡定稿' },
+        image: { src: 'practice/tea.webp', alt: '复用 Skill 换题成品 · 晚风茶饮' },
       },
     ],
   },
@@ -341,23 +341,22 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     ],
   },
   'c2-19': {
-    title: '连接 DeepWiki，并核对一次工具调用',
-    scenario: '电脑按截图在 Codex 接入 DeepWiki。手机可以到第 3 步直接查公开仓库，拿一条真实回执做对照。',
+    title: '零账号风险练手：连一个免登录公开 MCP 服务试试水',
+    scenario: '新手第一次连 MCP 不必绑定私人账号！这里用一个免登录、纯只读的公开文档服务（DeepWiki）练手；手机用户也可以直接点第 3 步按钮在线体验真实 MCP 返回。',
     source: 'https://learn.chatgpt.com/docs/extend/mcp',
-    links: [{ label: '添加表单截图来源 · Ideogram', url: 'https://ideogram.ai/blog/add-mcp-server-to-codex/' }],
     steps: [
       {
-        ...step('添加 HTTP 服务器', '设置 → MCP servers 或 Plugins / MCPs → Add MCP server → Save', '按截图打开添加表单。名称填 deepwiki，传输选 Streamable HTTP，URL 用下面的 DeepWiki 地址。保存后重新打开会话。公开 DeepWiki 无需令牌。', 'MCP 列表出现 deepwiki，地址以 /mcp 结尾。', '如用 CLI，执行 codex mcp add deepwiki --url https://mcp.deepwiki.com/mcp，再执行 codex mcp list 查看配置。', 'https://mcp.deepwiki.com/mcp'),
-        image: { src: 'assets/official/codex-mcp-add.webp', alt: '桌面端截图 · Plugins 的 Add 菜单里选择 Add MCP server', mark: [58, 76, 36, 18] },
-        extraImage: { src: 'assets/official/codex-mcp-form.webp', alt: '桌面端真实表单 · 图中站点为示例，跟练时填 DeepWiki 地址', mark: [4, 32, 91, 64] },
+        ...step('在插件面板点添加', '设置 / Plugins → MCP servers → Add MCP server → Save', '除了直接在插件商店点现成卡片外，也可以像截图这样点「Add MCP server」填入任意公开 MCP 网址：名称填 deepwiki，连接方式选 Streamable HTTP，粘贴下方公开地址保存即可（全程免注册、免密钥）。', 'MCP 列表里多出一条已启用的 deepwiki 服务。', '如果你在 Antigravity 桌面端，打开左侧「插件 → MCP 服务器 → 添加 (+)」同样支持一键搜索或填入网址连接。', 'https://mcp.deepwiki.com/mcp'),
+        image: { src: 'assets/official/codex-mcp-add.webp', alt: '桌面端截图 · 在 Plugins 菜单点 Add MCP server', mark: [58, 76, 36, 18] },
+        extraImage: { src: 'assets/official/codex-mcp-form.webp', alt: '桌面端添加表单 · 填入名称与公开服务网址即可保存', mark: [4, 32, 91, 64] },
       },
       {
-        ...step('确认连接状态', 'Codex 设置 → MCP servers → deepwiki', '确认开关已启用。CLI 可用 codex mcp list 检查配置，交互会话可输入 /mcp 看已加载的服务和工具。打开新会话后再查一次，收到工具回执才算接通。', '服务器已启用。下一步会验证 read_wiki_structure 确实返回数据。', '若显示连接失败，检查地址、网络和重开会话。只允许当前公开只读查询。'),
-        image: { src: 'practice/mcp-list.webp', alt: '实测连接状态 · CLI 列表显示 enabled', mark: [2, 45, 96, 28] },
+        ...step('看一眼开关已亮起', 'MCP servers 列表 → 确认 deepwiki 处于开启状态', '确认列表里的开关处于启用（enabled）状态，然后新开一个聊天窗口准备测试。', '服务状态显示已启用，随时可以在对话里唤醒。', '若提示连接超时，检查一下网络后重新打开对话窗口即可。'),
+        image: { src: 'practice/mcp-list.webp', alt: '连接状态示意 · 服务显示 enabled 已就绪', mark: [2, 45, 96, 28] },
       },
       {
-        ...step('展开工具回执', 'Codex 新会话 → 发送测试指令 → 展开工具调用记录', '桌面 Codex 里发送下方指令。如果要求审批，核对工具和仓库后允许本次只读调用，再展开工具记录。手机可以直接点上方的「查询公开目录」核对服务回执。', '记录显示 deepwiki · read_wiki_structure、reactjs/react.dev 和 Overview、Content System 等目录。', '只有聊天回答时，回到服务器设置核对连接与审批，再新开会话重试。手机端无法添加时可从 P21 走公开文档路径。', '请在 DeepWiki 调用 read_wiki_structure，仓库填写 reactjs/react.dev。展示返回的前两级目录标题，并告诉我使用的工具名。'),
-        image: { src: 'practice/mcp-result.webp', alt: '实测 Codex 回执 · 工具成功返回 Overview 与 Content System', mark: [2, 22, 96, 70] },
+        ...step('发句话看它自动调工具', '新对话 → 直接提问（或点上方按钮网页直测）', '在电脑新对话里发送下方测试句（或直接点本页上方的「点我发起一次真实 MCP 查询」按钮），亲眼看看 AI 是怎么自动去外部服务把最新目录抓回来的！', '看到工具调用成功回执并列出清晰的章节目录，你的第一次无风险 MCP 连接就圆满跑通了！', '手机看课的同学直接点上方黄色体验按钮，就能在当前网页收到一模一样的真实 MCP 数据回执。', '请通过刚连好的 DeepWiki 工具帮我查一下 reactjs/react.dev 公开知识库的前两级目录结构，并用中文大白话告诉我它分哪几块。'),
+        image: { src: 'practice/mcp-result.webp', alt: '实测回执 · AI 自动调用外部 MCP 工具拿回最新目录', mark: [2, 22, 96, 70] },
       },
     ],
   },
@@ -398,15 +397,14 @@ export const PRACTICES: Partial<Record<string, Practice>> = {
     ],
   },
   'c2-24c': {
-    title: '从参考图到个人品牌规则',
-    scenario: '把两张作品共同的版式写入 Skill。网页功能研究可以另看开源工具 REA。',
-    links: [{ label: 'REA · 开源项目说明', url: 'https://github.com/morluto/rea' }],
+    title: '把两张同系列作品提炼成个人品牌视觉 Skill',
+    scenario: '对照晨光咖啡与晚风茶饮两张同系列成品海报，提炼它们共同的版式基因并存成长期复用的品牌规范。',
     files: [file('下载规则样例', 'SKILL.md')],
     steps: [
-      { ...step('提炼规则', '对话 → 上传两张成品 → 提炼共性', '比较咖啡与茶饮海报，提炼稳定的条件，再列出随主题更换的内容。', '规则写清画幅、主体位置、标题和留白。', '先用本课两张海报做对照。', '比较这两张作品，把共同的版式、光线和字重写成可检查的规则。另列每期要替换的产品、主标题和副标题。'),
-        image: { src: 'practice/coffee-v3.webp', alt: '参考样例 · 晨光咖啡' } },
-      { ...step('复用规则', '项目 → 保存 SKILL.md → 新会话', '把规则存进项目，换一款饮品做新图并核对。', '新作品沿用布局，产品和文字已更新。', '如果需要研究网页交互动效的实现，可以查看 REA 项目说明。', '把规则存入当前项目的饮品海报 Skill。使用新主题「晚风茶饮」复测，逐条报告哪些规则已经满足。'),
-        image: { src: 'practice/tea.webp', alt: '复用样例 · 晚风茶饮' } },
+      { ...step('提炼共同视觉基因', '对话 → 拖入两张满意成品 → 提炼固定规则', '把咖啡与茶饮两张定稿图一起发给 AI，让它找出“哪些版式留白永远固定不变、哪些产品文字每期替换”。', '得到清晰的画幅比例、主体摆位、留白占比与字重层级清单。', '手头暂时没有自己的图时，可直接用本页提供的咖啡和茶饮样图体验。', '请对比这两张系列海报，把它们共同保持高级感的版式比例、留白区域、光线色温和字重对比写成一套可检查的固定视觉规则，并列出每期上新只需替换的 3 个要素。'),
+        image: { src: 'practice/coffee-v3.webp', alt: '标杆作品 1 · 晨光咖啡' } },
+      { ...step('存成个人品牌 Skill', '项目 → 保存为 SKILL.md → 下期新品直接调用', '让 AI 把这套固定规则存进你的品牌视觉 Skill，以后做第三款、第十款新品都能保持像同一家品牌出品！', '新作品稳稳沿用统一留白与排版呼吸感，仅更新当期产品与文案。', undefined, '请把上面总结的固定视觉规范保存为当前项目的个人品牌海报 Skill，并用新主题「桂花乌龙冷萃」帮我检查一遍各要素应该怎么摆。'),
+        image: { src: 'practice/tea.webp', alt: '同系列作品 2 · 晚风茶饮' } },
     ],
   },
   'c3a-06': {

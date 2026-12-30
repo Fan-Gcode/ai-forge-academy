@@ -39,7 +39,7 @@ const settings: Record<EffortModel, {
       Low: '提示核对运费是否包括送货上门、装卸，并确认到货的起算日。',
       Extra: '整理成报价与交期对照表，指出甲是当前唯一已确认满足预算及交期的方案。',
     },
-    detail: 'Antigravity 的模型菜单选 Gemini Neon，强度选 Low、Medium、High 或 Extra。CLI 模型名中的 xhigh 对应 Extra。',
+    detail: 'Antigravity 模型菜单首位的头号旗舰 Gemini Neon，支持 Low、Medium、High 及最高 Extra（CLI 对应 xhigh）四档推理预算，也是 Orchestrator 默认规划师。',
   },
   Carbon: {
     model: 'Gemini Carbon',
@@ -53,7 +53,7 @@ const settings: Record<EffortModel, {
       Low: '把丙的运费分成低于 400 元、400 至 800 元、高于 800 元三种情况。',
       High: '另说明丙运费恰好 400 元时，价格与甲持平，交期提前一天。',
     },
-    detail: 'Carbon 用于复杂推理和复核。当前 Antigravity 菜单示例提供 Low、Medium、High。CLI 对应 gemini-4-carbon-low、medium、high。',
+    detail: 'Carbon 是兼顾多模态质量与响应速度的均衡主力模型，提供 Low、Medium、High 三档思考强度。',
   },
 };
 
@@ -80,8 +80,8 @@ export function EffortDemo({ client }: { client: ModelClient }) {
     <section className="effort-demo" aria-label="同题调档演示">
       {client === 'Antigravity' && (
         <div className="practice-route" role="group" aria-label="调档演示模型">
-          <button type="button" aria-pressed={gemini === 'Neon'} onClick={() => chooseGemini('Neon')}>Neon · 日常主力</button>
-          <button type="button" aria-pressed={gemini === 'Carbon'} onClick={() => chooseGemini('Carbon')}>Carbon · 复杂推理</button>
+          <button type="button" aria-pressed={gemini === 'Neon'} onClick={() => chooseGemini('Neon')}>Neon · 旗舰深思（含 Extra）</button>
+          <button type="button" aria-pressed={gemini === 'Carbon'} onClick={() => chooseGemini('Carbon')}>Carbon · 均衡主力</button>
         </div>
       )}
       <EffortPanel key={selected} client={client} selected={selected} />
@@ -142,9 +142,9 @@ function EffortPanel({ client, selected }: { client: ModelClient; selected: Effo
       <p>{selected === 'Codex' ? '本次 Light 和 Medium 都得 3 分。' : selected === 'Neon' ? '本次 Low 和 Extra 都得 3 分。' : '本次 Low 和 High 都得 3 分。'} 用你收到的答复核对评分项，记录得分和用时。</p>
       {command && (
         <details className="practice-copy effort-command">
-          <summary>用终端复现这一档</summary>
+          <summary>进阶选看：用命令行一键复现该档位</summary>
           <pre>{command}</pre>
-          <button type="button" onClick={copyCommand}>复制当前档位命令</button>
+          <button type="button" onClick={copyCommand}>复制命令</button>
         </details>
       )}
     </>

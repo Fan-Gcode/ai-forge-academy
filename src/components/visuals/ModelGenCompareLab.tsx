@@ -84,19 +84,19 @@ function drawFallbackPoster(ctx: CanvasRenderingContext2D) {
 
 const COMPARE_ROWS = [
   {
-    dim: '原理',
-    ar: '把图像表示为有顺序的单元，根据已有单元预测下一个。',
-    diff: '从带噪的表示出发，通过多次更新得到更清晰的图像。',
+    dim: '画图方式',
+    ar: '像写文章接龙一样，从左上到右下按顺序逐块精绘，对位置与字形把控极严。',
+    diff: '像暗房冲印照片一样，整张画布先铺满雪花噪点，再全局同步擦出清晰光影。',
   },
   {
-    dim: '观察画布',
-    ar: '左图用逐行亮起的网格演示顺序。真实模型的表示和顺序可以不同。',
-    diff: '右图用噪点逐渐淡出演示去噪。真实模型也可能在潜空间处理。',
+    dim: '拿手长板',
+    ar: '极懂复杂中文长指令，海报里的中文字体排版、九宫格与多轮局部改字最听话。',
+    diff: '整体光影过渡、电影氛围感与写实材质表现极强，大场景艺术上限很高。',
   },
   {
-    dim: '试用产品',
-    ar: '用同一个提示生成，再检查构图和文字。',
-    diff: '上传同一张图试改同一位置，再检查其他元素是否被改动。',
+    dim: '新手怎么选',
+    ar: '画面里要直接带清晰中文标题、做表情包九宫格、边聊边改细节 → 选 GPT Image。',
+    diff: '做电影感分镜首帧、氛围大片、写实人像与概念插画 → 选 即梦 / Flux / Midjourney。',
   },
 ];
 
@@ -384,12 +384,12 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
         <section className="vlt-gen-card">
           <div className="vlt-gen-card-top">
             <div>
-              <div className="vlt-gen-kicker">路线 A · 按序预测</div>
-              <h3 className="vlt-gen-title">自回归模型（Autoregressive）</h3>
-              <p className="vlt-gen-sub">示意：根据已有单元预测下一个单元</p>
+              <div className="vlt-gen-kicker">路线 A · 逐块精绘</div>
+              <h3 className="vlt-gen-title">自回归生图（Autoregressive）</h3>
+              <p className="vlt-gen-sub">代表：GPT Image · 中文排版与长指令极稳</p>
             </div>
             <span className="vlt-badge vlt-badge-gold">
-              <Type size={12} /> 按序预测
+              <Type size={12} /> 精准听话 · 文字强
             </span>
           </div>
 
@@ -402,10 +402,10 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
             />
             <div className="vlt-canvas-hud">
               <span className="vlt-hud-pill">
-                示意网格：{completedTokens} / {TOTAL_TOKENS}
+                视觉区块：{completedTokens} / {TOTAL_TOKENS}
               </span>
               <span className="vlt-hud-pill is-accent">
-                {progress >= 100 ? '示意完成' : '逐行呈现示意'}
+                {progress >= 100 ? '全图绘制完成' : '按顺序逐块绘制中'}
               </span>
             </div>
           </div>
@@ -415,12 +415,12 @@ export const ModelGenCompareLab: React.FC<Props> = ({ data }) => {
         <section className="vlt-gen-card">
           <div className="vlt-gen-card-top">
             <div>
-              <div className="vlt-gen-kicker">路线 B · 逐步去噪</div>
-              <h3 className="vlt-gen-title">扩散模型（Diffusion）</h3>
-              <p className="vlt-gen-sub">示意：从噪声表示逐渐得到图像</p>
+              <div className="vlt-gen-kicker">路线 B · 全局去噪</div>
+              <h3 className="vlt-gen-title">扩散生图（Diffusion）</h3>
+              <p className="vlt-gen-sub">代表：即梦 / Flux / Midjourney · 光影质感强</p>
             </div>
             <span className="vlt-badge vlt-badge-cyan">
-              <Layers size={12} /> 逐步去噪
+              <Layers size={12} /> 氛围光影 · 质感强
             </span>
           </div>
 

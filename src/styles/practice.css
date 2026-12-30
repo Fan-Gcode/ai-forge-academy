@@ -1,3 +1,44 @@
+/* 图文精讲 / 动手跟练 双模式轻量胶囊栏 */
+.lesson-mode-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  align-self: flex-start;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.lesson-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--paper-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lesson-mode-tab:hover:not(.is-active) {
+  color: var(--paper);
+  background: var(--panel-2);
+}
+
+.lesson-mode-tab.is-active {
+  background: var(--gold);
+  color: #111;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(255, 194, 0, 0.24);
+}
+
 .practice-slide {
   width: 100%;
   max-width: 980px;
@@ -86,6 +127,8 @@
   .slide-canvas, .slide-canvas * { animation: none !important; transition: none !important; }
 }
 @media (max-width: 860px) {
+  .lesson-mode-bar { margin-bottom: 12px; }
+  .lesson-mode-tab { padding: 5px 11px; font-size: 12px; }
   .practice-slide { gap: 10px; }
   .practice-work { grid-template-columns: 1fr; }
   .practice-location { border-inline-start: 0; border-top: 1px solid var(--line); }
