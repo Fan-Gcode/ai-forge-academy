@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { Practice } from '../../data/practice';
 import type { SlideData } from '../../engine/types';
 import { showToast } from '../../engine/toast';
@@ -31,35 +31,17 @@ interface PracticeSlideProps {
   slide: SlideData;
   practice: Practice;
   stepIndex: number;
-  onSelectStep: (index: number) => void;
+  selectedRoute?: string;
+  onSelectStep: (index: number, route?: string) => void;
   children?: React.ReactNode;
 }
 
-export function PracticeSlide({ slide, practice, stepIndex, onSelectStep, children }: PracticeSlideProps) {
-  const routeKey = `ai-forge-route:${slide.id}`;
-  const [routeIndex, setRouteIndex] = useState(() => {
-    try {
-      const saved = Number(window.sessionStorage.getItem(routeKey));
-      return Number.isInteger(saved) && saved >= 0 && saved < (practice.routes?.length ?? 0) ? saved : 0;
-    } catch {
-      return 0;
-    }
-  });
-  const route = practice.routes?.[routeIndex];
+export function PracticeSlide({ slide, practice, stepIndex, selectedRoute, onSelectStep, children }: PracticeSlideProps) {
+  const route = practice.routes?.find((option) => option.label === selectedRoute) ?? practice.routes?.[0];
   const step = (stepIndex === 0 ? route?.firstStep : undefined) ?? practice.steps[stepIndex] ?? practice.steps[0];
   const source = route?.source ?? practice.source;
   const copyText = step.copy;
   const landmarks = step.path.split(' → ');
-
-  function selectRoute(index: number) {
-    setRouteIndex(index);
-    onSelectStep(0);
-    try {
-      window.sessionStorage.setItem(routeKey, String(index));
-    } catch {
-      // 切换仍可在当前页面正常使用。
-    }
-  }
 
   async function copyExample() {
     if (!copyText) return;
@@ -80,9 +62,9 @@ export function PracticeSlide({ slide, practice, stepIndex, onSelectStep, childr
 
       {practice.routes && (
         <div className="practice-route" role="group" aria-label="选择跟练客户端">
-          {practice.routes.map((option, index) => (
-            <button key={option.label} type="button" aria-pressed={index === routeIndex}
-              onClick={() => selectRoute(index)}>{option.label}</button>
+          {practice.routes.map((option) => (
+            <button key={option.label} type="button" aria-pressed={option === route}
+              onClick={() => onSelectStep(0, option.label)}>{option.label}</button>
           ))}
         </div>
       )}

@@ -11,6 +11,7 @@ import './styles/visual-labs-extra.css';
 import './styles/editorial-art.css';
 import './styles/mobile.css';
 import './styles/practice.css';
+import './styles/model-guide.css';
 
 import { App } from './App';
 

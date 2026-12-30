@@ -1,3 +1,4 @@
+import { PRACTICES } from '../../data/practice';
 import React, { useEffect, useMemo, useState } from 'react';
 import type { CourseDefinition, SlideData } from '../../engine/types';
 
@@ -172,7 +173,7 @@ export const ChapterSidebar: React.FC<ChapterSidebarProps> = ({
                           <span className="rail-slide-idx">
                             {String(index + 1).padStart(2, '0')}
                           </span>
-                          <span>{slide.slideTitle}</span>
+                          <span>{PRACTICES[slide.id]?.title ?? slide.slideTitle}</span>
                         </button>
                       );
                     })}

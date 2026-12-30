@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 const lines = [
   [0, '主持人', '有人问，第一次闷蒸加多少水？'],
@@ -22,16 +22,35 @@ const time = (seconds: number) => `00:${String(seconds).padStart(2, '0')}`;
 
 export function PracticeAudio({ src, suggested, cue }: { src: string; suggested?: ClipChoice; cue?: number }) {
   const player = useRef<HTMLAudioElement>(null);
-  const stopAt = useRef<number | null>(null);
+  const transcript = useRef<HTMLOListElement>(null);
+  const range = useRef<{ from: number; to: number } | null>(null);
   const [activeClip, setActiveClip] = useState<ClipChoice | null>(null);
   const [position, setPosition] = useState(-1);
   const [error, setError] = useState('');
   const lineIndex = lines.findIndex(([from], index) => position >= from && position < (lines[index + 1]?.[0] ?? 30));
 
+  useLayoutEffect(() => {
+    const list = transcript.current;
+    const row = list?.querySelector('[aria-current]');
+    if (!list || !row) return;
+    const bounds = list.getBoundingClientRect();
+    const current = row.getBoundingClientRect();
+    if (current.top < bounds.top) list.scrollTop += current.top - bounds.top;
+    else if (current.bottom > bounds.bottom) list.scrollTop += current.bottom - bounds.bottom;
+  }, [lineIndex]);
+
+  function handleSeek(audio: HTMLAudioElement) {
+    const segment = range.current;
+    if (segment && (audio.currentTime < segment.from || audio.currentTime >= segment.to)) {
+      range.current = null;
+      setActiveClip(null);
+    }
+  }
+
   function playAt(from: number, to: number, clip?: ClipChoice) {
     const audio = player.current;
     if (!audio) return;
-    stopAt.current = to;
+    range.current = { from, to };
     setActiveClip(clip ?? null);
     setPosition(from);
     setError('');
@@ -43,12 +62,15 @@ export function PracticeAudio({ src, suggested, cue }: { src: string; suggested?
     <section className="practice-audio-workbench" aria-label="切片逐字稿与原音">
       <h3>听同一段原音，核对切片</h3>
       <audio ref={player} className="practice-audio" controls preload="metadata" src={src} aria-label="练习原音"
+        onSeeking={(event) => handleSeek(event.currentTarget)}
         onTimeUpdate={(event) => {
           const audio = event.currentTarget;
-          if (stopAt.current !== null && audio.currentTime >= stopAt.current) {
+          if (audio.seeking) handleSeek(audio);
+          const segment = range.current;
+          if (segment && audio.currentTime >= segment.to) {
+            range.current = null;
             audio.pause();
-            audio.currentTime = stopAt.current;
-            stopAt.current = null;
+            audio.currentTime = segment.to;
           }
           setPosition(audio.currentTime);
         }} />
@@ -65,7 +87,7 @@ export function PracticeAudio({ src, suggested, cue }: { src: string; suggested?
           </li>
         ))}
       </ul>
-      <ol className="practice-transcript" aria-label="可点击时间码的逐字稿">
+      <ol ref={transcript} className="practice-transcript" aria-label="可点击时间码的逐字稿">
         {lines.map(([start, speaker, text], index) => (
           <li key={start} aria-current={lineIndex === index ? 'true' : undefined}>
             <button type="button" data-suggested={cue === start || undefined}

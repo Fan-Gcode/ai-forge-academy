@@ -24,7 +24,7 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
     !NON_SELECTABLE_COL_RE.test(firstColLabel);
 
   return (
-    <section>
+    <section className={data.id === 'c2-09' ? 'model-guide' : undefined}>
       <header className="sl-head">
         {data.eyebrow && <div className="sl-eyebrow">{data.eyebrow}</div>}
         <AnimatedChars
@@ -66,7 +66,7 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
                     const val = row.cells[col.key] ?? '';
                     if (colIdx === 0) {
                       return (
-                        <td key={col.key}>
+                        <td key={col.key} data-label={col.label}>
                           <span className="cmp-brand-cell">
                             {row.brandKey && (
                               <BrandLogo brand={row.brandKey} size={22} />
@@ -97,6 +97,7 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
                     return (
                       <td
                         key={col.key}
+                        data-label={col.label}
                         style={
                           col.highlight
                             ? { fontWeight: 700, color: 'var(--paper)' }
@@ -116,6 +117,7 @@ export const ComparisonTableSlide: React.FC<ComparisonTableSlideProps> = ({
 
       {data.verdict && (
         <div
+          className="cmp-verdict"
           style={{
             marginTop: 20,
             padding: '13px 18px',

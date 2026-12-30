@@ -24,6 +24,7 @@ export type SlideTemplate =
   | 'founding-team'
   | 'relationship-graph'
   | 'codex-showcase'
+  | 'codex-models'
   // 13 大交互式可视化实验室模板
   | 'fps-filmstrip-lab'
   | 'diffusion-noise-lab'
@@ -289,6 +290,19 @@ export interface CultivationRankingSlideData extends BaseSlide {
   tiers: RankingTier[];
 }
 
+export interface CodexModelsSlideData extends BaseSlide {
+  template: 'codex-models';
+  models: {
+    name: string;
+    version: string;
+    symbol: string;
+    ratio: number;
+    badge: string;
+    use: string;
+    example: string;
+  }[];
+}
+
 export interface CompanyCard {
   name: string;
   brandKey?: string;
@@ -459,6 +473,7 @@ export type SlideData =
   | FoundingTeamSlideData
   | RelationshipGraphSlideData
   | CodexShowcaseSlideData
+  | CodexModelsSlideData
   | FpsFilmstripLabSlideData
   | DiffusionNoiseLabSlideData
   | CameraMotionLabSlideData

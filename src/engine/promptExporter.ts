@@ -1,3 +1,4 @@
+import { PRACTICES, type Practice } from '../data/practice';
 import type { CourseDefinition, SlideData } from './types';
 
 export interface SearchEntry {
@@ -33,6 +34,12 @@ const LAB_TEMPLATES = new Set([
   'video-package-lab',
 ]);
 
+function practiceSteps(practice: Practice) {
+  return practice.routes
+    ? [...practice.routes.map((route) => route.firstStep), ...practice.steps.slice(1)]
+    : practice.steps;
+}
+
 /** 提取单页内可供检索的纯文本与 Prompt 标记 */
 function extractSlideText(slide: SlideData): { text: string; hasPrompt: boolean } {
   const parts: string[] = [
@@ -43,6 +50,26 @@ function extractSlideText(slide: SlideData): { text: string; hasPrompt: boolean 
     slide.tipBar || '',
   ];
   let hasPrompt = false;
+
+  const practice = PRACTICES[slide.id];
+  if (practice) {
+    if (!practice.keepLesson) parts.splice(1);
+    parts.push(practice.title ?? slide.slideTitle, practice.scenario, practice.sourceLabel ?? '');
+    practice.files?.forEach((file) => parts.push(file.label, file.path));
+    practice.routes?.forEach((route) => parts.push(route.label));
+    for (const step of practiceSteps(practice)) {
+      parts.push(step.label, step.path, step.action, step.result, step.recover ?? '', step.image?.alt ?? '');
+      if (step.copy) {
+        hasPrompt = true;
+        parts.push(step.copy);
+      }
+      if (step.visual) {
+        parts.push(step.visual.title);
+        step.visual.rows.forEach((row) => parts.push(row.label, row.value));
+      }
+    }
+    if (!practice.keepLesson) return { text: parts.filter(Boolean).join(' '), hasPrompt };
+  }
 
   switch (slide.template) {
     case 'gear-feature':
@@ -82,6 +109,11 @@ function extractSlideText(slide: SlideData): { text: string; hasPrompt: boolean 
       parts.push(slide.command);
       slide.lines.forEach((l) => parts.push(l.text));
       break;
+    case 'codex-models':
+      slide.models.forEach((model) => parts.push(
+        model.name, model.version, `${model.version} ${model.name}`, model.use, model.example, model.symbol,
+      ));
+      break;
     case 'cultivation-ranking':
       slide.tiers.forEach((t) => parts.push(t.name, t.realm, t.strength, t.chinaAccess));
       break;
@@ -105,13 +137,14 @@ function extractSlideText(slide: SlideData): { text: string; hasPrompt: boolean 
   return { text: parts.filter(Boolean).join(' '), hasPrompt };
 }
 
-/** 构建全站 236 页瞬时检索索引 */
+/** 构建全站瞬时检索索引 */
 export function buildSearchIndex(courses: CourseDefinition[]): SearchEntry[] {
   const list: SearchEntry[] = [];
   courses.forEach((course) => {
     course.slides.forEach((slide, idx) => {
       const { text, hasPrompt } = extractSlideText(slide);
-      const snippet = (slide.subtitle || slide.tipBar || text).slice(0, 96);
+      const practice = PRACTICES[slide.id];
+      const snippet = (practice?.scenario || slide.subtitle || slide.tipBar || text).slice(0, 96);
       list.push({
         courseId: course.id,
         courseBadge: course.stageBadge,
@@ -119,8 +152,8 @@ export function buildSearchIndex(courses: CourseDefinition[]): SearchEntry[] {
         slideIndex: idx,
         slideId: slide.id,
         chapterTitle: slide.chapterTitle,
-        slideTitle: slide.slideTitle,
-        headline: slide.headline,
+        slideTitle: practice?.title ?? slide.slideTitle,
+        headline: practice?.steps[0].action ?? slide.headline,
         snippet,
         searchBlob: `${course.stageBadge} ${course.shortTitle} ${text}`.toLowerCase(),
         isLab: LAB_TEMPLATES.has(slide.template),
@@ -146,6 +179,18 @@ export function buildPromptHandbookMarkdown(courses: CourseDefinition[]): string
     const courseItems: string[] = [];
     course.slides.forEach((slide, idx) => {
       const pageTag = `P${String(idx + 1).padStart(2, '0')}`;
+      const practice = PRACTICES[slide.id];
+      if (practice) {
+        const copies = practiceSteps(practice).filter((step) => step.copy);
+        if (copies.length) {
+          courseItems.push(`### ${pageTag} · ${practice.title ?? slide.slideTitle}`, '');
+          for (const step of copies) {
+            totalSnippets++;
+            courseItems.push(`**${step.label}**`, '', '```text', step.copy!.trim(), '```', '');
+          }
+        }
+        if (!practice.keepLesson) return;
+      }
       if (slide.template === 'gear-feature' && slide.promptExample) {
         totalSnippets++;
         courseItems.push(

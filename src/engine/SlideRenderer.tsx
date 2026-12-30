@@ -9,6 +9,7 @@ import { SectionDividerSlide } from '../components/slides/SectionDividerSlide';
 import { BaguaGearWheelSlide } from '../components/slides/BaguaGearWheelSlide';
 import { GearFeatureSlide } from '../components/slides/GearFeatureSlide';
 import { CardGridSlide } from '../components/slides/CardGridSlide';
+import { CodexModelsSlide } from '../components/slides/CodexModelsSlide';
 import { ComparisonTableSlide } from '../components/slides/ComparisonTableSlide';
 import { GuidedWalkthroughSlide } from '../components/slides/GuidedWalkthroughSlide';
 import { ChecklistFinishSlide } from '../components/slides/ChecklistFinishSlide';
@@ -74,7 +75,8 @@ export interface SlideRendererProps {
   slide: SlideData;
   practice?: Practice;
   stepIndex: number;
-  onSelectStep: (index: number) => void;
+  selectedRoute?: string;
+  onSelectStep: (index: number, route?: string) => void;
   direction?: 'forward' | 'back';
   onNext?: () => void;
   onJumpToSlide?: (slideId: string) => void;
@@ -96,6 +98,7 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
   slide,
   practice,
   stepIndex,
+  selectedRoute,
   onSelectStep,
   direction = 'forward',
   onNext,
@@ -139,6 +142,8 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
         return <FlowDiagramSlide data={slide} />;
       case 'terminal-intro':
         return <TerminalIntroSlide data={slide} />;
+      case 'codex-models':
+        return <CodexModelsSlide data={slide} />;
       case 'cultivation-ranking':
         return <CultivationRankingSlide data={slide} />;
       case 'company-grid':
@@ -195,7 +200,7 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
     >
       <Suspense fallback={<LabLoadingFallback />}>
         {practice ? (
-          <PracticeSlide key={slide.id} slide={slide} practice={practice} stepIndex={stepIndex} onSelectStep={onSelectStep}>
+          <PracticeSlide key={slide.id} slide={slide} practice={practice} stepIndex={stepIndex} selectedRoute={selectedRoute} onSelectStep={onSelectStep}>
             {practice.keepLesson && (
               <details className="practice-original">
                 <summary>{practice.keepLesson === 'lab' ? '打开交互实验' : '展开课程详解'}</summary>

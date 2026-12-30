@@ -12,6 +12,7 @@ export function PracticeImage({ image }: { image: PracticeImageData }) {
   const viewport = useRef<HTMLDivElement>(null);
   const enlarged = useRef<HTMLImageElement>(null);
   const mark = image.mark;
+  const focus = useRef<{ x: number; y: number } | null>(null);
 
   function centerMark() {
     const panel = viewport.current;
@@ -26,8 +27,36 @@ export function PracticeImage({ image }: { image: PracticeImageData }) {
   }
 
   useLayoutEffect(() => {
-    centerMark();
+    const panel = viewport.current;
+    const photo = enlarged.current;
+    const point = focus.current;
+    focus.current = null;
+    if (!panel || !photo || !point) {
+      centerMark();
+      return;
+    }
+    panel.scrollTo({
+      left: photo.clientWidth * point.x - panel.clientWidth / 2,
+      top: photo.clientHeight * point.y - panel.clientHeight / 2,
+    });
   }, [zoom, image]);
+
+  function changeZoom(next: number) {
+    const panel = viewport.current;
+    const photo = enlarged.current;
+    if (!panel || !photo) return;
+    const anchor = (offset: number, size: number, total: number) => {
+      if (size >= total) return 0.5;
+      if (offset <= 0) return 0;
+      if (offset + size >= total - 1) return 1;
+      return (offset + size / 2) / total;
+    };
+    focus.current = {
+      x: anchor(panel.scrollLeft, panel.clientWidth, photo.clientWidth),
+      y: anchor(panel.scrollTop, panel.clientHeight, photo.clientHeight),
+    };
+    setZoom(next);
+  }
 
   function openImage() {
     dialog.current?.showModal();
@@ -54,9 +83,9 @@ export function PracticeImage({ image }: { image: PracticeImageData }) {
         <div className="practice-zoom-tools" role="group" aria-label="截图缩放">
           <button type="button" onClick={() => setZoom(1)} aria-pressed={zoom === 1}>全图</button>
           <button type="button" onClick={() => { setZoom(2); centerMark(); }}>看标注</button>
-          <button type="button" aria-label="缩小截图" disabled={zoom <= 1} onClick={() => setZoom(Math.max(1, zoom - 1))}>−</button>
+          <button type="button" aria-label="缩小截图" disabled={zoom <= 1} onClick={() => changeZoom(zoom - 1)}>−</button>
           <output aria-live="polite">{zoom * 100}%</output>
-          <button type="button" aria-label="放大截图" disabled={zoom >= 4} onClick={() => setZoom(Math.min(4, zoom + 1))}>+</button>
+          <button type="button" aria-label="放大截图" disabled={zoom >= 4} onClick={() => changeZoom(zoom + 1)}>+</button>
           <button type="button" onClick={() => dialog.current?.close()}>关闭截图</button>
         </div>
         <div ref={viewport} className="practice-zoom-viewport" tabIndex={0} aria-label="截图，可滚动查看局部">
